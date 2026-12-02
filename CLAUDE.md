@@ -17,10 +17,11 @@ Last updated 2026-12-02, end of the v5 build session. **This repository is publi
 ## 2. Open work, in order
 
 1. **Wait for Hamdaan's phone edits.** He tested the live site on his phone and has many, mostly responsiveness. Collect
-   all of them before building. Ask which phone and browser, and for a screenshot of each one if he can.
+   all of them before building. **His phone is an iPhone 12** (390x844, about 390x664 visible in Safari). He describes
+   problems in words and does not send screenshots: reproduce them yourself.
 2. **The WhatsApp share image. He called it disgusting.** First find out which picture he saw: WhatsApp caches by
    address, so it may have been the old v4 image (fallback font, green text). Check what the live tag serves, then ask
-   for his screenshot or have him send `https://www.alqode.com/?v=3`. Either way, replace the current one
+   him in words: his face, or green writing? Or have him send `https://www.alqode.com/?v=3`. Either way, replace the current one
    (`public/share/home.jpg`, a flat collage of braces, ID card and headline): treat that KIND as rejected. Make three
    genuinely different kinds from real renders of the real scene, not HTML collages. Judge each at 300px wide, in a
    square crop, in a WhatsApp chat and a WhatsApp Status, before showing the best two. Publish under a new file name
@@ -32,7 +33,10 @@ Last updated 2026-12-02, end of the v5 build session. **This repository is publi
    from empty space, links still open on a tap, "Put it back" always reachable, safe on rotate and resize.
 4. **Real-phone numbers.** Nothing has been measured on a phone. Build a hidden `?fps=1` read-out (frames a second,
    resolution, particle count, slowest frame) so he can read it out, then tune from evidence.
-5. **iPhone and Safari** have never been tested. Say so until they are.
+5. **iPhone and Safari have never been tested, and his phone is an iPhone 12.** Main suspect for his edits. Playwright's
+   WebKit is not installed (ask first, it is free). Suspects already known: Low Power Mode caps pages at 30 frames a
+   second and `scene.ts` reads any frame over 24 ms as a struggling phone and cuts quality; tilt needs a permission tap on
+   iOS so it is off there; View Transitions need a recent Safari; svh, lvh and the bottom bar behave differently.
 6. **Content is the weakest area.** Missing: real client words with permission, any measured result, the true starting
    price and the slider's steps, an honest reply time. Never invent them.
 7. **Cape Town first.** He wants Cape Town clients. Titles, descriptions and copy barely say what a Cape Town owner
