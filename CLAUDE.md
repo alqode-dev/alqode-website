@@ -19,10 +19,9 @@ Last updated 2026-12-02, end of the v5 build session. **This repository is publi
 1. **Wait for Hamdaan's phone edits.** He tested the live site on his phone and has many, mostly responsiveness. Collect
    all of them before building. **His phone is an iPhone 12** (390x844, about 390x664 visible). He describes
    problems in words and does not send screenshots: reproduce them yourself.
-2. **The WhatsApp share image. He called it disgusting.** First find out which picture he saw: WhatsApp caches by
-   address, so it may have been the old v4 image (fallback font, green text). Check what the live tag serves, then do not
-   ask him which: he does not know which he saw and should not be asked. Replace it. Either way, replace the current one
-   (`public/share/home.jpg`, a flat collage of braces, ID card and headline): treat that KIND as rejected. Make three
+2. **The WhatsApp share image. He called it disgusting.** WhatsApp caches by address, so he may have seen the old v4
+   image or the current one; do not ask him which, replace it. The current one
+   (`public/share/home.jpg`, a flat collage of braces, ID card and headline) is a rejected KIND. Make three
    genuinely different kinds from real renders of the real scene, not HTML collages. Judge each at 300px wide, in a
    square crop, in a WhatsApp chat and a WhatsApp Status, before showing the best two. Publish under a new file name
    so no cache can serve the old one. Case images need the same standard.
@@ -30,8 +29,8 @@ Last updated 2026-12-02, end of the v5 build session. **This repository is publi
    down. Today the pieces live inside the footer's own box (walls at its edges, `overflow: hidden`), so a throw stops at
    the footer. Needed: pieces move to a fixed layer over the whole screen, walls at the screen's edges, real throw speed
    taken from the last tenth of a second, weight and bounce you can feel, big easy grab areas, page scroll still works
-   from empty space, links still open on a tap, "Put it back" always reachable, safe on rotate and resize. **No tilt, no gyro:** remove the
-   `deviceorientation` code. Tap the footer, everything drops, grab and throw.
+   from empty space, links still open on a tap, "Put it back" always reachable, safe on rotate and resize.
+   **No tilt, no gyro:** remove the `deviceorientation` code. Tap the footer, everything drops, grab and throw.
 4. **Real-phone numbers.** Nothing has been measured on a phone. Build a hidden `?fps=1` read-out (frames a second,
    resolution, particle count, slowest frame) so he can read it out, then tune from evidence.
 5. **He uses Google Chrome on an iPhone 12, Low Power Mode off.** His edits come first, not a browser hunt. Chrome on an
