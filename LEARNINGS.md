@@ -19,7 +19,7 @@ This repository is public: no secrets, no private client detail.
 - **Check what is public before pushing.** A note about a security matter nearly went into this public repo. Search the
   unpushed history first.
 - **Phone impressions must come from a phone.** "Smooth" in round 2 was on the PC.
-- **Ask which phone on day one.** He has an iPhone 12; every test was in Chrome. The whole v5 build never ran in Safari.
+- **Ask which phone on day one.** He uses Chrome on an iPhone 12, which runs on Apple's engine; every test was in desktop Chrome.
 - **The share image was judged by me at full size as a composition.** He judged it in a chat, at thumbnail size, next to
   other people's links. Judge it there.
 - Voice notes arrive mangled (responsibilities = responsiveness, grep or gravity fit = gravity, Kryptonian = Capetonian).

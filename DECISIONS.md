@@ -23,6 +23,8 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
 ## 2026-12-02, close of session
+- Footer: no tilt and no gyro. Tap, everything drops, grab and throw across the screen.
+- His phone: iPhone 12, Google Chrome, Low Power Mode off. No screenshots; he describes.
 - He wants the next session to read these files, take all his phone edits first, add its own improvements, and finish so
   he can start posting. Nothing further was built after going live.
 
