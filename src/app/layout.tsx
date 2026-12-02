@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
-import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
-import { SITE, FAQ, TESTIMONIALS } from "@/lib/constants";
+import { SITE } from "@/lib/site";
 import { LenisProvider } from "@/components/lenis-provider";
+import { AfterWa } from "@/components/site/after-wa";
+import { Bar } from "@/components/site/bar";
+import { ViewNavSettler } from "@/components/site/view-nav";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -11,183 +14,78 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
+const share = {
+  url: "/share/home.jpg",
+  width: 1200,
+  height: 630,
+  alt: "The chrome {alqode} wordmark above the words: Websites that do the work.",
+};
 
 export const metadata: Metadata = {
-  title: SITE.title,
+  title: { default: SITE.title, template: "%s | Alqode" },
   description: SITE.description,
   metadataBase: new URL(SITE.url),
-  alternates: {
-    canonical: "/",
-  },
-  keywords: [
-    "web automation Cape Town",
-    "WhatsApp automation South Africa",
-    "n8n automation agency",
-    "custom web apps Cape Town",
-    "digital agency South Africa",
-    "small business website Cape Town",
-    "WooCommerce developer South Africa",
-    "automation agency UAE",
-    "lead capture automation",
-    "alqode",
-  ],
-  icons: {
-    icon: "/favicon.svg",
-  },
+  alternates: { canonical: "/" },
   openGraph: {
     title: SITE.title,
     description: SITE.description,
-    url: SITE.url,
-    siteName: SITE.name,
+    url: "/",
+    siteName: "Alqode",
     locale: "en_ZA",
     type: "website",
+    images: [share],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE.title,
-    description: SITE.description,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: [share] },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
 };
 
-const orgSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": `${SITE.url}#org`,
-  name: "alqode",
-  url: SITE.url,
-  logo: `${SITE.url}/favicon.svg`,
-  description: SITE.description,
-  founder: {
-    "@type": "Person",
-    name: SITE.founder,
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Cape Town",
-    addressCountry: "ZA",
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    email: SITE.email,
-    contactType: "customer service",
-    areaServed: ["ZA", "AE"],
-  },
-  sameAs: [
-    "https://github.com/alqode-dev",
-    "https://www.instagram.com/alqode.dev/",
-  ],
+export const viewport: Viewport = {
+  themeColor: "#060708",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
-const serviceSchema = {
+// Only facts: who, where, how to reach him. No reviews, prices or promises.
+const schema = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
-  "@id": `${SITE.url}#service`,
-  name: "alqode — Digital Systems Agency",
+  "@id": `${SITE.url}/#business`,
+  name: "Alqode",
   url: SITE.url,
-  description:
-    "Custom web apps, automation, WhatsApp systems, and e-commerce — built for South African and UAE businesses.",
-  provider: { "@id": `${SITE.url}#org` },
-  areaServed: [
-    { "@type": "Country", name: "South Africa" },
-    { "@type": "Country", name: "United Arab Emirates" },
-  ],
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "alqode services",
-    itemListElement: [
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Custom Web Apps",
-          description:
-            "Custom web applications, websites, and digital experiences built on modern frameworks.",
-        },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Automation Systems",
-          description:
-            "n8n workflows, WhatsApp automation, lead capture pipelines, form-to-calendar automation.",
-        },
-      },
-      {
-        "@type": "Service",
-        name: "E-commerce",
-        description: "WooCommerce stores, payment integration, retail systems.",
-      },
-      {
-        "@type": "Service",
-        name: "Ongoing Retainer",
-        description:
-          "Monthly retainer — uptime monitoring, fast fixes, content updates, campaigns, and quarterly performance reviews.",
-      },
-    ],
-  },
-  priceRange: "From R8,000",
-  review: TESTIMONIALS.items.map((t) => ({
-    "@type": "Review",
-    author: { "@type": "Organization", name: t.client },
-    reviewBody: t.quote,
-  })),
+  logo: `${SITE.url}/icon-512.png`,
+  image: `${SITE.url}/share/home.jpg`,
+  description: SITE.description,
+  founder: { "@type": "Person", name: SITE.founder },
+  address: { "@type": "PostalAddress", addressLocality: "Cape Town", addressCountry: "ZA" },
+  telephone: SITE.phone,
+  email: SITE.email,
+  sameAs: [SITE.github, SITE.instagram],
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQ.items.map((item) => ({
-    "@type": "Question",
-    name: item.q,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.a,
-    },
-  })),
-};
+// Without JavaScript the hero must be the still version and the bar must show.
+const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.hero-canvas,.hero-beat{display:none}.arrival{position:relative;inset:auto;opacity:1;min-height:100svh;pointer-events:auto;overflow:hidden}.hero-anchor{top:calc(100% - 100svh)}.bar{transform:none;visibility:visible}.builds-ctl{display:none}`;
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-        <LenisProvider>
-          {children}
-        </LenisProvider>
+    <html lang="en-ZA" className={spaceGrotesk.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: noJs }} />
+        </noscript>
+      </head>
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <ViewNavSettler />
+        <LenisProvider>{children}</LenisProvider>
+        <Bar />
+        <AfterWa />
         <Analytics />
       </body>
     </html>

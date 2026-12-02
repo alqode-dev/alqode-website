@@ -2,6 +2,10 @@
 
 Mistakes, failed tests and surprises, with the lesson. Newest first. This repository is public: never record secrets or private client details here.
 
+## 2026-12-02, Phase C
+- Ran one broad git rm that removed old v4 files and dead helpers along with code being replaced. Only the named cuts were approved. Restored all of them from git at once. Lesson: a go covers what it names. Deletions get listed and asked for, never folded into a rewrite.
+- The FAIDA card claimed lead-to-calendar booking. The actual workflow screenshot shows bank forms being filled from a case record. Lesson: read the evidence before repeating the copy.
+
 ## 2026-12-02, Phase A inspection of the live v4 site
 - WebGL off: the whole page dies with "Application error". An uncaught WebGL error unmounts React. Lesson: the canvas needs a support check and an error boundary.
 - JavaScript off: the loader covers the page forever, and `.reveal` content is opacity 0. Old docs claimed no-JS was safe. It was never tested. Lesson: test the claim, not the intention.

@@ -1,45 +1,37 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import type Lenis from "lenis";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
+/**
+ * Lenis smooths the mouse wheel. Touch stays native, so the page always tracks
+ * the finger. Off with reduced motion, and only loaded where there is a wheel.
+ */
 export function LenisProvider({ children }: { children: React.ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null);
+  const path = usePathname();
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.2,
-      touchMultiplier: 1.3,
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let lenis: Lenis | null = null;
+    let raf = 0;
+    let dead = false;
+    import("lenis").then(({ default: L }) => {
+      if (dead) return;
+      lenis = new L({ lerp: 0.14, anchors: true });
+      const tick = (t: number) => {
+        lenis?.raf(t);
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     });
-
-    lenisRef.current = lenis;
-
-    // Sync Lenis with GSAP ScrollTrigger — drive Lenis via GSAP ticker so
-    // pinned sections stay glued during smooth scroll.
-    const update = (time: number) => {
-      lenis.raf(time * 1000); // GSAP ticker time is in seconds
-    };
-
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(update);
-    gsap.ticker.lagSmoothing(0);
-
     return () => {
-      gsap.ticker.remove(update);
-      lenis.destroy();
+      dead = true;
+      cancelAnimationFrame(raf);
+      lenis?.destroy();
     };
-  }, []);
+  }, [path]);
 
   return <>{children}</>;
 }

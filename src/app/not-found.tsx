@@ -1,20 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { MSG } from "@/lib/site";
+import { WaIcon, WaLink } from "@/components/ui/wa-link";
+
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-5 text-center">
-      <h1 className="text-6xl font-bold mb-4">
-        <span className="text-terminal">404</span>
-      </h1>
-      <p className="text-lg text-muted mb-8">
-        This page doesn&apos;t exist. But we can build you something that does.
-      </p>
-      <Link
-        href="/"
-        className="bg-terminal text-void px-6 py-3 rounded-lg text-sm font-bold hover:bg-terminal/90 transition-colors"
-      >
-        Back to home
-      </Link>
-    </div>
+    <main className="nf" id="main">
+      <b aria-hidden="true">
+        <span>{"{"}</span>404<span>{"}"}</span>
+      </b>
+      <h1>There is nothing at this address.</h1>
+      <p className="lead">The link may be old, or a letter is missing. The work is one tap away.</p>
+      <div className="nf-links">
+        <Link className="btn btn-light" href="/#work">
+          See the work
+        </Link>
+        <WaLink className="btn btn-go" text={MSG.footer}>
+          <WaIcon />
+          Message me on WhatsApp
+        </WaLink>
+      </div>
+    </main>
   );
 }
