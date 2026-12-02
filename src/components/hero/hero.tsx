@@ -39,6 +39,8 @@ export function Hero() {
     const root = document.documentElement;
     const tr = track.current!;
     const st = stage.current!;
+    const cv = canvas.current!;
+    const pic = arrivalImg.current;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches) return;
 
@@ -77,7 +79,6 @@ export function Hero() {
         arrivalCopy.current.style.transform = `translate3d(0,${(1 - words) * 28}px,0)`;
       }
       root.style.setProperty("--hero-p", p.toFixed(3));
-      root.toggleAttribute("data-past-first", p > 0.15);
       if (mast.current) mast.current.style.opacity = String(1 - smooth(0.46, 0.54, p));
       if (scene && p < 0.985) {
         // zoom is even in log space; ease both ends so it starts and lands softly
@@ -110,7 +111,6 @@ export function Hero() {
       root.classList.add("still");
       cancelAnimationFrame(raf);
       for (const el of [mast.current, copy.current, beat.current, arrival.current, arrivalCopy.current]) el?.removeAttribute("style");
-      root.setAttribute("data-past-first", "");
     };
 
     const onResize = () => {
@@ -123,14 +123,13 @@ export function Hero() {
     };
     const onLeave = () => scene?.pointer(0, 0, false);
     const onPicture = () => {
-      if (arrivalImg.current) scene?.setWindow(arrivalImg.current);
+      if (pic) void scene?.setWindow(pic);
     };
 
     measure();
     raf = requestAnimationFrame(loop);
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
-      if (!onScreen) root.setAttribute("data-past-first", "");
     });
     io.observe(tr);
     const ro = new ResizeObserver(onResize);
@@ -141,20 +140,24 @@ export function Hero() {
     document.addEventListener("pointerleave", onLeave);
     window.addEventListener("pointerup", onLeave);
     window.addEventListener("pointercancel", onLeave);
-    arrivalImg.current?.addEventListener("load", onPicture);
+    pic?.addEventListener("load", onPicture);
     const onLost = (e: Event) => {
       e.preventDefault();
       giveUp();
     };
-    canvas.current?.addEventListener("webglcontextlost", onLost);
+    cv.addEventListener("webglcontextlost", onLost);
 
     const boot = async () => {
       try {
+        // ask first, so a device without WebGL never downloads the 3D code
+        const probe = document.createElement("canvas").getContext("webgl2");
+        if (!probe) return giveUp();
+        probe.getExtension("WEBGL_lose_context")?.loseContext();
         const { createScene } = await import("./scene");
         if (dead) return;
         const m = measure();
         const made = await createScene({
-          canvas: canvas.current!,
+          canvas: cv,
           width: m.w,
           height: m.h,
           box: m.box,
@@ -162,7 +165,7 @@ export function Hero() {
         });
         if (dead) return made.dispose();
         scene = made;
-        if (arrivalImg.current) void scene.setWindow(arrivalImg.current);
+        if (pic) void scene.setWindow(pic);
       } catch {
         if (!dead) giveUp();
       }
@@ -180,11 +183,9 @@ export function Hero() {
       document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("pointerup", onLeave);
       window.removeEventListener("pointercancel", onLeave);
-      arrivalImg.current?.removeEventListener("load", onPicture);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      canvas.current?.removeEventListener("webglcontextlost", onLost);
+      pic?.removeEventListener("load", onPicture);
+      cv.removeEventListener("webglcontextlost", onLost);
       scene?.dispose();
-      root.removeAttribute("data-past-first");
       root.style.removeProperty("--hero-p");
     };
   }, []);
@@ -240,8 +241,8 @@ export function Hero() {
           <picture className="arrival-pic">
             <source media="(max-aspect-ratio: 3/5)" type="image/avif" srcSet="/work/bochi-stage-portrait-540.avif 540w, /work/bochi-stage-portrait-900.avif 900w" sizes="100vw" />
             <source media="(max-aspect-ratio: 3/5)" type="image/webp" srcSet="/work/bochi-stage-portrait-540.webp 540w, /work/bochi-stage-portrait-900.webp 900w" sizes="100vw" />
-            <source media="(max-aspect-ratio: 4/3)" type="image/avif" srcSet="/work/bochi-stage-mid-1400.avif" />
-            <source media="(max-aspect-ratio: 4/3)" type="image/webp" srcSet="/work/bochi-stage-mid-1400.webp" />
+            <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcSet="/work/bochi-stage-mid-1400.avif" />
+            <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcSet="/work/bochi-stage-mid-1400.webp" />
             <source type="image/avif" srcSet="/work/bochi-stage-wide-1600.avif 1600w, /work/bochi-stage-wide-2400.avif 2400w" sizes="100vw" />
             <img
               ref={arrivalImg}

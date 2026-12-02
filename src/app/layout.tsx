@@ -65,8 +65,8 @@ const schema = {
   sameAs: [SITE.github, SITE.instagram],
 };
 
-// Without JavaScript the hero must be the still version and the bar must show.
-const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.hero-canvas,.hero-beat{display:none}.arrival{position:relative;inset:auto;opacity:1;min-height:100svh;pointer-events:auto;overflow:hidden}.hero-anchor{top:calc(100% - 100svh)}.bar{transform:none;visibility:visible}.builds-ctl{display:none}`;
+// Without JavaScript the hero must be the still version and the player buttons hide.
+const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.hero-canvas,.hero-beat{display:none}.arrival{position:relative;inset:auto;opacity:1;min-height:100svh;pointer-events:auto;overflow:hidden}.hero-anchor{top:calc(100% - 100svh)}.builds-ctl{display:none}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

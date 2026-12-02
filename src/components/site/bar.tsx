@@ -22,7 +22,7 @@ export function Bar() {
     let raf = 0;
     const read = () => {
       raf = 0;
-      const past = !home || document.documentElement.hasAttribute("data-past-first");
+      const past = !home || scrollY > innerHeight * 0.32;
       const foot = document.getElementById("contact")?.getBoundingClientRect();
       const atFoot = foot ? foot.top < innerHeight * 0.55 : false;
       setShow(past && !atFoot);
@@ -37,13 +37,10 @@ export function Bar() {
     const on = () => {
       if (!raf) raf = requestAnimationFrame(read);
     };
-    const mo = new MutationObserver(on);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-past-first"] });
     read();
     addEventListener("scroll", on, { passive: true });
     addEventListener("resize", on);
     return () => {
-      mo.disconnect();
       cancelAnimationFrame(raf);
       removeEventListener("scroll", on);
       removeEventListener("resize", on);
