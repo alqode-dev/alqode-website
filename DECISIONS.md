@@ -22,6 +22,13 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
+## 2026-12-02, his phone edits (iPhone 12, Chrome, live v5)
+- Approved on his phone: playing with the particles, particles forming the logo, the zoom through the o ("smooth"), the hand of
+  cards ("working smooth"), the budget screen, the footer drop and "Put it back".
+- Wants: smaller opening text and more breathing space; a card he can really pull (he could only flip it); more breathing
+  space around the footer. He gave leave to add our own edits on top.
+- Confirmed fact: he replies the same day. Nothing else on the facts list was answered, so it stays off the page.
+
 ## 2026-12-02, close of session
 - Footer: no tilt and no gyro. Tap, everything drops, grab and throw across the screen.
 - His phone: iPhone 12, Google Chrome, Low Power Mode off. No screenshots; he describes.

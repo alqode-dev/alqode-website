@@ -55,6 +55,9 @@ This repository is public: no secrets, no private client detail.
 - A scroll-snap rail without `scroll-padding` starts pre-scrolled and cuts the first card.
 - `touch-action: pan-y` on a draggable keeps vertical scrolling alive.
 - Use `lvh` for pinned stages and `svh` for what must be visible; `dvh` resizes the canvas as the bar collapses.
+- **"I can't pull the card" was designed in.** The card has `touch-action: pan-y` and a strap that cannot stretch. A finger going
+  down, up or diagonally gets two movement events, then the browser cancels and scrolls the page (4 of 6 directions tested).
+  The old test only swung it sideways, so it passed. Test every direction a hand would try.
 - Custom cursors rendered everywhere appear on phones. Gate the rendering, not only the listener.
 - Optional sensors and APIs: look them up on `window`. A bare name throws where it does not exist.
 
