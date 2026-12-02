@@ -2,6 +2,9 @@
 
 What was decided, when, and why. Newest first. This repository is public: never record secrets or private client details here.
 
+## 2026-12-02, live
+- Hamdaan chose alqode.com. Pushed as a fast-forward to main (3c062c2), live in about a minute and tested there. Rollback: c7f2e92, or the previous deployment in Vercel.
+
 ## 2026-12-02, round 3
 - Opening scatter reduced: about a quarter to a third fewer loose particles, closer to the word and dimmer. The idle sweep is softer and rarer.
 - Keep the leftover images and packages (Hamdaan). No other clients to add. Tiffany's page and case texts read and approved.

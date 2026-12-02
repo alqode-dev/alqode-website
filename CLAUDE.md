@@ -8,15 +8,15 @@
 >
 > Last updated: 2026-06-19 · Version: **v4 "Cinema"** — **SHIPPED LIVE** (it is alqode.com).
 >
-> **v5 IS BUILT ON BRANCH `v5-portfolio`, NOT LIVE.** Read the V5 block below, `DECISIONS.md` and `LEARNINGS.md` first.
-> Where they disagree with Part A, they win. Part A describes v4 (its code is deleted on this branch), which is what alqode.com still serves.
+> **v5 IS LIVE on alqode.com since 2026-12-02 (main = v5-portfolio, 3c062c2).** Rollback point: c7f2e92 (v4). Read the V5 block below, `DECISIONS.md` and `LEARNINGS.md` first.
+> Where they disagree with Part A, they win. Part A describes v4, which is gone from the code.
 >
 > **See also `RESOURCES.md`** — the complete inventory of every skill, agent, MCP,
 > library, reference site and knowledge base available on this project.
 
 ---
 
-## V5 (branch v5-portfolio, waiting for Hamdaan's review)
+## V5 (live)
 
 **Run it:** `npm run build && npx next start -H 0.0.0.0 -p 3100`. If OneDrive corrupts `.next` (EINVAL readlink), stop that
 server, `rm -rf .next`, rebuild.
