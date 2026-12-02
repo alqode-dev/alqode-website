@@ -340,6 +340,8 @@ a {
 .hero-still {
   width: 100%;
   height: auto;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
   transition: opacity 500ms linear;
 }
 [data-live] .hero-still {
@@ -570,6 +572,24 @@ html.still .me {
   color: var(--paper-ink-2);
   max-width: 44ch;
 }
+@media (max-width: 899px) and (max-height: 740px) {
+  .me {
+    --card-h: 41svh;
+  }
+  .id {
+    top: 4.75rem;
+  }
+  .me-copy {
+    top: calc(4.75rem + var(--card-h) + 1rem);
+  }
+  .me-copy h2 {
+    font-size: 1.3125rem;
+  }
+  .me-copy p {
+    margin-top: var(--s-2);
+    line-height: 1.45;
+  }
+}
 @media (min-width: 900px) and (min-height: 481px) {
   .me {
     --card-h: min(62svh, 40rem);
@@ -787,9 +807,13 @@ html.still .hero-anchor {
   min-height: 35rem;
   overflow: hidden;
   overflow: clip;
-  background: var(--room);
+  /* the room is a shade off the card, so the card stands out in it */
+  background: color-mix(in srgb, var(--room) 74%, #000);
   color: var(--room-ink);
   transition: background-color 420ms var(--out), color 300ms linear;
+}
+.hand[data-ink="dark"] {
+  background: color-mix(in srgb, var(--room) 62%, #fff);
 }
 .hand-head {
   padding-top: clamp(1.5rem, 4.5svh, 4rem);
@@ -822,7 +846,6 @@ html.still .hero-anchor {
   max-width: 30ch;
 }
 .hand-fan {
-  --pos: 0;
   position: relative;
   touch-action: pan-y;
   cursor: grab;
@@ -951,9 +974,12 @@ html:not(.js) .hcard {
 }
 @media (min-width: 768px) {
   .hand {
-    --cw: min(30vw, 40svh, 27rem);
+    --cw: min(44vw, 40svh, 27rem);
   }
-  .hand-head {
+  .hand[data-ink="dark"] {
+  background: color-mix(in srgb, var(--room) 62%, #fff);
+}
+.hand-head {
     padding-top: calc(var(--bar-h) + clamp(1.5rem, 4svh, 4rem));
   }
   .hand-fan {
@@ -962,10 +988,14 @@ html:not(.js) .hcard {
 }
 @media (min-width: 1024px) {
   .hand {
+    --cw: min(30vw, 40svh, 27rem);
     grid-template-rows: 1fr;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr);
   }
-  .hand-head {
+  .hand[data-ink="dark"] {
+  background: color-mix(in srgb, var(--room) 62%, #fff);
+}
+.hand-head {
     padding-right: 0;
     padding-top: calc(var(--bar-h) + 10svh);
   }
@@ -990,7 +1020,10 @@ html:not(.js) .hcard {
     grid-template-rows: 1fr;
     grid-template-columns: 1fr 1.1fr;
   }
-  .hand-head {
+  .hand[data-ink="dark"] {
+  background: color-mix(in srgb, var(--room) 62%, #fff);
+}
+.hand-head {
     padding-top: calc(var(--bar-h) + 1rem);
   }
   .hand-now {
@@ -1332,10 +1365,10 @@ html:not(.js) .hcard {
 }
 .foot-mark {
   display: flex;
-  font-size: clamp(5rem, 23.6vw, 24rem);
+  font-size: clamp(3.5rem, 23.2vw, 24rem);
   font-weight: 700;
   letter-spacing: 0;
-  line-height: 0.95;
+  line-height: 1.02;
   margin-inline: -0.03em;
 }
 .foot-mark span {

@@ -9,7 +9,7 @@
 > Last updated: 2026-06-19 · Version: **v4 "Cinema"** — **SHIPPED LIVE** (it is alqode.com).
 >
 > **v5 IS BUILT ON BRANCH `v5-portfolio`, NOT LIVE.** Read the V5 block below, `DECISIONS.md` and `LEARNINGS.md` first.
-> Where they disagree with Part A, they win. Part A describes v4, which is what alqode.com still serves.
+> Where they disagree with Part A, they win. Part A describes v4 (its code is deleted on this branch), which is what alqode.com still serves.
 >
 > **See also `RESOURCES.md`** — the complete inventory of every skill, agent, MCP,
 > library, reference site and knowledge base available on this project.
@@ -21,21 +21,24 @@
 **Run it:** `npm run build && npx next start -H 0.0.0.0 -p 3100`. If OneDrive corrupts `.next` (EINVAL readlink), stop that
 server, `rm -rf .next`, rebuild.
 
-**Page:** hero and letter portal (ends on Bochi), `Three more` rail, `I build your ___`, control core on off-white,
-budget and message, footer. One bar (bottom on phones, top from 768px). Case pages at `/work/[slug]`.
+**Page:** particles, chrome, through the "o" into his face, ID card on a lanyard, `Pick a card` (hand of project cards),
+budget and message, footer that falls apart when tapped. One bar (bottom on phones, top from 768px). Case pages at
+`/work/[slug]`.
 
 **Where things live**
 - Facts and contact: `src/lib/site.ts`. Projects and every claim about them: `src/lib/work.ts`.
 - Hero: `src/components/hero/hero.tsx` (server HTML, scroll to DOM) and `scene.ts` (plain three.js, no React Three Fiber).
 - Geometry: `node scripts/bake-wordmark.mjs 170` writes `public/hero/wordmark.bin.gz`. `?p=0..1` freezes the hero.
-- The portal: a disc in the "o" draws the project in screen space, so it lands exactly on the HTML picture.
+- The portal: a disc in the "o" draws his photo in screen space, so it lands exactly on the HTML picture.
+- ID card physics: `src/components/hero/lanyard.ts`. Hand of cards: `src/components/sections/hand.tsx` (CSS fan driven by `--pos`).
+- Footer physics: matter-js, loaded only when tapped.
 - Styles: `src/app/globals.css`, one file, tokens first. One typeface, Space Grotesk.
 - Motion: CSS and small scripts. No GSAP and no Framer Motion in v5. Lenis only where there is a mouse wheel.
 - Card to case page: `src/components/site/view-nav.tsx` (native View Transitions, plain links elsewhere).
 - Share images `public/share/`, icons in `src/app/` and `public/`.
 
 **Rules added in v5:** voice is "I". No claim goes in `work.ts` or `site.ts` unless Hamdaan confirmed it or a visitor can
-check it. Nothing is deleted without his yes: all v4 files are still in the tree, unused.
+check it. Nothing is deleted without his yes.
 
 ## TABLE OF CONTENTS
 

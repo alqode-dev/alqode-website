@@ -18,7 +18,7 @@ const share = {
   url: "/share/home.jpg",
   width: 1200,
   height: 630,
-  alt: "The chrome {alqode} wordmark above the words: Websites that do the work.",
+  alt: "Hamdaan Dhaler's ID card hanging between two emerald braces, above the words: Websites that do the work.",
 };
 
 export const metadata: Metadata = {

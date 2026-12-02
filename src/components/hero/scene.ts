@@ -178,7 +178,7 @@ vec3 rest(vec4 h, float t, float dust, float share, vec2 spread){
   p += vec3(sin(t * 0.9 + s * 40.0), cos(t * 0.8 + s * 57.0), sin(t * 0.7 + s * 33.0) * 2.0) * 0.0045 * dust;
   if (s2 > share) {
     float a = s3 * 6.2831 + t * (0.03 + 0.05 * s);
-    float r = 0.15 + pow(rr(s, 3.0), 0.8) * 1.35;
+    float r = 0.15 + pow(rr(s, 3.0), 0.9) * 1.02;
     vec3 cloud = vec3(cos(a) * r * spread.x, sin(a) * r * spread.y, (s - 0.5) * 0.7);
     cloud.xy += 0.05 * vec2(sin(t * 0.4 + s * 90.0), cos(t * 0.35 + s * 70.0));
     float go = smoothstep(0.0, 1.0, clamp(dust * 1.35 - s3 * 0.35, 0.0, 1.0));
@@ -316,7 +316,7 @@ export async function createScene(opts: {
         `#include <emissivemap_fragment>
         totalEmissiveRadiance += vMask * uIgnite * vec3(0.0, 0.215, 0.092);
         // the edge of the forming metal is hot
-        totalEmissiveRadiance += smoothstep(0.05, 0.0, uSolid - fr) * step(uSolid, 1.0) * vec3(0.10, 0.95, 0.60);`
+        totalEmissiveRadiance += smoothstep(0.05, 0.0, uSolid - fr) * step(uSolid, 1.0) * vec3(0.01, 0.42, 0.20);`
       );
   };
   const metal = new Mesh(geometry, chrome);
@@ -343,7 +343,7 @@ export async function createScene(opts: {
     uHome: { value: home },
     uTime: { value: 0 },
     uDust: { value: 1 },
-    uShare: { value: phone ? 0.36 : 0.62 },
+    uShare: { value: phone ? 0.5 : 0.71 },
     uSpread: { value: new Vector2(1, 1) },
   };
   const sim = new ShaderMaterial({
@@ -375,7 +375,7 @@ export async function createScene(opts: {
         v += normalize(d + 1e-4) * f * (7.0 + 9.0 * s2) * uDt;
         v += uVel * f * (2.0 + 5.0 * seed) * uDt * 6.0;
         v += vec2(-d.y, d.x) * f * 10.0 * (s2 - 0.3) * uDt;
-        v -= o * mix(7.0, 18.0, seed) * (1.0 + 7.0 * uHold) * uDt;
+        v -= o * mix(9.0, 24.0, seed) * (1.0 + 7.0 * uHold) * uDt;
         v *= exp(-mix(1.7, 3.2, s2) * (1.0 + 2.0 * uHold) * uDt);
         v = clamp(v, vec2(-6.0), vec2(6.0));
         outState = vec4(clamp(o + v * uDt, vec2(-3.0), vec2(3.0)), v);
@@ -394,7 +394,7 @@ export async function createScene(opts: {
     depthWrite: false,
     blending: AdditiveBlending,
     toneMapped: false,
-    uniforms: { ...shared, uState: { value: simA.texture }, uSolid: u.uSolid, uPx: { value: 1.6 }, uGain: { value: phone ? 0.62 : 0.85 } },
+    uniforms: { ...shared, uState: { value: simA.texture }, uSolid: u.uSolid, uPx: { value: 1.6 }, uGain: { value: phone ? 0.5 : 0.78 } },
     vertexShader: /* glsl */ `
       uniform sampler2D uState, uHome; uniform float uTime, uDust, uShare, uSolid, uPx, uGain; uniform vec2 uSpread;
       out vec3 vC;
@@ -415,12 +415,12 @@ export async function createScene(opts: {
         float tilt = p.x + p.y * 0.22 + sin(uTime * 0.35) * 0.35;
         float L = 0.20 + 1.15 * g(tilt, -0.62, 0.11) + 0.9 * g(tilt, -0.12, 0.16) + 1.3 * g(tilt, 0.38, 0.10) + 0.8 * g(tilt, 0.86, 0.12);
         L *= 0.55 + 0.9 * rr(seed, 6.0);
-        vec3 c = mix(vec3(0.80, 0.86, 0.98), vec3(0.0, 0.62, 0.30), brace) * mix(L, 0.35 + L * 0.8, brace);
+        vec3 c = mix(vec3(0.80, 0.86, 0.98), vec3(0.0, 0.50, 0.17), brace) * mix(L, 0.35 + L * 0.8, brace);
         float speed = length(s.zw);
         c = mix(c, vec3(1.0, 0.56, 0.24) * 1.2, clamp(speed * 0.34 - 0.12, 0.0, 0.85));
-        c += near * vec3(0.05, 0.9, 0.55) * 0.8;
+        c += near * vec3(0.01, 0.42, 0.18) * 0.7;
         float far = (1.0 - word) * uDust;
-        c *= mix(1.0, (0.16 + 0.34 * seed) * smoothstep(1.5, 0.35, length(p.xy / (uSpread + 0.2))), far);
+        c *= mix(1.0, (0.12 + 0.26 * seed) * smoothstep(1.15, 0.2, length(p.xy / (uSpread + 0.2))), far);
         vC = c * alive * uGain;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
         gl_PointSize = uPx * (0.65 + 0.8 * fract(seed * 47.0)) * mix(1.0, 1.15, far) * alive + 0.001;
@@ -443,15 +443,16 @@ export async function createScene(opts: {
       uLight: { value: 0 },
       uZoom: { value: 1 },
       uShift: { value: new Vector2() },
+      uHole: { value: new Vector2() },
     },
     vertexShader: "void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: /* glsl */ `
-      uniform sampler2D uMap; uniform float uHas, uTex, uLight, uZoom; uniform vec2 uRes, uShift;
+      uniform sampler2D uMap; uniform float uHas, uTex, uLight, uZoom; uniform vec2 uRes, uShift, uHole;
       void main(){
         vec2 p = gl_FragCoord.xy / uRes - 0.5;
         float a = uRes.x / uRes.y;
         vec2 s = a > uTex ? vec2(1.0, uTex / a) : vec2(a / uTex, 1.0);
-        vec3 c = uHas > 0.5 ? texture2D(uMap, p * s / uZoom + 0.5 + uShift).rgb : vec3(0.02, 0.018, 0.017);
+        vec3 c = uHas > 0.5 ? texture2D(uMap, (p - uHole) * s / uZoom + 0.5 + uShift).rgb : vec3(0.02, 0.018, 0.017);
         gl_FragColor = vec4(mix(vec3(0.0021), c, uLight), 1.0);
         #include <colorspace_fragment>
       }`,
@@ -498,11 +499,14 @@ export async function createScene(opts: {
   applySize();
   camera.position.z = 4;
   camera.updateProjectionMatrix();
+  // start every particle at rest: a tinted clear colour would be read as speed
+  renderer.setClearColor(0x000000, 0);
   for (const t of [simA, simB]) {
     renderer.setRenderTarget(t);
     renderer.clear();
   }
   renderer.setRenderTarget(null);
+  renderer.setClearColor("#060708", 1);
   // compile shaders in parallel where the browser can
   await renderer.compileAsync(scene, camera);
 
@@ -537,6 +541,8 @@ export async function createScene(opts: {
     shared.uTime.value = time;
     shared.uDust.value = 1 - clamp(s * 1.5);
     glowMat.uniforms.uA.value = clamp(f.ignite) * (1 - t) * 0.9;
+    // as the dust packs tighter it would burn white, so it dims as it gathers
+    dustMat.uniforms.uGain.value = (phone ? 0.5 : 0.78) * (1 - 0.5 * clamp(s * 2.2));
     metal.visible = s > 0;
     dust.visible = s < 1;
     disc.visible = s > 0.9;
@@ -569,14 +575,14 @@ export async function createScene(opts: {
     let hx = ptr.x;
     let hy = ptr.y;
     let on = ptr.onT;
-    if (time - ptr.last > 2.4 && s < 0.04) {
-      const phase = ((time - ptr.last - 2.4) % 5.2) / 1.5;
+    if (time - ptr.last > 4 && s < 0.04) {
+      const phase = ((time - ptr.last - 4) % 13) / 1.8;
       if (phase < 1) {
         const bx = (box.cx / W) * 2 - 1;
         const by = (box.cy / H) * 2 - 1;
         hx = bx + lerp(-1.15, 1.15, phase) * (box.w / W);
         hy = by + Math.sin(phase * 5) * 0.16 * (box.w / H) * 0.5;
-        on = 0.34;
+        on = phone ? 0.12 : 0.18;
       } else on = 0;
     }
     ptr.on += (on - ptr.on) * Math.min(1, dt * 14);
@@ -597,7 +603,7 @@ export async function createScene(opts: {
     if (dust.visible && canSim) {
       sim.uniforms.uState.value = simA.texture;
       sim.uniforms.uOn.value = ptr.on * (1 - s);
-      sim.uniforms.uR.value = (ptr.onT ? 1 : 0.55) * (phone ? 0.34 : 0.26);
+      sim.uniforms.uR.value = (ptr.onT ? 1 : 0.6) * (phone ? 0.24 : 0.24);
       sim.uniforms.uDt.value = dt;
       sim.uniforms.uHold.value = clamp(s * 2);
       renderer.setRenderTarget(simB);
@@ -608,7 +614,9 @@ export async function createScene(opts: {
     }
 
     win.uniforms.uLight.value = clamp(f.light);
-    const fit = Math.min(1, (O.ry / upp / (H / 2)) * 0.98);
+    const fit = Math.min(1, (O.ry / upp / (H / 2)) * 1.22);
+    // the face stays centred on the opening, wherever the opening is on screen
+    (win.uniforms.uHole.value as Vector2).set(sx / W, -sy / H);
     win.uniforms.uZoom.value = fit;
     (win.uniforms.uShift.value as Vector2).set(0, 0.085 * (1 - fit));
     renderer.render(scene, camera);

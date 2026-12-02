@@ -61,7 +61,7 @@ export function Footer() {
       Bodies.rectangle(W / 2, floor + 60, W * 3, 120, wall),
       Bodies.rectangle(-60, H / 2, 120, H * 4, wall),
       Bodies.rectangle(W + 60, H / 2, 120, H * 4, wall),
-      Bodies.rectangle(W / 2, -H * 0.5 - 60, W * 3, 120, wall),
+      Bodies.rectangle(W / 2, -70, W * 3, 120, wall),
     ]);
     setLoose(true);
 
@@ -88,8 +88,9 @@ export function Footer() {
       if (e.gamma === null || e.beta === null || engine.gravity.y === 0) return;
       engine.gravity.x = Math.max(-1, Math.min(1, e.gamma / 35));
     };
-    const ask = (DeviceOrientationEvent as unknown as { requestPermission?: unknown } | undefined)?.requestPermission;
-    if (typeof DeviceOrientationEvent !== "undefined" && !ask) addEventListener("deviceorientation", tilt);
+    // (the sensor does not exist at all on an insecure address, so look it up on window)
+    const sensor = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: unknown } }).DeviceOrientationEvent;
+    if (sensor && !sensor.requestPermission) addEventListener("deviceorientation", tilt);
 
     // throwing
     let held: { body: Matter.Body; ox: number; oy: number; id: number; moved: number } | null = null;
@@ -199,7 +200,7 @@ export function Footer() {
           </span>
         ))}
       </p>
-      <p className="foot-mark" aria-label="Alqode">
+      <p className="foot-mark" role="img" aria-label="Alqode">
         {"{alqode}".split("").map((c, i, a) => (
           <span key={i} data-bit="glyph" className={i === 0 || i === a.length - 1 ? "mark-b" : undefined} aria-hidden="true">
             {c}

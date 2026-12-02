@@ -38,41 +38,6 @@ const desk = (name: string, alt: string, caption?: string): Shot => ({
 
 export const PROJECTS: Project[] = [
   {
-    slug: "bochi-croffle",
-    name: "Bochi Croffle",
-    line: "The site and weekly game for my own café in Crawford.",
-    relation: "My own café. I run it with my two brothers.",
-    ground: "#7d1b1e",
-    groundInk: "#fff4ea",
-    url: "https://bochinsh.com",
-    urlLabel: "Open bochinsh.com",
-    problem:
-      "A menu page tells people what you sell, but it gives them no reason to come back. I wanted one for my own café.",
-    built: [
-      "The menu, with every price in rands.",
-      "An order page that sends people to Uber Eats, WhatsApp or the phone.",
-      "Event bookings that start in WhatsApp.",
-      "Croffle Tower, a one-tap game with a weekly leaderboard.",
-    ],
-    today:
-      "The leaderboard resets every week and the top three win something real: a croffle, a boba or a coffee.",
-    check: "Open it on your phone and play one round of Croffle Tower.",
-    shots: [
-      {
-        name: "bochi-tower",
-        alt: "Croffle Tower: a swinging croffle above a stack of four, score 92",
-        w: 1068,
-        h: 1791,
-        widths: [420, 840],
-        caption: "Croffle Tower. One tap drops the croffle.",
-      },
-      phone("bochi-home", "Bochi home page with its logo and buttons for menu, visit and order", "Home, with today's opening hours."),
-      phone("bochi-menu", "Bochi menu listing croffles with prices", "The menu."),
-      phone("bochi-order", "Bochi order page offering Uber Eats, WhatsApp and a phone call", "Three ways to order."),
-    ],
-    ask: "Hi Hamdaan, I saw what you built for Bochi. I would like something that brings people back to: ",
-  },
-  {
     slug: "tiffanys-jewellers",
     name: "Tiffany's Jewellers",
     line: "A silver jewellery store, with name chains made to order.",
@@ -123,6 +88,41 @@ export const PROJECTS: Project[] = [
       phone("trophy-shop-phone", "Trophy SA medals page on a phone", "The same shop on a phone."),
     ],
     ask: "Hi Hamdaan, I saw the Trophy SA shop. I would like to sell online: ",
+  },
+  {
+    slug: "bochi-croffle",
+    name: "Bochi Croffle",
+    line: "The site and weekly game for my own café in Crawford.",
+    relation: "My own café. I run it with my two brothers.",
+    ground: "#7d1b1e",
+    groundInk: "#fff4ea",
+    url: "https://bochinsh.com",
+    urlLabel: "Open bochinsh.com",
+    problem:
+      "A menu page tells people what you sell, but it gives them no reason to come back. I wanted one for my own café.",
+    built: [
+      "The menu, with every price in rands.",
+      "An order page that sends people to Uber Eats, WhatsApp or the phone.",
+      "Event bookings that start in WhatsApp.",
+      "Croffle Tower, a one-tap game with a weekly leaderboard.",
+    ],
+    today:
+      "The leaderboard resets every week and the top three win something real: a croffle, a boba or a coffee.",
+    check: "Open it on your phone and play one round of Croffle Tower.",
+    shots: [
+      {
+        name: "bochi-tower",
+        alt: "Croffle Tower: a swinging croffle above a stack of four, score 92",
+        w: 1068,
+        h: 1791,
+        widths: [420, 840],
+        caption: "Croffle Tower. One tap drops the croffle.",
+      },
+      phone("bochi-home", "Bochi home page with its logo and buttons for menu, visit and order", "Home, with today's opening hours."),
+      phone("bochi-menu", "Bochi menu listing croffles with prices", "The menu."),
+      phone("bochi-order", "Bochi order page offering Uber Eats, WhatsApp and a phone call", "Three ways to order."),
+    ],
+    ask: "Hi Hamdaan, I saw what you built for Bochi. I would like something that brings people back to: ",
   },
   {
     slug: "masjid-notify",

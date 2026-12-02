@@ -2,6 +2,20 @@
 
 What was decided, when, and why. Newest first. This repository is public: never record secrets or private client details here.
 
+## 2026-12-02, round 3
+- Opening scatter reduced: about a quarter to a third fewer loose particles, closer to the word and dimmer. The idle sweep is softer and rarer.
+- Keep the leftover images and packages (Hamdaan). No other clients to add. Tiffany's page and case texts read and approved.
+
+## 2026-12-02, round 2 after Hamdaan's phone review (portal smooth on his phone)
+- Opening is 90 000 particles you can play with, which condense into chrome. The liquid metal is gone.
+- The "o" now opens onto his face, which pulls back into an ID card on a lanyard: swing it, tap to flip. Own physics, about 2 KB. React Bits' lanyard was not used (licence, weight).
+- The photo is a light grade of his own picture, made on this PC. No generated face: that needs his yes first.
+- Projects are a hand of cards on one screen, colour floods the room. The rail, the word section and the control core are out; his tools sit on the back of the card.
+- Footer: WhatsApp as a word, no number. Tap it and everything falls. matter-js 0.20 (MIT, free), downloaded only on that tap.
+- Tiffany's Jewellers added, built on Lightspeed.
+- Share image: his card between two emerald braces.
+- Deletion approved and carried out: the unused v4 code and public/frames, frames-mobile, video, fonts. 283 files.
+
 ## 2026-12-02, Phase C choices
 - Headline: Websites that do the work. "Every layer. Built to earn." stays as the second beat of the hero.
 - No loader. Words and a still of the chrome are in the server HTML; the 3D fades in over the still.

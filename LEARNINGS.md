@@ -2,6 +2,16 @@
 
 Mistakes, failed tests and surprises, with the lesson. Newest first. This repository is public: never record secrets or private client details here.
 
+## 2026-12-02, round 3
+- The footer crashed for Hamdaan and not for me: DeviceOrientationEvent does not exist on an insecure address (http on the network), and every test ran on localhost, which counts as secure. Lesson: test on the same address he opens. Look optional browser features up on window.
+
+## 2026-12-02, round 2
+- fract(seed * k) for several randoms from one seed lines up into visible bands. Use a hash per value.
+- Clearing a simulation texture with the page's tinted clear colour gave every particle a starting speed. Clear to zero.
+- A window drawn in screen space through a small hole shows the middle of the picture (a nose). Centre it on the hole and scale it with the hole.
+- Synthetic scroll gestures after manual touch events in the same session report no scroll. Test swipes in a fresh page before believing a trap.
+- Focus inside an overflow:hidden box scrolls the box. Use overflow: clip.
+
 ## 2026-12-02, Phase C and D
 - A picture with srcset reports a density-corrected size, so uploading it to WebGL overflowed and the window went black. Draw it to a canvas at a known size first.
 - Chrome faces looked flat because averaged edge normals leaked into them. Force flat faces to exactly flat and let only the bevel curve.

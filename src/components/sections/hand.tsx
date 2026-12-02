@@ -6,6 +6,7 @@ import { ViewLink } from "@/components/site/view-nav";
 import { Plate } from "@/components/ui/plate";
 
 const N = PROJECTS.length;
+const START = Math.floor(N / 2);
 
 /**
  * The work, held as a hand of cards. Slide a thumb across and the card under
@@ -17,8 +18,8 @@ const N = PROJECTS.length;
 export function Hand() {
   const root = useRef<HTMLElement>(null);
   const fan = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(0);
-  const s = useRef({ pos: 0, target: 0, vel: 0, down: false, x: 0, start: 0, moved: 0, raf: 0, last: 0, dealt: false });
+  const [at, setAt] = useState(START);
+  const s = useRef({ pos: START, target: START, vel: 0, down: false, x: 0, start: 0, moved: 0, raf: 0, last: 0, dealt: false });
 
   const tick = (now: number) => {
     const m = s.current;
@@ -71,7 +72,7 @@ export function Hand() {
     };
   }, []);
 
-  const step = () => Math.max(46, Math.min(150, (fan.current?.offsetWidth ?? 360) / (N + 1.2)));
+  const step = () => Math.max(46, Math.min(150, (fan.current?.offsetWidth ?? 360) / (N - 0.4)));
   const down = (e: RPointerEvent) => {
     const m = s.current;
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -109,6 +110,7 @@ export function Hand() {
       id="work"
       ref={root}
       aria-labelledby="hand-h"
+      data-ink={p.groundInk.startsWith("#f") ? "light" : "dark"}
       style={{ "--room": p.ground, "--room-ink": p.groundInk, "--n": N } as CSSProperties}
     >
       <div className="hand-head wrap">
@@ -123,6 +125,7 @@ export function Hand() {
       <div
         className="hand-fan"
         ref={fan}
+        style={{ "--pos": START } as CSSProperties}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -141,7 +144,11 @@ export function Hand() {
                 href={`/work/${c.slug}`}
                 grow=".plate"
                 label={`${c.name}. How I built it`}
-                onFocus={() => go(i)}
+                onFocus={() => {
+                  go(i);
+                  // keyboard: keep the whole hand in view
+                  if (root.current?.querySelector(".hcard-link:focus-visible")) requestAnimationFrame(() => root.current?.scrollIntoView({ block: "start" }));
+                }}
                 guard={() => {
                   // a drag is not a tap, and a tap on a lower card lifts it first
                   if (s.current.moved > 8) return false;

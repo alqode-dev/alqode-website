@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
-import { MSG, SITE } from "@/lib/site";
+import { MSG } from "@/lib/site";
 import { Mark } from "@/components/ui/mark";
 import { WaIcon, WaLink } from "@/components/ui/wa-link";
 import { AirtableIcon, FigmaIcon, GitHubIcon, N8nIcon, NextjsIcon, PythonIcon, ReactIcon, SupabaseIcon, WhatsAppIcon, WordPressIcon } from "@/components/tech-icons";
@@ -405,13 +405,13 @@ export function Hero() {
                 <span className="id-top">
                   <Mark />
                 </span>
-                <span className="id-big">If it breaks, it is on me.</span>
+                <span className="id-big">You talk to the one who builds it.</span>
                 <span className="id-tools">
                   {TOOLS.map((T, i) => (
                     <T key={i} size={20} />
                   ))}
                 </span>
-                <span className="id-role">If found, message {SITE.phone}</span>
+                <span className="id-role">If found, message me.</span>
               </span>
             </span>
           </button>
