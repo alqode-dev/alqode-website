@@ -1,38 +1,68 @@
 # LEARNINGS
 
-Mistakes, failed tests and surprises, with the lesson. Newest first. This repository is public: never record secrets or private client details here.
+Mistakes, failed tests and surprises, with the lesson. Grouped, so the one you need is easy to find.
+This repository is public: no secrets, no private client detail.
 
-## 2026-12-02, round 3
-- The footer crashed for Hamdaan and not for me: DeviceOrientationEvent does not exist on an insecure address (http on the network), and every test ran on localhost, which counts as secure. Lesson: test on the same address he opens. Look optional browser features up on window.
+## How to work (these cost the most)
+- **Test where he opens it.** The footer crashed for Hamdaan and passed every test of mine. I tested on `localhost`, which
+  browsers treat as secure; he opened `http://10.0.0.102:3100`, which is not, and the tilt sensor does not exist there.
+  Run every tool on localhost, the network address and the live site.
+- **A go covers what it names.** A broad `git rm` took files beyond the approved cuts and had to be restored. List
+  deletions, ask, then delete exactly that list.
+- **Do not believe a pass line.** A chained run printed "checked" after the build had failed. Check the server answers and
+  count the rows.
+- **A test can lie the other way.** Synthetic scroll gestures after manual touch events reported a scroll trap that did
+  not exist. Repeat in a fresh page.
+- **Read the evidence before repeating the copy.** The FAIDA card claimed lead-to-calendar booking; the real workflow
+  fills bank forms.
+- **Old docs lie.** v4's notes said no-JavaScript was safe and accessibility was 100. Both failed when tested.
+- **Check what is public before pushing.** A note about a security matter nearly went into this public repo. Search the
+  unpushed history first.
+- **Phone impressions must come from a phone.** "Smooth" in round 2 was on the PC.
+- **The share image was judged by me at full size as a composition.** He judged it in a chat, at thumbnail size, next to
+  other people's links. Judge it there.
+- Voice notes arrive mangled (responsibilities = responsiveness, grep or gravity fit = gravity, Kryptonian = Capetonian).
+  Read for meaning and say back what was understood.
+- Bash heredocs containing apostrophes fail in this environment. Write files with the Write tool.
+- Editing a file by script makes the Write and Edit tools refuse until it is read again.
 
-## 2026-12-02, round 2
-- fract(seed * k) for several randoms from one seed lines up into visible bands. Use a hash per value.
-- Clearing a simulation texture with the page's tinted clear colour gave every particle a starting speed. Clear to zero.
-- A window drawn in screen space through a small hole shows the middle of the picture (a nose). Centre it on the hole and scale it with the hole.
-- Synthetic scroll gestures after manual touch events in the same session report no scroll. Test swipes in a fresh page before believing a trap.
-- Focus inside an overflow:hidden box scrolls the box. Use overflow: clip.
+## WebGL and the hero
+- Chrome is black or grey when flat faces reflect one spot. Bend normals slightly (`uDome`) and light with a wall of
+  soft-edged bars. Force flat faces exactly flat in the bake, let only the bevel curve.
+- Bloom burns emerald to mint. Additive green burns to cyan: keep blue low and dim the dust as it gathers.
+- A picture with `srcset` reports a density-corrected size and overflows a WebGL texture. Draw it to a canvas first.
+- A window drawn in screen space through a small hole shows the middle of the picture (a nose). Centre it on the hole and
+  scale it with the hole.
+- `fract(seed * k)` for several randoms lines up into bands. Use a hash per value.
+- Clear a simulation texture to zero, not to the page's background colour, or everything starts moving.
+- Zoom in log space or it feels like it accelerates into a wall.
+- Uncaught WebGL errors unmount the whole React page. Probe first, catch, and fall back to the still version.
+- Setting a CSS variable on `<html>` every frame recalculates the whole page. Set styles on the element.
+- Starting 3D right after hydration cost 910 ms of blocking time. Wait for load and idle, yield between steps.
+- Headless Chrome with `channel: "chrome"` and `--use-angle=d3d11` uses this PC's real graphics card. 60 frames there says
+  nothing about a phone.
 
-## 2026-12-02, Phase C and D
-- A picture with srcset reports a density-corrected size, so uploading it to WebGL overflowed and the window went black. Draw it to a canvas at a known size first.
-- Chrome faces looked flat because averaged edge normals leaked into them. Force flat faces to exactly flat and let only the bevel curve.
-- scroll-padding for the top bar stopped #work 64px short, so the portal never finished on desktop. A negative scroll-margin on the anchor fixes it.
-- Setting a CSS variable on <html> every frame recalculates styles for the whole page. Set styles on the element instead.
-- Starting the 3D right after hydration cost 910 ms of blocking time in Lighthouse. Waiting for load and idle, and yielding between steps, brought it to about 160 to 280 ms.
-- A chained test run printed a pass line after the build had failed. Check that the server answers and count the rows before believing a pass.
-- A headless run on a desktop graphics card shows 60 frames a second at any CPU slowdown. It says nothing about a phone.
-- Ran one broad git rm that removed old v4 files and dead helpers along with code being replaced. Only the named cuts were approved. Restored all of them from git at once. Lesson: a go covers what it names. Deletions get listed and asked for, never folded into a rewrite.
-- The FAIDA card claimed lead-to-calendar booking. The actual workflow screenshot shows bank forms being filled from a case record. Lesson: read the evidence before repeating the copy.
+## Layout and browser behaviour
+- `ssr: false` on the hero caused a layout jump of 1.0. Put the space and the words in server HTML.
+- `scroll-padding` for the top bar stops anchors short. Give hero anchors a negative `scroll-margin`.
+- Focus inside an `overflow: hidden` box scrolls the box. Use `overflow: clip`.
+- A scroll-snap rail without `scroll-padding` starts pre-scrolled and cuts the first card.
+- `touch-action: pan-y` on a draggable keeps vertical scrolling alive.
+- Use `lvh` for pinned stages and `svh` for what must be visible; `dvh` resizes the canvas as the bar collapses.
+- Custom cursors rendered everywhere appear on phones. Gate the rendering, not only the listener.
+- Optional sensors and APIs: look them up on `window`. A bare name throws where it does not exist.
 
-## 2026-12-02, Phase A inspection of the live v4 site
-- WebGL off: the whole page dies with "Application error". An uncaught WebGL error unmounts React. Lesson: the canvas needs a support check and an error boundary.
-- JavaScript off: the loader covers the page forever, and `.reveal` content is opacity 0. Old docs claimed no-JS was safe. It was never tested. Lesson: test the claim, not the intention.
-- Layout shift (CLS) measured 1.0 on a phone. Cause: the hero is `ssr:false`, so `<main>` sits at y=0 and is then pushed down 420vh. Lesson: reserve the hero in server HTML.
-- The custom cursor component always renders its two circles, so they sit on the logo on every touch device. Lesson: gate rendering, not only the listener.
-- 844x390: hero headline overlaps the wordmark. 2560: hero is small and the gallery is cut mid-card.
-- First Tab press lands on an invisible hero button (opacity 0 but focusable).
-- `utm_source` on wa.me links records nothing. WhatsApp drops it.
-- Lab: the recorded LCP was the loader's counter, not content, so a good LCP number was hiding a 7.3s wait (4x CPU, 1.6Mbps).
-- Project screenshots no longer match the live client sites. Recapture before relying on them.
-- Headless Chrome with `channel:"chrome"` and `--use-angle=d3d11` uses the real GPU on this PC, so WebGL screenshots are trustworthy. It still says nothing about a phone GPU.
-- PageSpeed Insights API without a key: daily quota was used up. Lighthouse runs from a temporary folder with npx.
-- Portal geometry: the "o" opening is roughly 260x300 of a 4292-unit mark after bevel. Opening fills a 390x844 screen at about 0.66 world units, desktop at about 0.36. Near plane is 0.1, so it works without tricks.
+## Performance, measuring
+- Lighthouse's simulated LCP on a fast local server is pessimistic. Also run `--throttling-method=devtools`.
+- v4's good LCP number was the loader's counter. Check WHICH element is the LCP.
+- PageSpeed Insights without a key has a shared daily quota, often used up. Lighthouse runs from a temp folder with npx.
+- The chrome-devtools server's browser profile may be locked by another session. Playwright scripts in `.qc` do not need it.
+
+## Sharing
+- WhatsApp caches the preview by address. A new image needs a new file name, and a `?v=` on the link to test.
+- `utm_source` on wa.me links records nothing.
+- The canonical host must be the host that answers 200 (www), or the share image is a redirect and no preview shows.
+
+## Environment
+- OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.
+- A PowerShell filter that matches its own command line kills itself. Find the server by port instead.
