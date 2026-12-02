@@ -32,6 +32,7 @@ export function ViewLink({
   children,
   label,
   onFocus,
+  guard,
 }: {
   href: string;
   grow?: string; // selector of the element, inside the link's article, that grows
@@ -40,9 +41,11 @@ export function ViewLink({
   children: ReactNode;
   label?: string;
   onFocus?: () => void;
+  guard?: () => boolean; // false: this was not meant as a tap
 }) {
   const router = useRouter();
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (guard && e.detail > 0 && !guard()) return e.preventDefault();
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     let fromHome = false;
     try {

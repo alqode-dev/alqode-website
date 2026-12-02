@@ -1,14 +1,15 @@
-// The chrome {alqode} hero, in plain three.js.
+// The {alqode} hero, in plain three.js: 90 000 particles you can push around,
+// which condense into chrome, which you then fly through.
 //
-// Everything visible is a pure function of scroll progress, so it tracks the
-// finger exactly and reverses by itself. No React and no post-processing chain:
-// the geometry is baked (scripts/bake-wordmark.mjs) and the light is a small
-// environment rendered once.
+// - Particles: one simulation pass (offset + velocity in a half-float texture)
+//   with a spring back home, so touching them feels physical and they always
+//   find their place again.
+// - Solid: the chrome mesh appears behind a moving front, exactly where the
+//   particles disappear. Same function on both sides, so nothing pops.
+// - Portal: a disc fills the opening of the "o" and draws the next picture in
+//   SCREEN space, so it lands exactly on the HTML picture.
 //
-// The letter portal: a disc fills the opening of the "o" and draws the first
-// project in SCREEN space, so it reads as a window. When the camera is close
-// enough for the disc to cover the screen, the picture lines up exactly with
-// the HTML picture on top of it, and the hand-over is invisible.
+// Apart from the particle springs, everything is a pure function of scroll.
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
@@ -17,34 +18,42 @@ import {
   CircleGeometry,
   Color,
   CubeCamera,
+  DataTexture,
   DoubleSide,
+  FloatType,
+  GLSL3,
   Group,
   HalfFloatType,
   LinearFilter,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NearestFilter,
+  OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
+  Points,
+  RGBAFormat,
   Scene,
   ShaderMaterial,
   SRGBColorSpace,
   Texture,
   Vector2,
-  Vector3,
   WebGLCubeRenderTarget,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 
 const FOV = 30;
 const TAN = Math.tan((FOV * Math.PI) / 360);
 // the opening of the "o", measured by the bake (mark is 2 units wide)
 const O = { x: 0.05954, y: -0.00407, rx: 0.06241, ry: 0.07006 };
+const SIDE = 300; // 300 x 300 = 90 000 particles
 
 export type Box = { cx: number; cy: number; w: number };
 export type Frame = {
-  melt: number; // 1 molten, 0 solid
-  ignite: number; // brackets lit
+  solid: number; // 0 dust, 1 chrome
+  ignite: number; // braces lit
   portal: number; // 0 resting, 1 arrived
   light: number; // the window behind the "o"
 };
@@ -59,9 +68,7 @@ async function loadMark(url: string): Promise<BufferGeometry> {
   // some hosts and proxies decompress .gz themselves: accept both
   const raw: ArrayBuffer =
     bytes[0] === 0x1f && bytes[1] === 0x8b
-      ? await new Response(
-          new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))
-        ).arrayBuffer()
+      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
       : (bytes.buffer as ArrayBuffer);
   const [n, m] = Array.from(new Uint32Array(raw, 0, 2));
   let o = 8;
@@ -96,39 +103,86 @@ async function loadMark(url: string): Promise<BufferGeometry> {
   return g;
 }
 
-const VERTEX_HEAD = /* glsl */ `
-uniform float uTime, uMelt, uPush, uReach, uDome;
-uniform vec3 uCursor;
-uniform vec2 uCentre;
-attribute float aMask;
-varying float vMask;
-vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x,289.0);}
-vec4 tis(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-float snoise(vec3 v){
-  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
-  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
-  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
-  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy; i=mod(i,289.0);
-  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
-  vec3 ns=(1.0/7.0)*D.wyz-D.xzx; vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
-  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
-  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw); vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
-  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
-  vec4 nm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3))); p0*=nm.x; p1*=nm.y; p2*=nm.z; p3*=nm.w;
-  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
-  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
-}
-vec3 displace(vec3 pos, vec3 nrm){
-  vec3 p=pos;
-  if(uMelt>0.001){
-    vec3 q=pos*1.5; float t=uTime*0.35;
-    float d=snoise(q+vec3(0.0,0.0,t))+0.5*snoise(q*2.03+vec3(11.0,11.0,11.0+t));
-    p+=nrm*d*0.034*uMelt;
+/** Scatter points evenly over the front of the mark. */
+async function scatter(g: BufferGeometry, count: number, breathe: () => Promise<void>) {
+  const P = g.attributes.position.array as Float32Array;
+  const N = g.attributes.normal.array as Float32Array;
+  const M = g.attributes.aMask.array as Float32Array;
+  const I = g.index!.array as Uint16Array;
+  const tris = I.length / 3;
+  const sum = new Float32Array(tris);
+  let total = 0;
+  for (let t = 0; t < tris; t++) {
+    const a = I[t * 3] * 3;
+    const b = I[t * 3 + 1] * 3;
+    const c = I[t * 3 + 2] * 3;
+    const abx = P[b] - P[a], aby = P[b + 1] - P[a + 1], abz = P[b + 2] - P[a + 2];
+    const acx = P[c] - P[a], acy = P[c + 1] - P[a + 1], acz = P[c + 2] - P[a + 2];
+    const area = Math.hypot(aby * acz - abz * acy, abz * acx - abx * acz, abx * acy - aby * acx);
+    total += N[a + 2] > 0.05 ? area : N[a + 2] > -0.3 ? area * 0.25 : 0;
+    sum[t] = total;
   }
-  if(uPush>0.0001){
-    vec2 c=pos.xy-uCursor.xy; float f=smoothstep(uReach,0.0,length(c))*uPush;
-    p.xy+=normalize(c+vec2(0.0001))*f; p.z+=f*0.45;
+  await breathe();
+  const out = new Float32Array(count * 4);
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let i = 0; i < count; i++) {
+    if (i % 30000 === 29999) await breathe();
+    const r = rnd() * total;
+    let lo = 0;
+    let hi = tris - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (sum[mid] < r) lo = mid + 1;
+      else hi = mid;
+    }
+    const a = I[lo * 3] * 3;
+    const b = I[lo * 3 + 1] * 3;
+    const c = I[lo * 3 + 2] * 3;
+    let u = rnd();
+    let v = rnd();
+    if (u + v > 1) {
+      u = 1 - u;
+      v = 1 - v;
+    }
+    const w = 1 - u - v;
+    out[i * 4] = P[a] * w + P[b] * u + P[c] * v;
+    out[i * 4 + 1] = P[a + 1] * w + P[b + 1] * u + P[c + 1] * v;
+    out[i * 4 + 2] = P[a + 2] * w + P[b + 2] * u + P[c + 2] * v;
+    // fraction = random seed, +2 = brace
+    out[i * 4 + 3] = rnd() * 0.998 + (M[I[lo * 3]] > 0.5 ? 2 : 0);
+  }
+  return out;
+}
+
+// shared by the mesh and the particles: where the metal has formed
+const FRONT = /* glsl */ `
+float h21(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y);
+}
+float front(vec2 p){ return abs(p.x) * 0.58 + 0.24 * vnoise(p * 9.0) + 0.10 * vnoise(p * 31.0); }
+`;
+
+// where a particle rests: most sit on the word, the rest drift around it
+const REST = /* glsl */ `
+float rr(float s, float k){ return fract(sin(s * 127.1 + k * 311.7) * 43758.5453); }
+vec3 rest(vec4 h, float t, float dust, float share, vec2 spread){
+  float s = fract(h.w);
+  float s2 = rr(s, 1.0), s3 = rr(s, 2.0);
+  vec3 p = h.xyz;
+  p += vec3(sin(t * 0.9 + s * 40.0), cos(t * 0.8 + s * 57.0), sin(t * 0.7 + s * 33.0) * 2.0) * 0.0045 * dust;
+  if (s2 > share) {
+    float a = s3 * 6.2831 + t * (0.03 + 0.05 * s);
+    float r = 0.15 + pow(rr(s, 3.0), 0.8) * 1.35;
+    vec3 cloud = vec3(cos(a) * r * spread.x, sin(a) * r * spread.y, (s - 0.5) * 0.7);
+    cloud.xy += 0.05 * vec2(sin(t * 0.4 + s * 90.0), cos(t * 0.35 + s * 70.0));
+    float go = smoothstep(0.0, 1.0, clamp(dust * 1.35 - s3 * 0.35, 0.0, 1.0));
+    p = mix(p, cloud, go);
   }
   return p;
 }
@@ -137,14 +191,13 @@ vec3 displace(vec3 pos, vec3 nrm){
 function buildEnvironment(renderer: WebGLRenderer, size: number) {
   const s = new Scene();
   type V3 = [number, number, number];
-  const bar = (color: string, k: number, pos: V3, w: number, h: number, rot?: V3) => {
+  const bar = (color: string, k: number, pos: V3, w: number, h: number, rot: V3) => {
     const m = new Mesh(
       new PlaneGeometry(1, 1),
       new MeshBasicMaterial({ color: new Color(color).multiplyScalar(k), side: DoubleSide, toneMapped: false })
     );
     m.position.set(...pos);
-    if (rot) m.rotation.set(...rot);
-    else m.lookAt(0, 0, 0);
+    m.rotation.set(...rot);
     m.scale.set(w, h, 1);
     s.add(m);
   };
@@ -155,7 +208,8 @@ function buildEnvironment(renderer: WebGLRenderer, size: number) {
     new ShaderMaterial({
       side: DoubleSide,
       toneMapped: false,
-      vertexShader: "varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      vertexShader:
+        "varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
       fragmentShader: `
         varying vec2 vP;
         float g(float x, float c, float w){ float d = (x - c) / w; return exp(-d * d); }
@@ -212,61 +266,174 @@ export async function createScene(opts: {
   scene.environment = env.texture;
   await breathe();
   const camera = new PerspectiveCamera(FOV, 1, 0.01, 100);
+  const group = new Group();
+  scene.add(group);
 
+  // ------------------------------------------------------------------ chrome
   const u = {
-    uTime: { value: 0 },
-    uMelt: { value: 1 },
-    uPush: { value: 0 },
-    uReach: { value: 0.24 },
     uDome: { value: 0.3 },
     uIgnite: { value: 0 },
+    uSolid: { value: -0.1 },
     uCentre: { value: new Vector2() },
-    uCursor: { value: new Vector3() },
   };
   const chrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.05, envMapIntensity: 1.1 });
   chrome.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\n" + VERTEX_HEAD)
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform float uDome; uniform vec2 uCentre; attribute float aMask; varying float vMask; varying vec2 vObj;"
+      )
       .replace(
         "#include <beginnormal_vertex>",
-        /* glsl */ `
-        vMask = aMask;
-        vec3 objectNormal = vec3(normal);
-        vec3 mP0 = displace(position, objectNormal);
-        if (uMelt > 0.001 || uPush > 0.0001) {
-          vec3 rf = abs(objectNormal.y) > 0.99 ? vec3(1.,0.,0.) : vec3(0.,1.,0.);
-          vec3 tg = normalize(cross(objectNormal, rf)); vec3 bt = normalize(cross(objectNormal, tg));
-          vec3 nn = normalize(cross(displace(position + tg*0.02, objectNormal) - mP0, displace(position + bt*0.02, objectNormal) - mP0));
-          if (dot(nn, objectNormal) < 0.0) nn = -nn;
-          objectNormal = normalize(mix(objectNormal, nn, clamp(max(uMelt*1.5, uPush*40.0), 0.0, 1.0)));
-        }
+        `vMask = aMask; vObj = position.xy;
         // bend the flat faces slightly so the light bars sweep across the word
-        objectNormal = normalize(objectNormal + vec3((position.xy - uCentre) * vec2(uDome, uDome * 1.3), 0.0) * smoothstep(0.0, 1.0, objectNormal.z));
-        `
-      )
-      .replace("#include <begin_vertex>", "vec3 transformed = mP0;");
+        vec3 objectNormal = normalize(vec3(normal) + vec3((position.xy - uCentre) * vec2(uDome, uDome * 1.3), 0.0) * smoothstep(0.0, 1.0, normal.z));`
+      );
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uIgnite; varying float vMask;")
+      .replace("#include <common>", "#include <common>\nuniform float uIgnite, uSolid; varying float vMask; varying vec2 vObj;\n" + FRONT)
+      .replace(
+        "#include <clipping_planes_fragment>",
+        "#include <clipping_planes_fragment>\n float fr = front(vObj); if (fr > uSolid) discard;"
+      )
       .replace(
         "#include <color_fragment>",
-        /* glsl */ `#include <color_fragment>
+        `#include <color_fragment>
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.02,0.55,0.32), vec3(0.0,0.20,0.075), uIgnite), vMask);`
       )
-      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
-        metalnessFactor *= 1.0 - 0.45 * vMask * uIgnite;`)
-      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.3, vMask * uIgnite);`)
+      .replace(
+        "#include <metalnessmap_fragment>",
+        `#include <metalnessmap_fragment>
+        metalnessFactor *= 1.0 - 0.45 * vMask * uIgnite;`
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.3, vMask * uIgnite);`
+      )
       .replace(
         "#include <emissivemap_fragment>",
-        /* glsl */ `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vMask * uIgnite * vec3(0.0, 0.215, 0.092);`
+        `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vMask * uIgnite * vec3(0.0, 0.215, 0.092);
+        // the edge of the forming metal is hot
+        totalEmissiveRadiance += smoothstep(0.05, 0.0, uSolid - fr) * step(uSolid, 1.0) * vec3(0.10, 0.95, 0.60);`
       );
   };
-  const group = new Group();
-  group.add(new Mesh(geometry, chrome));
+  const metal = new Mesh(geometry, chrome);
+  group.add(metal);
 
-  // the window in the "o"
+  // --------------------------------------------------------------- particles
+  const home = new DataTexture(await scatter(geometry, SIDE * SIDE, breathe), SIDE, SIDE, RGBAFormat, FloatType);
+  home.minFilter = home.magFilter = NearestFilter;
+  home.needsUpdate = true;
+  await breathe();
+  const canSim = renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float");
+  const rt = () =>
+    new WebGLRenderTarget(SIDE, SIDE, {
+      type: HalfFloatType,
+      format: RGBAFormat,
+      minFilter: NearestFilter,
+      magFilter: NearestFilter,
+      depthBuffer: false,
+      stencilBuffer: false,
+    });
+  let simA = rt();
+  let simB = rt();
+  const shared = {
+    uHome: { value: home },
+    uTime: { value: 0 },
+    uDust: { value: 1 },
+    uShare: { value: phone ? 0.36 : 0.62 },
+    uSpread: { value: new Vector2(1, 1) },
+  };
+  const sim = new ShaderMaterial({
+    glslVersion: GLSL3,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      ...shared,
+      uState: { value: simA.texture },
+      uPtr: { value: new Vector2(9, 9) },
+      uVel: { value: new Vector2() },
+      uOn: { value: 0 },
+      uR: { value: 0.3 },
+      uDt: { value: 0.016 },
+      uHold: { value: 0 },
+    },
+    vertexShader: "out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      in vec2 vUv; out vec4 outState;
+      uniform sampler2D uState, uHome; uniform vec2 uPtr, uVel, uSpread; uniform float uOn, uR, uDt, uTime, uDust, uShare, uHold;
+      ${REST}
+      void main(){
+        vec4 s = texture(uState, vUv); vec4 h = texture(uHome, vUv);
+        vec2 o = s.xy, v = s.zw; float seed = fract(h.w), s2 = rr(seed, 5.0);
+        vec2 d = rest(h, uTime, uDust, uShare, uSpread).xy + o - uPtr;
+        float f = smoothstep(uR, 0.0, length(d)) * uOn;
+        // pushed out of the way, and dragged along with the hand
+        v += normalize(d + 1e-4) * f * (7.0 + 9.0 * s2) * uDt;
+        v += uVel * f * (2.0 + 5.0 * seed) * uDt * 6.0;
+        v += vec2(-d.y, d.x) * f * 10.0 * (s2 - 0.3) * uDt;
+        v -= o * mix(7.0, 18.0, seed) * (1.0 + 7.0 * uHold) * uDt;
+        v *= exp(-mix(1.7, 3.2, s2) * (1.0 + 2.0 * uHold) * uDt);
+        v = clamp(v, vec2(-6.0), vec2(6.0));
+        outState = vec4(clamp(o + v * uDt, vec2(-3.0), vec2(3.0)), v);
+      }`,
+  });
+  const simScene = new Scene();
+  simScene.add(new Mesh(new PlaneGeometry(2, 2), sim));
+  const simCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  const dustGeo = new BufferGeometry();
+  dustGeo.setAttribute("position", new BufferAttribute(new Int8Array(SIDE * SIDE * 3), 3));
+  const dustMat = new ShaderMaterial({
+    glslVersion: GLSL3,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    toneMapped: false,
+    uniforms: { ...shared, uState: { value: simA.texture }, uSolid: u.uSolid, uPx: { value: 1.6 }, uGain: { value: phone ? 0.62 : 0.85 } },
+    vertexShader: /* glsl */ `
+      uniform sampler2D uState, uHome; uniform float uTime, uDust, uShare, uSolid, uPx, uGain; uniform vec2 uSpread;
+      out vec3 vC;
+      ${FRONT}
+      ${REST}
+      float g(float x, float c, float w){ float d = (x - c) / w; return exp(-d * d); }
+      void main(){
+        ivec2 t = ivec2(gl_VertexID % ${SIDE}, gl_VertexID / ${SIDE});
+        vec4 s = texelFetch(uState, t, 0); vec4 h = texelFetch(uHome, t, 0);
+        float seed = fract(h.w), s2 = rr(seed, 1.0), brace = step(1.5, h.w);
+        float word = step(s2, uShare);
+        vec3 p = rest(h, uTime, uDust, uShare, uSpread);
+        p.xy += s.xy;
+        float fr = front(h.xy);
+        float near = smoothstep(0.16, 0.0, abs(fr - uSolid));
+        p.z += near * 0.05 * seed;
+        float alive = smoothstep(uSolid - 0.03, uSolid + 0.01, fr);
+        float tilt = p.x + p.y * 0.22 + sin(uTime * 0.35) * 0.35;
+        float L = 0.20 + 1.15 * g(tilt, -0.62, 0.11) + 0.9 * g(tilt, -0.12, 0.16) + 1.3 * g(tilt, 0.38, 0.10) + 0.8 * g(tilt, 0.86, 0.12);
+        L *= 0.55 + 0.9 * rr(seed, 6.0);
+        vec3 c = mix(vec3(0.80, 0.86, 0.98), vec3(0.0, 0.62, 0.30), brace) * mix(L, 0.35 + L * 0.8, brace);
+        float speed = length(s.zw);
+        c = mix(c, vec3(1.0, 0.56, 0.24) * 1.2, clamp(speed * 0.34 - 0.12, 0.0, 0.85));
+        c += near * vec3(0.05, 0.9, 0.55) * 0.8;
+        float far = (1.0 - word) * uDust;
+        c *= mix(1.0, (0.16 + 0.34 * seed) * smoothstep(1.5, 0.35, length(p.xy / (uSpread + 0.2))), far);
+        vC = c * alive * uGain;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = uPx * (0.65 + 0.8 * fract(seed * 47.0)) * mix(1.0, 1.15, far) * alive + 0.001;
+        if (alive < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      }`,
+    fragmentShader: "precision mediump float; in vec3 vC; out vec4 o; void main(){ o = vec4(pow(vC, vec3(0.8)), 1.0); }",
+  });
+  const dust = new Points(dustGeo, dustMat);
+  dust.frustumCulled = false;
+  dust.renderOrder = 2;
+  group.add(dust);
+
+  // ------------------------------------------------------ the window in the "o"
   const win = new ShaderMaterial({
     uniforms: {
       uMap: { value: null },
@@ -284,7 +451,7 @@ export async function createScene(opts: {
         vec2 p = gl_FragCoord.xy / uRes - 0.5;
         float a = uRes.x / uRes.y;
         vec2 s = a > uTex ? vec2(1.0, uTex / a) : vec2(a / uTex, 1.0);
-        vec3 c = uHas > 0.5 ? texture2D(uMap, p * s / uZoom + 0.5 + uShift).rgb : vec3(0.2, 0.011, 0.013);
+        vec3 c = uHas > 0.5 ? texture2D(uMap, p * s / uZoom + 0.5 + uShift).rgb : vec3(0.02, 0.018, 0.017);
         gl_FragColor = vec4(mix(vec3(0.0021), c, uLight), 1.0);
         #include <colorspace_fragment>
       }`,
@@ -295,7 +462,7 @@ export async function createScene(opts: {
   disc.position.set(O.x, O.y, 0);
   group.add(disc);
 
-  // a soft emerald glow behind the lit brackets
+  // a soft emerald glow behind the lit braces
   const glowMat = new ShaderMaterial({
     uniforms: { uA: { value: 0 } },
     vertexShader:
@@ -307,12 +474,12 @@ export async function createScene(opts: {
     blending: AdditiveBlending,
     toneMapped: false,
   });
-  for (const x of [-0.9, 0.9]) {
+  const glows = [-0.9, 0.9].map((x) => {
     const g = new Mesh(new PlaneGeometry(0.75, 1.05), glowMat);
     g.position.set(x, 0, -0.08);
     group.add(g);
-  }
-  scene.add(group);
+    return g;
+  });
 
   let W = opts.width;
   let H = opts.height;
@@ -322,51 +489,64 @@ export async function createScene(opts: {
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     renderer.getDrawingBufferSize(win.uniforms.uRes.value as Vector2);
+    // drifting dust fills the screen around the word
+    const units = 2 / box.w;
+    // kept clear of the words below it
+    shared.uSpread.value.set(Math.max(0.75, (W * units) / 2.4), Math.max(0.26, (H * units) * (W < 700 ? 0.14 : 0.2)));
+    dustMat.uniforms.uPx.value = Math.max(1, (W < 700 ? 1.15 : 1.5) * dpr * Math.min(1.6, Math.max(1, W / 1440)));
   };
   applySize();
   camera.position.z = 4;
   camera.updateProjectionMatrix();
+  for (const t of [simA, simB]) {
+    renderer.setRenderTarget(t);
+    renderer.clear();
+  }
+  renderer.setRenderTarget(null);
   // compile shaders in parallel where the browser can
   await renderer.compileAsync(scene, camera);
 
-  const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, onT: 0 };
-  let last = performance.now();
+  const ptr = { x: 9, y: 9, px: 9, py: 9, on: 0, onT: 0, last: -9, tiltX: 0, tiltY: 0 };
+  let last = -1;
   let slow = 0;
+  let drawn = SIDE * SIDE;
 
   const render = (f: Frame, now: number) => {
-    const gap = now - last;
-    const dt = Math.min(0.05, gap / 1000);
+    const first = last < 0;
+    const gap = first ? 16 : now - last;
+    const dt = Math.min(0.033, gap / 1000);
     last = now;
-    // drop resolution on devices that cannot hold the frame rate
+    // lower the load on devices that cannot hold the frame rate
     slow = gap > 24 && gap < 200 ? slow + 1 : Math.max(0, slow - 0.25);
-    if (slow > 14 && dpr > 1) {
-      dpr = Math.max(1, dpr - 0.25);
+    if (slow > 14) {
       slow = 0;
-      applySize();
+      if (dpr > 1) {
+        dpr = Math.max(1, dpr - 0.25);
+        applySize();
+      } else if (drawn > 30000) {
+        drawn = Math.round(drawn * 0.66);
+        dustGeo.setDrawRange(0, drawn);
+      }
     }
-    const k = Math.min(1, dt * 6);
-    ptr.x += (ptr.tx - ptr.x) * k;
-    ptr.y += (ptr.ty - ptr.y) * k;
-    ptr.on += (ptr.onT - ptr.on) * k;
 
+    const time = now / 1000;
     const t = clamp(f.portal);
-    u.uTime.value = now / 1000;
-    u.uMelt.value = clamp(f.melt);
+    const s = clamp(f.solid);
+    u.uSolid.value = lerp(-0.06, 1.0, s) + (s >= 1 ? 0.2 : 0);
     u.uIgnite.value = clamp(f.ignite);
+    shared.uTime.value = time;
+    shared.uDust.value = 1 - clamp(s * 1.5);
     glowMat.uniforms.uA.value = clamp(f.ignite) * (1 - t) * 0.9;
+    metal.visible = s > 0;
+    dust.visible = s < 1;
+    disc.visible = s > 0.9;
+    for (const g of glows) g.visible = f.ignite > 0 && t < 1;
 
     // up close, bend the ring of the "o" enough to carry the whole wall of light
     const near = t * t * (3 - 2 * t);
     u.uDome.value = lerp(0.3, 2.4, near);
-    chrome.envMapIntensity = lerp(1.1, 0.82, near);
-    // hold the interesting part of the picture in the opening until it lands
-    (win.uniforms.uShift.value as Vector2).set(W < H ? 0.14 * (1 - near) : 0.03 * (1 - near), W < H ? 0.02 * (1 - near) : 0);
     u.uCentre.value.set(O.x * near, O.y * near);
-
-    const calm = (1 - t) * (1 - t);
-    group.rotation.y = ptr.x * 0.1 * calm;
-    group.rotation.x = ptr.y * 0.05 * calm;
-    scene.environmentRotation.y = 0.12 * Math.sin(now / 2600) * (1 - t) + f.portal * 0.5 - (1 - f.melt) * 0.25;
+    chrome.envMapIntensity = lerp(1.1, 0.82, near);
 
     // camera: fit the mark to its HTML box, then fall into the "o"
     const z0 = ((2 / box.w) * H) / (2 * TAN);
@@ -375,7 +555,6 @@ export async function createScene(opts: {
     const z = Math.exp(lerp(Math.log(z0), Math.log(z1), t));
     const upp = (2 * z * TAN) / H;
     const upp0 = (2 * z0 * TAN) / H;
-    // where the "o" sits on screen: starts in the word, ends dead centre
     const c = 1 - Math.min(1, t * 1.5);
     const sx = (box.cx - W / 2 + O.x / upp0) * c;
     const sy = (box.cy - H / 2 - O.y / upp0) * c;
@@ -384,12 +563,54 @@ export async function createScene(opts: {
     camera.far = z + 4;
     camera.updateProjectionMatrix();
 
-    // the pointer parts the metal, only while it is solid and at rest
-    u.uCursor.value.set(camera.position.x + ptr.x * W * 0.5 * upp, camera.position.y - ptr.y * H * 0.5 * upp, 0);
-    u.uPush.value = 0.045 * ptr.on * clamp(1 - f.melt * 0.8) * calm;
+    // the hand: a real pointer, or a ghost that passes through now and then to
+    // show the particles can be touched
+    const k = Math.min(1, dt * 5);
+    let hx = ptr.x;
+    let hy = ptr.y;
+    let on = ptr.onT;
+    if (time - ptr.last > 2.4 && s < 0.04) {
+      const phase = ((time - ptr.last - 2.4) % 5.2) / 1.5;
+      if (phase < 1) {
+        const bx = (box.cx / W) * 2 - 1;
+        const by = (box.cy / H) * 2 - 1;
+        hx = bx + lerp(-1.15, 1.15, phase) * (box.w / W);
+        hy = by + Math.sin(phase * 5) * 0.16 * (box.w / H) * 0.5;
+        on = 0.34;
+      } else on = 0;
+    }
+    ptr.on += (on - ptr.on) * Math.min(1, dt * 14);
+    const ox = camera.position.x + hx * W * 0.5 * upp;
+    const oy = camera.position.y - hy * H * 0.5 * upp;
+    const jump = Math.abs(ox - ptr.px) > 1.2 || first;
+    (sim.uniforms.uVel.value as Vector2).set(jump ? 0 : clamp((ox - ptr.px) / dt, -5, 5), jump ? 0 : clamp((oy - ptr.py) / dt, -5, 5));
+    ptr.px = ox;
+    ptr.py = oy;
+    (sim.uniforms.uPtr.value as Vector2).set(ox, oy);
+    const calm = (1 - t) * (1 - t);
+    ptr.tiltX += ((ptr.onT ? clamp(ptr.x, -1, 1) : 0) - ptr.tiltX) * k;
+    ptr.tiltY += ((ptr.onT ? clamp(ptr.y, -1, 1) : 0) - ptr.tiltY) * k;
+    group.rotation.y = ptr.tiltX * 0.07 * calm;
+    group.rotation.x = ptr.tiltY * 0.04 * calm;
+    scene.environmentRotation.y = 0.12 * Math.sin(now / 2600) * (1 - t) + t * 0.5 - s * 0.25;
+
+    if (dust.visible && canSim) {
+      sim.uniforms.uState.value = simA.texture;
+      sim.uniforms.uOn.value = ptr.on * (1 - s);
+      sim.uniforms.uR.value = (ptr.onT ? 1 : 0.55) * (phone ? 0.34 : 0.26);
+      sim.uniforms.uDt.value = dt;
+      sim.uniforms.uHold.value = clamp(s * 2);
+      renderer.setRenderTarget(simB);
+      renderer.render(simScene, simCam);
+      renderer.setRenderTarget(null);
+      [simA, simB] = [simB, simA];
+      dustMat.uniforms.uState.value = simA.texture;
+    }
 
     win.uniforms.uLight.value = clamp(f.light);
-    win.uniforms.uZoom.value = lerp(1.35, 1, t * t);
+    const fit = Math.min(1, (O.ry / upp / (H / 2)) * 0.98);
+    win.uniforms.uZoom.value = fit;
+    (win.uniforms.uShift.value as Vector2).set(0, 0.085 * (1 - fit));
     renderer.render(scene, camera);
   };
 
@@ -401,9 +622,13 @@ export async function createScene(opts: {
       box = b;
       applySize();
     },
-    pointer(nx: number, ny: number, on: boolean) {
-      ptr.tx = nx;
-      ptr.ty = ny;
+    /** x and y run from -1 to 1 across the stage */
+    pointer(nx: number, ny: number, on: boolean, now: number) {
+      if (on) {
+        ptr.x = nx;
+        ptr.y = ny;
+        ptr.last = now / 1000;
+      }
       ptr.onT = on ? 1 : 0;
     },
     async setWindow(img: HTMLImageElement) {
@@ -415,7 +640,7 @@ export async function createScene(opts: {
       if (!img.naturalWidth) return;
       // a srcset picture reports a density-corrected size, so draw it at a known one
       const ratio = img.naturalWidth / img.naturalHeight;
-      const long = phone ? 1400 : 2000;
+      const long = phone ? 1100 : 1400;
       const c = document.createElement("canvas");
       c.width = Math.round(ratio >= 1 ? long : long * ratio);
       c.height = Math.round(ratio >= 1 ? long / ratio : long);
@@ -431,15 +656,15 @@ export async function createScene(opts: {
       win.uniforms.uHas.value = 1;
       renderer.initTexture(tex);
     },
-    get dpr() {
-      return dpr;
+    get stats() {
+      return { dpr, particles: drawn };
     },
     dispose() {
       geometry.dispose();
-      chrome.dispose();
-      win.dispose();
-      glowMat.dispose();
-      env.dispose();
+      dustGeo.dispose();
+      for (const m of [chrome, win, glowMat, dustMat, sim]) m.dispose();
+      for (const x of [env, simA, simB]) x.dispose();
+      home.dispose();
       (win.uniforms.uMap.value as Texture | null)?.dispose();
       renderer.dispose();
     },

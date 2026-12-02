@@ -29,9 +29,8 @@ export function Bar() {
       if (home) {
         const mid = innerHeight * 0.5;
         const budget = document.getElementById("budget")?.getBoundingClientRect();
-        const me = document.getElementById("me")?.getBoundingClientRect();
         const work = document.getElementById("work")?.getBoundingClientRect();
-        setHere(budget && budget.top < mid && budget.bottom > mid ? "budget" : work && me && work.top < mid && me.top > mid ? "work" : null);
+        setHere(budget && budget.top < mid && budget.bottom > mid ? "budget" : work && work.top < mid && work.bottom > mid ? "work" : null);
       }
     };
     const on = () => {

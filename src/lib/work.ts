@@ -1,4 +1,4 @@
-// The four projects. Each line is either Hamdaan's own description of what he
+// The projects. Each line is either Hamdaan's own description of what he
 // built or something a visitor can check on the live page.
 
 export type Shot = { name: string; alt: string; w: number; h: number; widths: number[]; caption?: string };
@@ -71,6 +71,32 @@ export const PROJECTS: Project[] = [
       phone("bochi-order", "Bochi order page offering Uber Eats, WhatsApp and a phone call", "Three ways to order."),
     ],
     ask: "Hi Hamdaan, I saw what you built for Bochi. I would like something that brings people back to: ",
+  },
+  {
+    slug: "tiffanys-jewellers",
+    name: "Tiffany's Jewellers",
+    line: "A silver jewellery store, with name chains made to order.",
+    relation: "Client. Manufacturing jewellers and wholesalers.",
+    ground: "#f1c3b8",
+    groundInk: "#3a1a16",
+    url: "https://tiffanysjewellerssa.company.site",
+    urlLabel: "Open the store",
+    problem:
+      "Rings, chains, charms and bangles come in dozens of styles and sizes. People need to see them, see the price, and ask for something made just for them.",
+    built: [
+      "The online store, on Lightspeed.",
+      "Categories for rings, chains, earrings, charms and kids.",
+      "Prices in rands, with search, favourites and a basket.",
+      "A quote request for name chains in English or Arabic.",
+    ],
+    today: "People browse by category, see the price and order, or ask for a name chain. The store delivers nationwide.",
+    check: "Open it and look at the name chains.",
+    shots: [
+      desk("tiffany-home", "Tiffany's Jewellers home page: sterling silver, exceptional possibilities", "The home page."),
+      phone("tiffany-home-phone", "Tiffany's Jewellers on a phone with categories for chains, bracelets and anklets", "The same store on a phone."),
+      phone("tiffany-names", "Custom made name chains in English and Arabic with a request a quote button", "Name chains, made to order."),
+    ],
+    ask: "Hi Hamdaan, I saw the Tiffany's Jewellers store. I would like a store like that for: ",
   },
   {
     slug: "trophy-sa",

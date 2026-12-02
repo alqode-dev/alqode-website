@@ -5,6 +5,7 @@ import { Shot } from "./shot";
 
 const kind: Record<string, string> = {
   "bochi-croffle": "plate-bochi",
+  "tiffanys-jewellers": "plate-tiffany",
   "trophy-sa": "plate-trophy",
   "masjid-notify": "plate-masjid",
   faida: "plate-faida",
@@ -24,8 +25,7 @@ export function Plate({
 }) {
   const desks = project.shots.filter((s) => s.w > s.h);
   const desk = desks.find((s) => s.name === "trophy-home") ?? desks[0];
-  const phone =
-    project.slug === "bochi-croffle" ? project.shots[0] : project.shots.find((s) => s.h > s.w);
+  const phone = project.slug === "bochi-croffle" ? project.shots[0] : project.shots.find((s) => s.h > s.w);
   return (
     <div className={`plate ${kind[project.slug]} ${className}`} style={{ "--plate": project.ground } as CSSProperties}>
       {project.slug === "faida" && <Flow />}

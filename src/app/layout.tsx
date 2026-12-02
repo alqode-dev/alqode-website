@@ -66,7 +66,7 @@ const schema = {
 };
 
 // Without JavaScript the hero must be the still version and the player buttons hide.
-const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.hero-canvas,.hero-beat{display:none}.arrival{position:relative;inset:auto;opacity:1;min-height:100svh;pointer-events:auto;overflow:hidden}.hero-anchor{top:calc(100% - 100svh)}.builds-ctl{display:none}`;
+const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.hero-canvas,.hero-beat{display:none}.me{position:relative;inset:auto;opacity:1;min-height:100svh}.flight{display:none}.hcard{--deal:1}.hero-anchor{top:calc(100% - 100svh)}.foot-end .link{display:none}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

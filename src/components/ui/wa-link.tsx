@@ -8,11 +8,13 @@ export function WaLink({
   children,
   className,
   label,
+  bit,
 }: {
   text: string;
   children: React.ReactNode;
   className?: string;
   label?: string;
+  bit?: string; // a piece of the footer that can fall
 }) {
   return (
     <a
@@ -21,6 +23,7 @@ export function WaLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
+      data-bit={bit}
       onClick={() => window.dispatchEvent(new CustomEvent("wa-open", { detail: text }))}
     >
       {children}

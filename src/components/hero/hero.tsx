@@ -1,95 +1,161 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { MSG } from "@/lib/site";
-import { PROJECTS } from "@/lib/work";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
+import { MSG, SITE } from "@/lib/site";
 import { Mark } from "@/components/ui/mark";
 import { WaIcon, WaLink } from "@/components/ui/wa-link";
-import { ViewLink } from "@/components/site/view-nav";
-import type { HeroScene, Box } from "./scene";
+import { AirtableIcon, FigmaIcon, GitHubIcon, N8nIcon, NextjsIcon, PythonIcon, ReactIcon, SupabaseIcon, WhatsAppIcon, WordPressIcon } from "@/components/tech-icons";
+import { Lanyard } from "./lanyard";
+import type { Box, HeroScene } from "./scene";
 
 /**
- * The hero and the letter portal.
+ * Particles, chrome, through the "o", into my face, out to my card.
  *
  * All words, links and pictures are in the server HTML, so the page reads
- * before any script runs. The chrome is an enhancement drawn over a still of
- * itself. With reduced motion, no WebGL or no JavaScript the same content is
- * stacked as two plain screens (see .still in hero.css).
+ * before any script runs. With reduced motion, no WebGL or no JavaScript the
+ * same content is two plain screens (see .still in globals.css).
  */
+const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
 
-const lead = PROJECTS[0];
+const TOOLS = [NextjsIcon, ReactIcon, SupabaseIcon, N8nIcon, WhatsAppIcon, WordPressIcon, PythonIcon, AirtableIcon, FigmaIcon, GitHubIcon];
+
+const PHOTO = { w: 900, h: 990 };
 
 export function Hero() {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const markBox = useRef<HTMLDivElement>(null);
-  const copy = useRef<HTMLDivElement>(null);
   const mast = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
   const beat = useRef<HTMLParagraphElement>(null);
-  const arrival = useRef<HTMLElement>(null);
-  const arrivalCopy = useRef<HTMLDivElement>(null);
-  const arrivalImg = useRef<HTMLImageElement>(null);
+  const me = useRef<HTMLElement>(null);
+  const id = useRef<HTMLButtonElement>(null);
+  const photo = useRef<HTMLSpanElement>(null);
+  const strap = useRef<SVGPathElement>(null);
+  const weave = useRef<SVGPathElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  const flight = useRef<HTMLDivElement>(null);
+  const face = useRef<HTMLImageElement>(null);
+  const rope = useRef<Lanyard | null>(null);
+  const drag = useRef({ down: false, moved: 0, x: 0, y: 0 });
+  const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
     const tr = track.current!;
     const st = stage.current!;
     const cv = canvas.current!;
-    const pic = arrivalImg.current;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) return;
+    const img = face.current;
+    const card = id.current!;
+    const ropeNow = (rope.current = new Lanyard());
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let scene: HeroScene | null = null;
     let dead = false;
+    let gone = false; // the still version took over
     let raf = 0;
     let onScreen = true;
     let trackTop = 0;
     let travel = 1;
     let drawn = false;
+    let live = false; // the card is loose on its strap
     const t0 = performance.now();
     const frozen = new URLSearchParams(location.search).get("p");
+    const fly = { w: 1, h: 1, s: 1, x: 0, y: 0 };
 
     const measure = (): { w: number; h: number; box: Box } => {
       const s = st.getBoundingClientRect();
       const b = markBox.current!.getBoundingClientRect();
       trackTop = tr.getBoundingClientRect().top + window.scrollY;
       travel = Math.max(1, tr.offsetHeight - st.offsetHeight);
+      // the card's resting place, from layout (its transform does not count)
+      const ph = photo.current!;
+      const cx = card.offsetLeft + card.offsetWidth / 2;
+      ropeNow.layout(cx, card.offsetTop, card.offsetHeight);
+      live = false;
+      // the photo that fills the screen, and where it must land
+      const k = Math.max(s.width / PHOTO.w, s.height / PHOTO.h) * 1.002;
+      fly.w = PHOTO.w * k;
+      fly.h = PHOTO.h * k;
+      fly.s = ph.offsetWidth / fly.w;
+      let px = ph.offsetLeft + ph.offsetWidth / 2;
+      let py = ph.offsetTop + ph.offsetHeight / 2;
+      for (let n = ph.offsetParent as HTMLElement | null; n && n !== me.current; n = n.offsetParent as HTMLElement | null) {
+        px += n.offsetLeft;
+        py += n.offsetTop;
+      }
+      fly.x = px - s.width / 2;
+      fly.y = py - s.height / 2;
+      const f = flight.current!;
+      f.style.width = `${fly.w}px`;
+      f.style.height = `${fly.h}px`;
+      f.style.borderRadius = `${10 / fly.s}px`;
       return { w: s.width, h: s.height, box: { cx: b.left - s.left + b.width / 2, cy: b.top - s.top + b.height / 2, w: b.width } };
     };
 
+    const hang = (upTo = 1) => {
+      const d = ropeNow.path(upTo);
+      strap.current?.setAttribute("d", d);
+      weave.current?.setAttribute("d", d);
+      const { x, y, angle, spin } = ropeNow.pose;
+      card.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(4)}rad) perspective(900px) rotateY(${(spin * 16).toFixed(2)}deg)`;
+    };
+
     const paint = (now: number) => {
-      const p = frozen !== null ? Number(frozen) : Math.min(1, Math.max(0, (window.scrollY - trackTop) / travel));
-      const first = 1 - smooth(0.05, 0.16, p);
+      const p = frozen !== null ? Number(frozen) : clamp((window.scrollY - trackTop) / travel);
+      const first = 1 - smooth(0.03, 0.1, p);
       if (copy.current) {
         copy.current.style.opacity = String(first);
         copy.current.style.transform = `translate3d(0,${(1 - first) * -24}px,0)`;
+        copy.current.style.pointerEvents = first < 0.4 ? "none" : "";
       }
-      const b = smooth(0.2, 0.28, p) * (1 - smooth(0.42, 0.5, p));
-      if (beat.current) beat.current.style.opacity = String(b);
-      const arrived = smooth(0.9, 0.95, p);
-      if (arrival.current) arrival.current.style.opacity = scene ? String(arrived) : String(smooth(0.5, 0.8, p));
-      const words = smooth(0.91, 0.99, p);
-      if (arrivalCopy.current) {
-        arrivalCopy.current.style.opacity = String(words);
-        arrivalCopy.current.style.transform = `translate3d(0,${(1 - words) * 28}px,0)`;
+      if (mast.current) mast.current.style.opacity = String(1 - smooth(0.36, 0.42, p));
+      if (beat.current) beat.current.style.opacity = String(smooth(0.2, 0.26, p) * (1 - smooth(0.34, 0.4, p)));
+
+      // the face fills the screen, then becomes the photo on the card
+      const a = smooth(0.69, 0.85, p);
+      const face = flight.current!;
+      face.style.opacity = a >= 1 ? "0" : String(scene ? smooth(0.635, 0.655, p) : smooth(0.45, 0.6, p));
+      const s = Math.exp(Math.log(fly.s) * a);
+      const g = fly.s < 0.999 ? (1 - s) / (1 - fly.s) : a;
+      face.style.transform = `translate(-50%,-50%) translate3d(${fly.x * g}px,${fly.y * g}px,0) scale(${s})`;
+      me.current!.style.opacity = p > 0.66 ? "1" : "0";
+      card.style.opacity = String(smooth(0.76, 0.84, p));
+      const w = smooth(0.84, 0.93, p);
+      words.current!.style.opacity = String(w);
+      words.current!.style.transform = `translate3d(0,${(1 - w) * 24}px,0)`;
+      const on = p > 0.8;
+      if (me.current!.dataset.live !== String(on)) me.current!.dataset.live = String(on);
+
+      if (a >= 1) {
+        if (!live) {
+          live = true;
+          ropeNow.nudge(5, -14);
+        }
+        ropeNow.step();
+        hang();
+      } else {
+        if (live) {
+          live = false;
+          ropeNow.rest();
+        }
+        hang(smooth(0.74, 0.85, p));
       }
-      const live = p > 0.93;
-      if (arrival.current && arrival.current.dataset.live !== String(live)) arrival.current.dataset.live = String(live);
-      if (mast.current) mast.current.style.opacity = String(1 - smooth(0.46, 0.54, p));
-      if (scene && p < 0.985) {
+
+      if (scene && p < 0.67) {
         // zoom is even in log space; ease both ends so it starts and lands softly
-        const z = Math.min(1, Math.max(0, (p - 0.44) / 0.46));
+        const z = clamp((p - 0.36) / 0.28);
         scene.render(
           {
-            melt: 1 - smooth(0.02, 0.28, p),
-            ignite: smooth(0.22, 0.36, p),
+            solid: smooth(0.05, 0.25, p),
+            ignite: smooth(0.22, 0.32, p),
             portal: z * z * (3 - 2 * z) * 0.35 + z * 0.65,
-            light: smooth(0.4, 0.62, p),
+            light: smooth(0.35, 0.5, p),
           },
           frozen !== null ? 600 : now - t0
         );
@@ -99,53 +165,67 @@ export function Hero() {
         }
       }
     };
+
+    const onResize = () => {
+      const m = measure();
+      scene?.resize(m.w, m.h, m.box);
+      if (still || gone) hang();
+    };
+    const ro = new ResizeObserver(onResize);
+    ro.observe(st);
+    ro.observe(tr);
+    ro.observe(markBox.current!);
+    ro.observe(card);
+    measure();
+
+    // the still version keeps the card straight and the strap drawn
+    if (still) {
+      hang();
+      return () => ro.disconnect();
+    }
+
     const loop = (now: number) => {
-      if (onScreen) paint(now);
+      if (onScreen && !gone) paint(now);
       raf = requestAnimationFrame(loop);
     };
-
     const giveUp = () => {
-      // no WebGL, or it was lost: show the still, stacked version
+      gone = true;
       scene?.dispose();
       scene = null;
       delete st.dataset.live;
       root.classList.add("still");
       cancelAnimationFrame(raf);
-      for (const el of [mast.current, copy.current, beat.current, arrival.current, arrivalCopy.current]) el?.removeAttribute("style");
-    };
-
-    const onResize = () => {
-      const m = measure();
-      scene?.resize(m.w, m.h, m.box);
+      for (const el of [mast.current, copy.current, beat.current, me.current, words.current, card]) el?.removeAttribute("style");
+      onResize();
     };
     const onMove = (e: PointerEvent) => {
-      if (!onScreen) return;
-      scene?.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1, true);
+      if (!onScreen || drag.current.down) return;
+      const b = st.getBoundingClientRect();
+      scene?.pointer(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1, true, performance.now() - t0);
     };
-    const onLeave = () => scene?.pointer(0, 0, false);
+    const onLeave = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") scene?.pointer(0, 0, false, 0);
+    };
+    const onOut = () => scene?.pointer(0, 0, false, 0);
     const onPicture = () => {
-      if (pic) void scene?.setWindow(pic);
+      if (img) void scene?.setWindow(img);
+    };
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      giveUp();
     };
 
-    measure();
     raf = requestAnimationFrame(loop);
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
     });
     io.observe(tr);
-    const ro = new ResizeObserver(onResize);
-    ro.observe(st);
-    ro.observe(tr);
-    ro.observe(markBox.current!);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
-    window.addEventListener("pointerup", onLeave);
-    window.addEventListener("pointercancel", onLeave);
-    pic?.addEventListener("load", onPicture);
-    const onLost = (e: Event) => {
-      e.preventDefault();
-      giveUp();
-    };
+    addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("pointerdown", onMove, { passive: true });
+    addEventListener("pointerup", onLeave);
+    addEventListener("pointercancel", onLeave);
+    document.addEventListener("pointerleave", onOut);
+    img?.addEventListener("load", onPicture);
     cv.addEventListener("webglcontextlost", onLost);
 
     const boot = async () => {
@@ -166,7 +246,7 @@ export function Hero() {
         });
         if (dead) return made.dispose();
         scene = made;
-        if (pic) void scene.setWindow(pic);
+        if (img) void scene.setWindow(img);
       } catch {
         if (!dead) giveUp();
       }
@@ -174,42 +254,65 @@ export function Hero() {
     // Words and the still come first. The 3D starts once the page has loaded
     // and the phone is idle, or the moment someone touches the page.
     let started = false;
+    const wake = ["pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
     const start = () => {
       if (started || dead) return;
       started = true;
-      for (const t of wake) window.removeEventListener(t, start);
+      for (const t of wake) removeEventListener(t, start);
       void boot();
     };
-    const wake = ["pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
-    for (const t of wake) window.addEventListener(t, start, { passive: true, once: true });
+    for (const t of wake) addEventListener(t, start, { passive: true, once: true });
     let idle = 0;
     const whenIdle = () => {
       idle = window.setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 1200 }) : start()), 200);
     };
     if (document.readyState === "complete") whenIdle();
-    else window.addEventListener("load", whenIdle, { once: true });
+    else addEventListener("load", whenIdle, { once: true });
 
     return () => {
       dead = true;
       clearTimeout(idle);
-      window.removeEventListener("load", whenIdle);
-      for (const t of wake) window.removeEventListener(t, start);
+      removeEventListener("load", whenIdle);
+      for (const t of wake) removeEventListener(t, start);
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("pointerup", onLeave);
-      window.removeEventListener("pointercancel", onLeave);
-      pic?.removeEventListener("load", onPicture);
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerdown", onMove);
+      removeEventListener("pointerup", onLeave);
+      removeEventListener("pointercancel", onLeave);
+      document.removeEventListener("pointerleave", onOut);
+      img?.removeEventListener("load", onPicture);
       cv.removeEventListener("webglcontextlost", onLost);
       scene?.dispose();
     };
   }, []);
 
-  // a keyboard user who tabs into the arrival must be able to see it
-  const reveal = () => {
-    if (!document.documentElement.classList.contains("still")) document.getElementById("work")?.scrollIntoView({ block: "start" });
+  // ---- swinging the card. Sideways drags move it; up and down still scrolls.
+  const at = (e: RPointerEvent) => {
+    const b = stage.current!.getBoundingClientRect();
+    return { x: e.clientX - b.left, y: e.clientY - b.top };
+  };
+  const down = (e: RPointerEvent<HTMLButtonElement>) => {
+    drag.current = { down: true, moved: 0, x: e.clientX, y: e.clientY };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const q = at(e);
+    rope.current?.hold(q.x, q.y);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: RPointerEvent) => {
+    if (!drag.current.down) return;
+    drag.current.moved = Math.max(drag.current.moved, Math.hypot(e.clientX - drag.current.x, e.clientY - drag.current.y));
+    const q = at(e);
+    rope.current?.move(q.x, q.y);
+  };
+  const up = () => {
+    drag.current.down = false;
+    rope.current?.release();
+  };
+
+  const show = (hash: string) => {
+    if (!document.documentElement.classList.contains("still")) document.getElementById(hash)?.scrollIntoView({ block: "start" });
   };
   const toTop = () => {
     if (window.scrollY > 4) window.scrollTo(0, 0);
@@ -254,38 +357,78 @@ export function Hero() {
           Every layer. Built to earn.
         </p>
 
-        <article className="arrival" ref={arrival} aria-labelledby="lead-name">
-          <picture className="arrival-pic">
-            <source media="(max-aspect-ratio: 3/5)" type="image/avif" srcSet="/work/bochi-stage-portrait-540.avif 540w, /work/bochi-stage-portrait-900.avif 900w" sizes="100vw" />
-            <source media="(max-aspect-ratio: 3/5)" type="image/webp" srcSet="/work/bochi-stage-portrait-540.webp 540w, /work/bochi-stage-portrait-900.webp 900w" sizes="100vw" />
-            <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcSet="/work/bochi-stage-mid-1400.avif" />
-            <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcSet="/work/bochi-stage-mid-1400.webp" />
-            <source type="image/avif" srcSet="/work/bochi-stage-wide-1600.avif 1600w, /work/bochi-stage-wide-2400.avif 2400w" sizes="100vw" />
-            <img
-              ref={arrivalImg}
-              src="/work/bochi-stage-wide-1600.webp"
-              alt="Bochi Croffle on a phone: the Croffle Tower game and the home page"
-              width={2400}
-              height={1400}
-              decoding="async"
-              fetchPriority="low"
-            />
-          </picture>
-          <div className="arrival-copy" ref={arrivalCopy}>
-            <h2 id="lead-name">{lead.name}</h2>
-            <p>{lead.line}</p>
-            <div className="arrival-links">
-              <ViewLink className="btn btn-light" href={`/work/${lead.slug}`} grow=".arrival-pic" onFocus={reveal}>
-                How I built it
-              </ViewLink>
-              <a className="btn btn-quiet" href="https://bochinsh.com/tower" target="_blank" rel="noopener noreferrer" onFocus={reveal}>
-                Play the game
-              </a>
-            </div>
+        <section className="me on-paper" ref={me} aria-labelledby="me-h">
+          <svg className="strap" aria-hidden="true">
+            <path ref={strap} className="strap-band" />
+            <path ref={weave} id="weave" className="strap-line" />
+            <text className="strap-text" dy="4.5">
+              <textPath href="#weave" startOffset="6">
+                {"{alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}"}
+              </textPath>
+            </text>
+          </svg>
+          <button
+            type="button"
+            className="id"
+            ref={id}
+            data-flipped={flipped || undefined}
+            aria-pressed={flipped}
+            aria-label="My ID card. Turn it over."
+            onPointerDown={down}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+            onFocus={() => show("me")}
+            onClick={() => {
+              if (drag.current.moved < 8) setFlipped((f) => !f);
+            }}
+            onKeyDown={(e: KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") drag.current.moved = 0;
+            }}
+          >
+            <span className="id-clip" />
+            <span className="id-in">
+              <span className="id-face id-front">
+                <span className="id-top">
+                  <Mark />
+                </span>
+                <span className="id-photo" ref={photo}>
+                  <picture>
+                    <source type="image/avif" srcSet="/images/me-450.avif 450w, /images/me-900.avif 900w" sizes="20rem" />
+                    <img src="/images/me-450.webp" alt="Hamdaan Dhaler" width={PHOTO.w} height={PHOTO.h} decoding="async" />
+                  </picture>
+                </span>
+                <span className="id-name">Hamdaan Dhaler</span>
+                <span className="id-role">Founder. Cape Town.</span>
+              </span>
+              <span className="id-face id-back" aria-hidden={!flipped}>
+                <span className="id-top">
+                  <Mark />
+                </span>
+                <span className="id-big">If it breaks, it is on me.</span>
+                <span className="id-tools">
+                  {TOOLS.map((T, i) => (
+                    <T key={i} size={20} />
+                  ))}
+                </span>
+                <span className="id-role">If found, message {SITE.phone}</span>
+              </span>
+            </span>
+          </button>
+          <div className="me-copy" ref={words}>
+            <h2 id="me-h">My job is to make you so successful that your competitors run out of business.</h2>
+            <p>I design it, I build it, and I fix it when it breaks. Swing the card, or tap it to turn it over.</p>
           </div>
-        </article>
+        </section>
+
+        <div className="flight" ref={flight} aria-hidden="true" style={{ opacity: 0 } as CSSProperties}>
+          <picture>
+            <source type="image/avif" srcSet="/images/me-900.avif" />
+            <img ref={face} src="/images/me-900.webp" alt="" width={PHOTO.w} height={PHOTO.h} decoding="async" fetchPriority="low" />
+          </picture>
+        </div>
       </div>
-      <span id="work" className="hero-anchor" aria-hidden="true" />
+      <span id="me" className="hero-anchor" aria-hidden="true" />
     </header>
   );
 }
