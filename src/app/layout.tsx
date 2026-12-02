@@ -72,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-ZA" className={spaceGrotesk.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: "var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.seen)d.classList.add('seen');sessionStorage.seen=1}catch(e){}" }} />
         <noscript>
           <style dangerouslySetInnerHTML={{ __html: noJs }} />
         </noscript>
@@ -83,8 +83,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <ViewNavSettler />
-        <LenisProvider>{children}</LenisProvider>
         <Bar />
+        <LenisProvider>{children}</LenisProvider>
         <AfterWa />
         <Analytics />
       </body>

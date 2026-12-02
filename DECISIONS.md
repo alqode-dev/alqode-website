@@ -2,6 +2,18 @@
 
 What was decided, when, and why. Newest first. This repository is public: never record secrets or private client details here.
 
+## 2026-12-02, Phase C choices
+- Headline: Websites that do the work. "Every layer. Built to earn." stays as the second beat of the hero.
+- No loader. Words and a still of the chrome are in the server HTML; the 3D fades in over the still.
+- No bloom or post-processing. It cost download and burnt the braces to mint. The chrome is lit by one soft wall of light.
+- Plain three.js instead of React Three Fiber, baked geometry instead of building it on the phone.
+- FAIDA is described from the workflow screenshot (bank forms filled from a case record). The old lead-to-calendar claim is gone.
+- Control core sits on off-white for contrast with the dark page. A taste call, open to Hamdaan.
+- Tools in the control core change once (under 5 seconds), then rest, because endless motion needs a pause control.
+- Slider kept, with a line saying it is a rough guide. The free mockup, 24 hour and "live in days" promises are out.
+- Bar kept: from the founder section, work is 1 tap instead of about 3 screens of scrolling.
+- Each project gets its own colour on its plate, taken from its brand.
+
 ## 2026-12-02, Phase B answer: GO
 - Hamdaan said go. Confirmed: the Hamdaan on the Bochi site is him, so Bochi is shown as his own cafe, never as a client with a founder quote.
 - Not answered, so off the page: client quotes and faces, "since" dates, "From R8,000", free mockup in 24h, reply time, any claim to have built the FAIDA website.

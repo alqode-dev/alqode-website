@@ -99,8 +99,7 @@ export function Core() {
         <div className="core-say">
           <h2 id="me-h">My job is to make you so successful that your competitors run out of business.</h2>
           <p>
-            One person designs it, builds it and fixes it: me. No account manager, no handovers. You message me, and I
-            answer for the work.
+            I design it, I build it, and I fix it when it breaks. You message me, and I answer for the work.
           </p>
           <div className="core-name">
             <strong>{SITE.founder}</strong>

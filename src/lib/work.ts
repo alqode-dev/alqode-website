@@ -47,7 +47,7 @@ export const PROJECTS: Project[] = [
     url: "https://bochinsh.com",
     urlLabel: "Open bochinsh.com",
     problem:
-      "A menu page tells people what you sell. It does not give them a reason to come back on a Tuesday. I wanted one, because it is my till.",
+      "A menu page tells people what you sell, but it gives them no reason to come back. I wanted one for my own café.",
     built: [
       "The menu, with every price in rands.",
       "An order page that sends people to Uber Eats, WhatsApp or the phone.",
@@ -90,7 +90,7 @@ export const PROJECTS: Project[] = [
       "A WhatsApp button for urgent orders.",
     ],
     today: "The shop counts more than 500 products, sorted by category, with delivery nationwide.",
-    check: "Open the page source and search for {alqode}. My name is on the stylesheet.",
+    check: "Open the page source and search for {alqode}. My brand is on the stylesheet.",
     shots: [
       desk("trophy-shop", "Trophy SA medals page with photos, prices and basket buttons", "Medals, with prices and basket buttons."),
       desk("trophy-home", "Trophy SA home page with a wall of gold trophies", "The home page."),

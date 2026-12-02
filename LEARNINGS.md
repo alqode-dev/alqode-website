@@ -2,7 +2,14 @@
 
 Mistakes, failed tests and surprises, with the lesson. Newest first. This repository is public: never record secrets or private client details here.
 
-## 2026-12-02, Phase C
+## 2026-12-02, Phase C and D
+- A picture with srcset reports a density-corrected size, so uploading it to WebGL overflowed and the window went black. Draw it to a canvas at a known size first.
+- Chrome faces looked flat because averaged edge normals leaked into them. Force flat faces to exactly flat and let only the bevel curve.
+- scroll-padding for the top bar stopped #work 64px short, so the portal never finished on desktop. A negative scroll-margin on the anchor fixes it.
+- Setting a CSS variable on <html> every frame recalculates styles for the whole page. Set styles on the element instead.
+- Starting the 3D right after hydration cost 910 ms of blocking time in Lighthouse. Waiting for load and idle, and yielding between steps, brought it to about 160 to 280 ms.
+- A chained test run printed a pass line after the build had failed. Check that the server answers and count the rows before believing a pass.
+- A headless run on a desktop graphics card shows 60 frames a second at any CPU slowdown. It says nothing about a phone.
 - Ran one broad git rm that removed old v4 files and dead helpers along with code being replaced. Only the named cuts were approved. Restored all of them from git at once. Lesson: a go covers what it names. Deletions get listed and asked for, never folded into a rewrite.
 - The FAIDA card claimed lead-to-calendar booking. The actual workflow screenshot shows bank forms being filled from a case record. Lesson: read the evidence before repeating the copy.
 

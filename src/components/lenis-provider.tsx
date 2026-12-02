@@ -19,7 +19,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     let dead = false;
     import("lenis").then(({ default: L }) => {
       if (dead) return;
-      lenis = new L({ lerp: 0.14, anchors: true });
+      lenis = new L({ lerp: 0.14, anchors: path === "/" });
       const tick = (t: number) => {
         lenis?.raf(t);
         raf = requestAnimationFrame(tick);

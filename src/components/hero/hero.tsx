@@ -78,7 +78,8 @@ export function Hero() {
         arrivalCopy.current.style.opacity = String(words);
         arrivalCopy.current.style.transform = `translate3d(0,${(1 - words) * 28}px,0)`;
       }
-      root.style.setProperty("--hero-p", p.toFixed(3));
+      const live = p > 0.93;
+      if (arrival.current && arrival.current.dataset.live !== String(live)) arrival.current.dataset.live = String(live);
       if (mast.current) mast.current.style.opacity = String(1 - smooth(0.46, 0.54, p));
       if (scene && p < 0.985) {
         // zoom is even in log space; ease both ends so it starts and lands softly
@@ -170,12 +171,29 @@ export function Hero() {
         if (!dead) giveUp();
       }
     };
-    // let the words paint first
-    const id = window.setTimeout(boot, 60);
+    // Words and the still come first. The 3D starts once the page has loaded
+    // and the phone is idle, or the moment someone touches the page.
+    let started = false;
+    const start = () => {
+      if (started || dead) return;
+      started = true;
+      for (const t of wake) window.removeEventListener(t, start);
+      void boot();
+    };
+    const wake = ["pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
+    for (const t of wake) window.addEventListener(t, start, { passive: true, once: true });
+    let idle = 0;
+    const whenIdle = () => {
+      idle = window.setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 1200 }) : start()), 200);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
 
     return () => {
       dead = true;
-      clearTimeout(id);
+      clearTimeout(idle);
+      window.removeEventListener("load", whenIdle);
+      for (const t of wake) window.removeEventListener(t, start);
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
@@ -186,7 +204,6 @@ export function Hero() {
       pic?.removeEventListener("load", onPicture);
       cv.removeEventListener("webglcontextlost", onLost);
       scene?.dispose();
-      root.style.removeProperty("--hero-p");
     };
   }, []);
 
@@ -213,7 +230,7 @@ export function Hero() {
               <source media="(orientation: portrait)" type="image/avif" srcSet="/hero/mark-portrait.avif" />
               <source media="(orientation: portrait)" type="image/webp" srcSet="/hero/mark-portrait.webp" />
               <source type="image/avif" srcSet="/hero/mark-wide.avif" />
-              <img className="hero-still" src="/hero/mark-wide.webp" alt="" width={1620} height={540} fetchPriority="high" />
+              <img className="hero-still" src="/hero/mark-wide.webp" alt="" width={1620} height={540} fetchPriority="high" decoding="sync" />
             </picture>
           </div>
           <div className="hero-copy" ref={copy}>
@@ -251,6 +268,7 @@ export function Hero() {
               width={2400}
               height={1400}
               decoding="async"
+              fetchPriority="low"
             />
           </picture>
           <div className="arrival-copy" ref={arrivalCopy}>

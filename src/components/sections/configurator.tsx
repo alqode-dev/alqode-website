@@ -18,7 +18,7 @@ const TIERS = [
   { min: 4000, title: "A brand and a website to carry it.", desc: "A look and a website of several pages, made together so they fit.", want: "a brand and a website" },
   { min: 7000, title: "A store that sells while you sleep.", desc: "Products, prices, payment and orders in one place.", want: "an online store" },
   { min: 12000, title: "Work that does itself.", desc: "Enquiries answered, bookings made and forms filled in, without you retyping anything.", want: "automation" },
-  { min: 20000, title: "Brand, site, store, automation.", desc: "The whole thing, built as one system instead of four suppliers.", want: "the full system" },
+  { min: 20000, title: "Brand, site, store, automation.", desc: "The whole thing as one system, from one person.", want: "the full system" },
 ];
 
 const PLACEHOLDER = "For example: customers phone all day to book, and I miss half the calls.";

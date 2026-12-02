@@ -196,16 +196,21 @@ export async function createScene(opts: {
   phone: boolean;
 }) {
   const { canvas, phone } = opts;
+  // hand the main thread back between steps, so taps are answered while it loads
+  const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
   const geometry = await loadMark("/hero/wordmark.bin.gz");
+  await breathe();
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false });
   renderer.setClearColor("#060708", 1);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   let dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 1.75);
+  await breathe();
 
   const scene = new Scene();
   const env = buildEnvironment(renderer, phone ? 256 : 512);
   scene.environment = env.texture;
+  await breathe();
   const camera = new PerspectiveCamera(FOV, 1, 0.01, 100);
 
   const u = {
@@ -270,15 +275,16 @@ export async function createScene(opts: {
       uTex: { value: 1 },
       uLight: { value: 0 },
       uZoom: { value: 1 },
+      uShift: { value: new Vector2() },
     },
     vertexShader: "void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: /* glsl */ `
-      uniform sampler2D uMap; uniform float uHas, uTex, uLight, uZoom; uniform vec2 uRes;
+      uniform sampler2D uMap; uniform float uHas, uTex, uLight, uZoom; uniform vec2 uRes, uShift;
       void main(){
         vec2 p = gl_FragCoord.xy / uRes - 0.5;
         float a = uRes.x / uRes.y;
         vec2 s = a > uTex ? vec2(1.0, uTex / a) : vec2(a / uTex, 1.0);
-        vec3 c = uHas > 0.5 ? texture2D(uMap, p * s / uZoom + 0.5).rgb : vec3(0.2, 0.011, 0.013);
+        vec3 c = uHas > 0.5 ? texture2D(uMap, p * s / uZoom + 0.5 + uShift).rgb : vec3(0.2, 0.011, 0.013);
         gl_FragColor = vec4(mix(vec3(0.0021), c, uLight), 1.0);
         #include <colorspace_fragment>
       }`,
@@ -318,6 +324,10 @@ export async function createScene(opts: {
     renderer.getDrawingBufferSize(win.uniforms.uRes.value as Vector2);
   };
   applySize();
+  camera.position.z = 4;
+  camera.updateProjectionMatrix();
+  // compile shaders in parallel where the browser can
+  await renderer.compileAsync(scene, camera);
 
   const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, onT: 0 };
   let last = performance.now();
@@ -347,7 +357,10 @@ export async function createScene(opts: {
 
     // up close, bend the ring of the "o" enough to carry the whole wall of light
     const near = t * t * (3 - 2 * t);
-    u.uDome.value = lerp(0.3, 3.2, near);
+    u.uDome.value = lerp(0.3, 2.4, near);
+    chrome.envMapIntensity = lerp(1.1, 0.82, near);
+    // hold the interesting part of the picture in the opening until it lands
+    (win.uniforms.uShift.value as Vector2).set(W < H ? 0.14 * (1 - near) : 0.03 * (1 - near), W < H ? 0.02 * (1 - near) : 0);
     u.uCentre.value.set(O.x * near, O.y * near);
 
     const calm = (1 - t) * (1 - t);

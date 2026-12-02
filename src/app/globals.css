@@ -221,6 +221,8 @@ a {
 .shot-failed {
   position: absolute;
   inset: 0;
+  background: #14181c;
+  color: #eceef2;
   display: grid;
   place-items: center;
   padding: var(--s-4);
@@ -384,8 +386,7 @@ a {
   color: #fff4ea;
   pointer-events: none;
 }
-html[style*="--hero-p:1"] .arrival,
-.arrival[style*="opacity: 1"] {
+.arrival[data-live="true"] {
   pointer-events: auto;
 }
 .arrival-pic img {
@@ -399,7 +400,7 @@ html[style*="--hero-p:1"] .arrival,
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 62%;
+  height: max(46%, 21rem);
   background: linear-gradient(0deg, rgb(34 5 6 / 0.96) 22%, rgb(34 5 6 / 0.72) 58%, rgb(34 5 6 / 0));
   pointer-events: none;
 }
@@ -441,7 +442,7 @@ html[style*="--hero-p:1"] .arrival,
 
 /* first arrival: the metal warms up once, nothing waits for it */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-still {
+  html:not(.seen) .hero-still {
     animation: warm 900ms var(--out) both;
   }
   @keyframes warm {
@@ -733,6 +734,9 @@ html.still .hero-anchor {
   transition-duration: var(--press);
 }
 @media (hover: hover) {
+  .card:hover .plate {
+    transform: translateY(-4px);
+  }
   .round:hover:not([disabled]) {
     border-color: var(--ink);
   }
@@ -1259,7 +1263,7 @@ html.still .hero-anchor {
   position: fixed;
   z-index: var(--z-bar);
   inset: auto 0 0;
-  background: rgb(6 7 8 / 0.96);
+  background: var(--ground);
   border-top: 1px solid var(--line);
   padding: 0 max(var(--s-3), env(safe-area-inset-right)) var(--safe-b) max(var(--s-3), env(safe-area-inset-left));
   transition: transform var(--small) var(--out), visibility 0s linear var(--small);

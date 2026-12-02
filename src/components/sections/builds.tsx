@@ -14,7 +14,7 @@ const shot = (name: string): ShotT => {
 const WORDS: { word: string; say: string; ground: string; shot?: ShotT }[] = [
   { word: "website", say: "It says what you do and makes it easy to order, book or call.", ground: "#7d1b1e", shot: shot("bochi-order") },
   { word: "store", say: "Products, prices in rands and a basket that works on a phone.", ground: "#c9992e", shot: shot("trophy-shop-phone") },
-  { word: "web app", say: "Something people open every day, with reminders that reach their phone.", ground: "#0f7a6c", shot: shot("masjid-times-phone") },
+  { word: "web app", say: "Something your people can open every day, with reminders that reach their phone.", ground: "#0f7a6c", shot: shot("masjid-times-phone") },
   { word: "game", say: "A reason to come back. This one gives away real croffles every week.", ground: "#7d1b1e", shot: shot("bochi-tower") },
   { word: "automation", say: "Paperwork that does itself. One button fills in a bank's forms.", ground: "#c7a8f2" },
 ];

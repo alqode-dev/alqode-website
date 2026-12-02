@@ -71,7 +71,7 @@ export function WorkRail() {
             <Plate project={p} sizes="(min-width: 768px) 50vw, 55vw" />
             <h3>{p.name}</h3>
             <p>{p.line}</p>
-            <ViewLink className="card-link" href={`/work/${p.slug}`} grow=".plate" label={`How I built ${p.name}`}>
+            <ViewLink className="card-link" href={`/work/${p.slug}`} grow=".plate" label={`How I built it: ${p.name}`}>
               How I built it
             </ViewLink>
           </article>
