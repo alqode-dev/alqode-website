@@ -1,0 +1,17 @@
+# LEARNINGS
+
+Mistakes, failed tests and surprises, with the lesson. Newest first. This repository is public: never record secrets or private client details here.
+
+## 2026-12-02, Phase A inspection of the live v4 site
+- WebGL off: the whole page dies with "Application error". An uncaught WebGL error unmounts React. Lesson: the canvas needs a support check and an error boundary.
+- JavaScript off: the loader covers the page forever, and `.reveal` content is opacity 0. Old docs claimed no-JS was safe. It was never tested. Lesson: test the claim, not the intention.
+- Layout shift (CLS) measured 1.0 on a phone. Cause: the hero is `ssr:false`, so `<main>` sits at y=0 and is then pushed down 420vh. Lesson: reserve the hero in server HTML.
+- The custom cursor component always renders its two circles, so they sit on the logo on every touch device. Lesson: gate rendering, not only the listener.
+- 844x390: hero headline overlaps the wordmark. 2560: hero is small and the gallery is cut mid-card.
+- First Tab press lands on an invisible hero button (opacity 0 but focusable).
+- `utm_source` on wa.me links records nothing. WhatsApp drops it.
+- Lab: the recorded LCP was the loader's counter, not content, so a good LCP number was hiding a 7.3s wait (4x CPU, 1.6Mbps).
+- Project screenshots no longer match the live client sites. Recapture before relying on them.
+- Headless Chrome with `channel:"chrome"` and `--use-angle=d3d11` uses the real GPU on this PC, so WebGL screenshots are trustworthy. It still says nothing about a phone GPU.
+- PageSpeed Insights API without a key: daily quota was used up. Lighthouse runs from a temporary folder with npx.
+- Portal geometry: the "o" opening is roughly 260x300 of a 4292-unit mark after bevel. Opening fills a 390x844 screen at about 0.66 world units, desktop at about 0.36. Near plane is 0.1, so it works without tricks.

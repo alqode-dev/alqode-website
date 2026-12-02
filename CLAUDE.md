@@ -8,6 +8,10 @@
 >
 > Last updated: 2026-06-19 · Version: **v4 "Cinema"** — **SHIPPED LIVE** (it is alqode.com).
 >
+> **v5 IN PROGRESS (branch `v5-portfolio`, started 2026-12-02).** Phase A inspected, Phase B proposed, waiting for
+> Hamdaan. Read `DECISIONS.md` (what and why) and `LEARNINGS.md` (tested faults) first. Where they disagree with
+> Part A below, they win: several Part A claims (no-JS safe, accessibility 100) failed when tested.
+>
 > **See also `RESOURCES.md`** — the complete inventory of every skill, agent, MCP,
 > library, reference site and knowledge base available on this project.
 
