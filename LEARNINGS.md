@@ -31,6 +31,11 @@ This repository is public: no secrets, no private client detail.
 - Chrome is black or grey when flat faces reflect one spot. Bend normals slightly (`uDome`) and light with a wall of
   soft-edged bars. Force flat faces exactly flat in the bake, let only the bevel curve.
 - Bloom burns emerald to mint. Additive green burns to cyan: keep blue low and dim the dust as it gathers.
+- **The quality cut is too quick and never recovers (measured 2026-12-02, this PC, live site).** A steady 30 frames a second,
+  which is watchable, drops the canvas from 585 to 390 pixels wide within about a second and a half, then strips particles.
+  One slow frame in four does the first step after about 4 seconds. Separately, phones are capped at 1.5 pixels per point,
+  so an iPhone 12 (3 per point, 1170 wide) gets a 585 wide picture at best.
+- Of the opening's scroll at 390x664, 33 of 51 stops show no readable words, and the first project sits 4.0 screens down.
 - A picture with `srcset` reports a density-corrected size and overflows a WebGL texture. Draw it to a canvas first.
 - A window drawn in screen space through a small hole shows the middle of the picture (a nose). Centre it on the hole and
   scale it with the hole.
