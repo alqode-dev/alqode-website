@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { MSG } from "@/lib/site";
 import { Mark } from "@/components/ui/mark";
 import { WaIcon, WaLink } from "@/components/ui/wa-link";
-import { AirtableIcon, FigmaIcon, GitHubIcon, N8nIcon, NextjsIcon, PythonIcon, ReactIcon, SupabaseIcon, WhatsAppIcon, WordPressIcon } from "@/components/tech-icons";
 import { Lanyard } from "./lanyard";
 import type { Box, HeroScene } from "./scene";
 
@@ -21,7 +20,8 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-const TOOLS = [NextjsIcon, ReactIcon, SupabaseIcon, N8nIcon, WhatsAppIcon, WordPressIcon, PythonIcon, AirtableIcon, FigmaIcon, GitHubIcon];
+// drawn in public/brand/tools.svg, so their shapes are not part of the script
+const TOOLS = ["nextjs", "react", "supabase", "n8n", "whatsapp", "wordpress", "python", "airtable", "figma", "github"];
 
 const PHOTO = { w: 900, h: 990 };
 
@@ -517,8 +517,10 @@ export function Hero() {
                     </span>
                     <span className="id-big">You talk to the one who builds it.</span>
                     <span className="id-tools">
-                      {TOOLS.map((T, i) => (
-                        <T key={i} size={20} />
+                      {TOOLS.map((t) => (
+                        <svg key={t} width={20} height={20} aria-hidden="true">
+                          <use href={`/brand/tools.svg#${t}`} />
+                        </svg>
                       ))}
                     </span>
                     <span className="id-role">If found, message me.</span>

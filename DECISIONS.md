@@ -33,6 +33,9 @@ What was decided, when, and why. Newest first. This repository is public: no sec
   two real screens behind it, in the project's colour.
 - Titles are for search ("Website design in Cape Town"), share titles are for people.
 
+## 2026-12-03, v5.1 live
+- Through a question with options he chose: live now, Through the O. Pushed 3c46bea to main, live in 42 seconds, tested there.
+
 ## 2026-12-03, his answers after seeing the report
 - Waiting animation: wanted, so people enjoy a slow load. Built as a light passing through the dim word until the particles are
   ready, then the word switches on. It is not a loader: words and buttons are there at once and nothing waits for it.

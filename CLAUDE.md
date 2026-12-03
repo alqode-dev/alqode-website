@@ -7,23 +7,21 @@ Last updated 2026-12-03, phone session. **This repository is public: no secrets,
 
 ## 1. Where things stand
 
-- **Live: v5**, on https://www.alqode.com since 2026-12-02, `main` at 3c062c2.
-- **Built and tested locally, not live: v5.1** on branch `v5-portfolio`. Fast-forward of main. It needs his named yes.
-- **Rollback:** v5 is 3c062c2, v4 is c7f2e92, or pick the previous deployment in Vercel. About a minute.
+- **Live: v5.1**, on https://www.alqode.com since 2026-12-03, `main` at 3c46bea, share image "through the o". He chose it.
+- **Local, not live:** one lighter build on top (physics and tool icons out of the main download) plus docs. Needs his named yes.
+- **Rollback:** v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or pick the previous deployment in Vercel. About a minute.
 - The old v4 playbook is in git: `git show 4c0ad08:CLAUDE.md`.
 
 ## 2. Open work, in order
 
-1. **His yes or no to putting v5.1 live**, and which share image (through the o, recommended, or pick a card). The second one
-   is `.qc/raw/alqode-pick-a-card.jpg`; swap it in under a new file name if he prefers it.
+1. **His yes to the lighter build** (after it: `perf.mjs` on live must read 267 KB or less, 294 after the footer tap).
 2. **Real-phone numbers.** `alqode.com/?fps=1` on his iPhone 12: scroll once, press Copy, he pastes it. Tune from that. Never
    call it smooth from this PC.
 3. **Apple's engine is still untested here.** Playwright's WebKit is not installed (ask first, free). His phone is the test.
 4. **Content:** client words with permission, any measured result, a true starting price. Asked once, not answered, so off the
    page. Confirmed: he replies the same day. Never invent.
 5. **Hosting plan:** unchecked which Vercel plan he is on. The repo stays public (his choice, 2026-12-03).
-6. **After it is live:** run the tools on the live site, then the posting check (preview on his own phone with `?v=`, every case
-   link, every WhatsApp button, a line for his Status).
+6. **Posting check** was given to him on 2026-12-03. Waiting for what he sees on his own phone.
 
 ## 3. The goal and the bar
 
@@ -57,7 +55,7 @@ Content 10; a Site of the Day on 2 Dec 2026 scored 7.61). Own score at close: 8.
 | 4 | ID card | photo, card and strap pull back as one picture; pull it (elastic strap), tap to flip, swipe up scrolls | `hero/lanyard.ts` |
 | 5 | Pick a card | five projects as a hand of cards; slide, the room floods with that colour, tap opens the case | `sections/hand.tsx` |
 | 6 | Budget | slider starts unset; you type inside the WhatsApp bubble that will be sent | `sections/configurator.tsx` |
-| 7 | Footer | tap it, pieces drop onto the screen (position: fixed), throw them anywhere, no tilt | `site/footer.tsx` |
+| 7 | Footer | tap it, pieces drop onto the screen (position: fixed), throw them anywhere, no tilt | `site/footer.tsx`, `site/gravity.ts` |
 | ? | Read-out | `/?fps=1`, hidden, separate download | `site/fps.tsx`, `site/fps-panel.tsx` |
 | + | Bar | Work, Budget, Message me. Bottom on phones, top from 768px | `site/bar.tsx` |
 | + | Cases | `/work/[slug]`, card grows into the page (View Transitions) | `app/work/[slug]`, `site/view-nav.tsx` |
@@ -106,10 +104,11 @@ domain, or the share image redirects and breaks. Repo owner is a personal GitHub
 captures. Read `.qc/README.md`. Run against localhost, the network address AND the live site
 (`URL=https://www.alqode.com/ node ...`). Look at screenshots with your own eyes before calling anything working.
 
-### Numbers, v5.1 local, this PC only (not a phone)
-Accessibility 100, SEO 100, best practices 96 (a local 404 for the analytics script). JavaScript 261 KB, 288 after the footer
-tap (v5: 267, 294). Throttled phone: main content 0.85s, blocking 280 ms (v5 live, same test: 294), slowest tap 40 ms, layout
-jump 0. 6.6 phone screens (v5: 7.5). Local Lighthouse performance 86 to 93, pessimistic here; v5 live 96 to 97. Re-measure live.
+### Numbers, v5.1 LIVE, measured from this PC (not a phone)
+Lighthouse home 93 (one run 87) / 100 / 100 / 100, main content 2.2s; case pages 99 to 100, 1.7 to 2.1s. Layout jump 0. Throttled
+phone: main content 0.99s, blocking 277 ms, slowest tap 48 ms. **JavaScript 270 KB, 297 after the footer tap: 3 KB over the 267 / 294
+limit.** The lighter local build reads 255 / 285 without the analytics script, which is about 9 KB and 404s on localhost.
+6.6 phone screens (v5: 7.5). Never compare a local weight with a live one.
 
 ## 8. How to work with Hamdaan
 

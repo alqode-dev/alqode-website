@@ -75,6 +75,10 @@ This repository is public: no secrets, no private client detail.
 - PageSpeed Insights without a key has a shared daily quota, often used up. Lighthouse runs from a temp folder with npx.
 - The chrome-devtools server's browser profile may be locked by another session. Playwright scripts in `.qc` do not need it.
 
+- **Local weight is not live weight.** The analytics script 404s on localhost, so a local 261 KB was really 270 KB live, and I
+  reported "lighter than 267" to him before checking. Compare live with live.
+- A red check on a moving pile was the test pressing the very edge of a button. Prove the cause with many runs before and after.
+
 ## Sharing
 - A green picture disappears inside a green WhatsApp bubble. Judge colour in the chat, not on the desk.
 - WhatsApp caches the preview by address. A new image needs a new file name, and a `?v=` on the link to test.
