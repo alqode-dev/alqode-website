@@ -29,6 +29,26 @@ const PHOTO = { w: 900, h: 990 };
 // (this plus one). Every moment below is in screens of scroll.
 const LENGTH = 2.55;
 
+/** The word as a picture: what you see until the particles are running. */
+function Still({ glow }: { glow?: boolean }) {
+  return (
+    <picture>
+      <source media="(orientation: portrait)" type="image/avif" srcSet="/hero/mark-portrait.avif" />
+      <source media="(orientation: portrait)" type="image/webp" srcSet="/hero/mark-portrait.webp" />
+      <source type="image/avif" srcSet="/hero/mark-wide.avif" />
+      <img
+        className={glow ? "hero-glow" : "hero-still"}
+        src="/hero/mark-wide.webp"
+        alt=""
+        width={1620}
+        height={540}
+        fetchPriority={glow ? "low" : "high"}
+        decoding={glow ? "async" : "sync"}
+      />
+    </picture>
+  );
+}
+
 export function Hero() {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -415,12 +435,14 @@ export function Hero() {
             <span className="hero-place">Cape Town</span>
           </div>
           <div className="hero-mark" ref={markBox} aria-hidden="true">
-            <picture>
-              <source media="(orientation: portrait)" type="image/avif" srcSet="/hero/mark-portrait.avif" />
-              <source media="(orientation: portrait)" type="image/webp" srcSet="/hero/mark-portrait.webp" />
-              <source type="image/avif" srcSet="/hero/mark-wide.avif" />
-              <img className="hero-still" src="/hero/mark-wide.webp" alt="" width={1620} height={540} fetchPriority="high" decoding="sync" />
-            </picture>
+            {/* while the 3D is on its way, a light passes through the dust; when it
+                arrives the word switches on. Nothing on the page waits for this. */}
+            <div className="hero-wait">
+              <Still />
+              <span className="sheen">
+                <Still glow />
+              </span>
+            </div>
           </div>
           <div className="hero-copy" ref={copy}>
             <h1>Websites that do the work.</h1>
@@ -507,7 +529,7 @@ export function Hero() {
           </div>
           <div className="me-copy" ref={words}>
             <h2 id="me-h">My job is to make you so successful that your competitors run out of business.</h2>
-            <p>I design it, I build it, and I fix it when it breaks. Pull the card, or tap it to turn it over.</p>
+            <p>I design it, build it and fix it when it breaks. My clients are still with me. Pull the card, or tap it.</p>
           </div>
         </section>
 

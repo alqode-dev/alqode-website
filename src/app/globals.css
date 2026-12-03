@@ -334,22 +334,32 @@ a {
   width: calc(100% - 1.5rem);
   aspect-ratio: 2 / 0.4945;
 }
-.hero-mark picture {
+.hero-wait {
   position: absolute;
   left: -4%;
   right: -4%;
   top: 50%;
   transform: translateY(-50%);
-}
-.hero-still {
-  width: 100%;
-  height: auto;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
   mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+}
+.hero-wait picture {
+  display: block;
+}
+.hero-still,
+.hero-glow {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero-still {
   transition: opacity 500ms linear;
 }
 [data-live] .hero-still {
   opacity: 0;
+}
+.sheen {
+  display: none;
 }
 .hero-copy {
   will-change: transform, opacity;
@@ -687,14 +697,53 @@ a {
   }
 }
 
-/* first arrival: the metal warms up once, nothing waits for it */
+/* Waiting for the 3D: the word is dim and a soft light passes through it, over
+   and over. Transforms only, so it stays smooth while the phone is busy loading. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.seen) .hero-still {
-    animation: warm 900ms var(--out) both;
+  html.js:not(.still) .hero-stage:not([data-live]) .hero-still {
+    filter: brightness(0.5);
   }
-  @keyframes warm {
+  html.js:not(.still) .sheen {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 46%;
+    overflow: hidden;
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(100deg, transparent 4%, #000 50%, transparent 96%);
+    mask-image: linear-gradient(100deg, transparent 4%, #000 50%, transparent 96%);
+    animation: pass 1.7s cubic-bezier(0.45, 0.05, 0.4, 1) infinite;
+    transition: opacity 400ms linear;
+  }
+  .sheen picture {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 217.4%; /* the whole word, seen through a moving window of 46% */
+    animation: hold 1.7s cubic-bezier(0.45, 0.05, 0.4, 1) infinite;
+  }
+  .hero-glow {
+    filter: brightness(2.1) saturate(1.1);
+  }
+  [data-live] .sheen {
+    opacity: 0 !important;
+    animation-play-state: paused;
+  }
+  /* the window travels from before the word to past it, and the picture inside
+     travels back by the same distance, so the word itself stands still */
+  @keyframes pass {
     from {
-      filter: brightness(0.25);
+      transform: translate3d(-70%, 0, 0);
+    }
+    to {
+      transform: translate3d(190%, 0, 0);
+    }
+  }
+  @keyframes hold {
+    from {
+      transform: translate3d(32.2%, 0, 0);
+    }
+    to {
+      transform: translate3d(-87.4%, 0, 0);
     }
   }
 }

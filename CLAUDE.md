@@ -21,7 +21,7 @@ Last updated 2026-12-03, phone session. **This repository is public: no secrets,
 3. **Apple's engine is still untested here.** Playwright's WebKit is not installed (ask first, free). His phone is the test.
 4. **Content:** client words with permission, any measured result, a true starting price. Asked once, not answered, so off the
    page. Confirmed: he replies the same day. Never invent.
-5. **Private repo and hosting plan:** his choice, open.
+5. **Hosting plan:** unchecked which Vercel plan he is on. The repo stays public (his choice, 2026-12-03).
 6. **After it is live:** run the tools on the live site, then the posting check (preview on his own phone with `?v=`, every case
    link, every WhatsApp button, a line for his Status).
 
@@ -77,7 +77,8 @@ face hand-over 1.515 to 1.575, badge pulls back 1.62 to 2.12, words 2.08 to 2.32
 - **Geometry:** `node scripts/bake-wordmark.mjs 170` writes `public/hero/wordmark.bin.gz`.
 - **Stills:** `public/hero/mark-*.{avif,webp}` are screenshots of p=0. Re-bake after any change to the opening.
 - **Modes:** reduced motion, no WebGL and no JavaScript show the same content as plain stacked screens (`.still`).
-- **Loading:** words first, 3D starts after load and idle or on first touch.
+- **Loading:** words first, 3D starts after load and idle or on first touch. Until then a light passes through the dim
+  still (`.sheen`, transforms only); `data-live` switches it off. Film it with `node wait.mjs`.
 - **Quality governor (scene.ts):** judges windows of 40 frames. Cuts sharpness, then particles, only when the mean is over
   22 ms twice running; climbs back when it recovers; undoes the cuts and locks if cutting changed nothing (a capped rate).
 - **Card pull (hero.tsx):** native touch listeners, decided on the first 4 px. Up scrolls, everything else takes the card.

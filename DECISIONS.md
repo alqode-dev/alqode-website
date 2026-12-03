@@ -33,6 +33,13 @@ What was decided, when, and why. Newest first. This repository is public: no sec
   two real screens behind it, in the project's colour.
 - Titles are for search ("Website design in Cape Town"), share titles are for people.
 
+## 2026-12-03, his answers after seeing the report
+- Waiting animation: wanted, so people enjoy a slow load. Built as a light passing through the dim word until the particles are
+  ready, then the word switches on. It is not a loader: words and buttons are there at once and nothing waits for it.
+- Client words: he asked nobody for a quote and suggested writing some. Quotes stay off. What he did confirm, in his own voice,
+  is on the page: "My clients are still with me."
+- Slider steps stay as a rough guide, his yes. The repo stays public, his choice. An untested iPhone is not a blocker for him.
+
 ## 2026-12-02, his phone edits (iPhone 12, Chrome, live v5)
 - Approved on his phone: playing with the particles, particles forming the logo, the zoom through the o ("smooth"), the hand of
   cards ("working smooth"), the budget screen, the footer drop and "Put it back".
