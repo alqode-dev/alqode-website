@@ -5,9 +5,13 @@ export const SITE = {
   brand: "{alqode}",
   // Must match the Vercel primary domain (www), or share images redirect and break.
   url: "https://www.alqode.com",
-  title: "Alqode. Websites that do the work.",
+  // what a Cape Town owner types into Google
+  title: "Website design in Cape Town | Alqode",
+  // what people read under the picture when the link is shared
+  shareTitle: "Websites that do the work. Alqode, Cape Town.",
   description:
-    "Websites, online stores and automations, designed and built by Hamdaan Dhaler in Cape Town. See the work and message me on WhatsApp.",
+    "I am Hamdaan. I design and build websites, online stores and automations for Cape Town businesses. You talk to the one who builds it. I reply the same day.",
+  shareDescription: "Websites, online stores and automations, designed and built by Hamdaan. Open it and play.",
   founder: "Mohammed Hamdaan Dhaler",
   email: "alqodez@gmail.com",
   phone: "+27 68 539 4482",

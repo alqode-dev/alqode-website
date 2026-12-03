@@ -19,8 +19,8 @@ export function generateMetadata({ params }: Props): Metadata {
   const url = `/work/${p.slug}`;
   const image = { url: `/share/${p.slug}.jpg`, width: 1200, height: 630, alt: `${p.name}. ${p.line}` };
   return {
-    title: p.name,
-    description: p.line,
+    title: p.title,
+    description: `${p.line} ${p.today}`,
     alternates: { canonical: url },
     openGraph: { title: `${p.name}. ${p.line}`, description: p.today, url, siteName: "Alqode", locale: "en_ZA", type: "article", images: [image] },
     twitter: { card: "summary_large_image", title: `${p.name}. ${p.line}`, description: p.today, images: [image] },

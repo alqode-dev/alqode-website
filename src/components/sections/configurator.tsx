@@ -15,15 +15,15 @@ const STEP = 500;
 const LIMIT = 280;
 
 const TIERS = [
-  { min: 0, title: "Start with the problem.", desc: "Not sure what it should cost? Tell me what wastes your time, and I will tell you what I would build.", want: "" },
-  { min: 1500, title: "A page that earns its place.", desc: "One sharp page, made for you, that says what you do and gets people to message you.", want: "a landing page" },
+  { min: 0, title: "Start with the problem.", desc: "Tell me what wastes your time, and I will tell you what I would build.", want: "" },
+  { min: 1500, title: "A page that earns its place.", desc: "One sharp page that says what you do and gets people to message you.", want: "a landing page" },
   { min: 4000, title: "A brand and a website to carry it.", desc: "A look and a website of several pages, made together so they fit.", want: "a brand and a website" },
   { min: 7000, title: "A store that sells while you sleep.", desc: "Products, prices, payment and orders in one place.", want: "an online store" },
-  { min: 12000, title: "Work that does itself.", desc: "Enquiries answered, bookings made and forms filled in, without you retyping anything.", want: "automation" },
+  { min: 12000, title: "Work that does itself.", desc: "Enquiries answered, bookings made and forms filled in without retyping.", want: "automation" },
   { min: 20000, title: "Brand, site, store, automation.", desc: "The whole thing as one system, from one person.", want: "the full system" },
 ];
 
-const PLACEHOLDER = "Type here. For example: customers phone all day to book, and I miss half the calls.";
+const PLACEHOLDER = "Type here. Customers phone all day and I miss half the calls.";
 
 export function Configurator() {
   const [value, setValue] = useState(0);
@@ -96,7 +96,7 @@ export function Configurator() {
             <textarea
               ref={box}
               id={`${id}-t`}
-              rows={3}
+              rows={2}
               maxLength={LIMIT}
               placeholder={PLACEHOLDER}
               value={need}
@@ -117,7 +117,7 @@ export function Configurator() {
               Email it instead
             </a>
           </p>
-          <p className="note">The figures are a rough guide. We agree the price before I start.</p>
+          <p className="note">A rough guide. We agree the price before I start.</p>
         </div>
       </div>
     </section>

@@ -34,7 +34,7 @@
   --s-8: 4rem;
   --s-9: 6rem;
   --s-10: 8rem;
-  --gutter: max(clamp(1.25rem, 5vw, 5rem), (100vw - 108rem) / 2);
+  --gutter: max(clamp(1.25rem, 5vw, 5rem), (100vw - 108rem) / 2, env(safe-area-inset-left, 0px) + 0.75rem, env(safe-area-inset-right, 0px) + 0.75rem);
   --section: clamp(4.5rem, 2.6rem + 8vw, 10rem);
 
   --out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -193,6 +193,9 @@ a {
   text-underline-offset: 0.3em;
   text-decoration-color: rgb(236 238 242 / 0.4);
   transition: text-decoration-color var(--hover) var(--out);
+}
+.link:active {
+  opacity: 0.6;
 }
 @media (hover: hover) {
   .link:hover {
@@ -617,7 +620,32 @@ a {
     line-height: 1.45;
   }
 }
-@media (min-width: 900px) and (min-height: 481px) {
+/* tablets held upright: the card takes the room it has */
+@media (min-width: 600px) and (max-width: 1100px) and (min-height: 800px) and (orientation: portrait) {
+  .me {
+    --card-h: min(56svh, 44rem);
+  }
+  .id {
+    top: max(8rem, 12svh);
+  }
+  .me-copy {
+    top: calc(max(8rem, 12svh) + var(--card-h) + 4svh);
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .me-copy p {
+    margin-inline: auto;
+    font-size: var(--t-lead);
+  }
+  .strap {
+    --strap: 30px;
+  }
+  .strap-text {
+    font-size: 17px;
+  }
+}
+@media (min-width: 900px) and (min-height: 481px) and (orientation: landscape) {
   .me {
     --card-h: min(62svh, 40rem);
   }
@@ -713,7 +741,7 @@ a {
     --bar-h: 3.25rem;
   }
   .hero-first {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     column-gap: var(--s-6);
     padding-block: var(--s-4);
@@ -748,10 +776,15 @@ a {
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
   }
+  .hero-buttons .link {
+    white-space: nowrap;
+  }
   .hero-beat {
-    top: auto;
-    bottom: var(--s-4);
-    font-size: 1.75rem;
+    top: 50svh;
+    right: 56%;
+    transform: none;
+    text-align: left;
+    font-size: 2.25rem;
   }
   .hero-first {
     padding-bottom: var(--s-3);
@@ -1185,7 +1218,12 @@ html:not(.js) .hcard {
 
 /* ------------------------------------------------------------ configurator */
 .conf {
-  padding-block: clamp(3.5rem, 2rem + 8vw, 10rem) clamp(3rem, 2rem + 6vw, 8rem);
+  padding-block: clamp(3.25rem, 1.6rem + 7vw, 10rem) clamp(2.25rem, 1rem + 5vw, 8rem);
+}
+@media (max-width: 767px) and (min-height: 481px) {
+  .conf {
+    scroll-margin-top: -1.5rem;
+  }
 }
 .conf h2 {
   font-size: clamp(2.125rem, 1.15rem + 5vw, 5.75rem);
@@ -1274,7 +1312,7 @@ html:not(.js) .hcard {
 /* every step keeps the same height, so nothing below it jumps */
 .tier {
   margin-top: var(--s-5);
-  min-height: 6.9rem;
+  min-height: 5.1rem;
 }
 .tier h3 {
   font-size: clamp(1.25rem, 1.05rem + 0.9vw, 2rem);
@@ -1309,7 +1347,7 @@ html:not(.js) .hcard {
 .bubble textarea {
   display: block;
   width: 100%;
-  min-height: 4.5rem;
+  min-height: 3rem;
   margin-top: var(--s-1);
   background: transparent;
   color: inherit;
@@ -1345,12 +1383,13 @@ html:not(.js) .hcard {
   color: var(--ink);
 }
 .note {
+  margin-top: calc(var(--s-2) * -1);
   font-size: var(--t-label);
   line-height: 1.45;
   color: var(--ink-2);
 }
 /* while you type, the bar steps aside and gives the room to the keyboard */
-@media (max-width: 767px) {
+@media (max-width: 767px) and (min-height: 481px) {
   body:has(.bubble textarea:focus) .bar {
     transform: translateY(102%);
     visibility: hidden;
@@ -1362,8 +1401,46 @@ html:not(.js) .hcard {
     gap: var(--s-8);
     margin-top: var(--s-7);
   }
+  .conf-fig {
+    font-size: clamp(2.5rem, 5.4vw, 6.25rem);
+  }
   .tier p {
     margin-top: var(--s-3);
+  }
+}
+/* sideways phone: slider on the left, message and Send on the right, in one view */
+@media (max-height: 480px) and (orientation: landscape) {
+  .conf {
+    padding-block: 1.25rem 1.5rem;
+  }
+  .conf h2 {
+    font-size: 1.75rem;
+    max-width: none;
+  }
+  .conf-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    margin-top: var(--s-4);
+  }
+  .conf-fig {
+    font-size: 2.25rem;
+  }
+  .range {
+    height: 2.75rem;
+    margin-top: 0;
+  }
+  .tier {
+    margin-top: var(--s-3);
+    min-height: 0;
+  }
+  .tier p {
+    margin-top: var(--s-1);
+  }
+  .msg {
+    gap: var(--s-2);
+  }
+  .bubble {
+    padding-block: var(--s-3) var(--s-2);
   }
 }
 @media (min-width: 1024px) {
@@ -1375,52 +1452,38 @@ html:not(.js) .hcard {
 /* ------------------------------------------------------------------ footer */
 .foot {
   position: relative;
-  min-height: 80svh;
+  min-height: 92svh;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: clamp(1.5rem, 4svh, 3rem);
-  padding: var(--s-8) var(--gutter) calc(var(--safe-b) + var(--s-5));
+  justify-content: space-between;
+  gap: clamp(2rem, 6svh, 4rem);
+  padding: clamp(3.5rem, 10svh, 7rem) var(--gutter) calc(var(--safe-b) + var(--s-3));
   overflow: hidden;
   cursor: pointer;
   border-top: 1px solid var(--line);
   -webkit-tap-highlight-color: transparent;
-}
-.foot [data-bit] {
-  will-change: auto;
-}
-.foot[data-loose] [data-bit] {
-  will-change: transform;
-  touch-action: none;
-  cursor: grab;
-  -webkit-user-select: none;
-  user-select: none;
-  transition: none;
-}
-.foot[data-loose] [data-bit]:active {
-  cursor: grabbing;
-}
-.foot:not([data-loose]) [data-bit="word"],
-.foot:not([data-loose]) [data-bit="glyph"] {
-  transition: transform 700ms var(--out);
 }
 .foot-say {
   display: flex;
   flex-wrap: wrap;
   gap: 0.12em 0.28em;
   max-width: 15em;
-  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem);
+  font-size: clamp(1.625rem, 1.15rem + 2.2vw, 3.25rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.1;
+}
+.foot-mid {
+  display: grid;
+  gap: clamp(1.75rem, 5svh, 3rem);
 }
 .foot-mark {
   display: flex;
-  font-size: clamp(3.5rem, 23.2vw, 24rem);
+  font-size: clamp(3.5rem, min(21.8vw, 44svh), 24rem);
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1.02;
-  margin-inline: -0.03em;
+  margin-inline: -0.035em;
 }
 .foot-mark span {
   display: block;
@@ -1440,10 +1503,69 @@ html:not(.js) .hcard {
   color: var(--ink-2);
   font-size: var(--t-label);
   position: relative;
-  z-index: 2;
 }
 .foot-end .link {
   color: var(--ink);
+}
+/* loose: the pieces belong to the screen, not to the footer's box */
+.foot[data-loose] [data-bit] {
+  z-index: 46;
+  will-change: transform;
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  transition: none;
+}
+.foot[data-loose] [data-bit][data-held] {
+  cursor: grabbing;
+  z-index: 47;
+}
+/* small words are hard to catch with a thumb: give them a wider reach */
+.foot[data-loose] [data-bit]:not([data-bit="pill"])::after {
+  content: "";
+  position: absolute;
+  inset: -11px -9px;
+}
+.foot[data-loose] .foot-end {
+  position: fixed;
+  z-index: 48;
+  inset: auto 0 0;
+  padding: var(--s-1) var(--gutter) calc(var(--safe-b) + var(--s-1));
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+}
+html[data-loose] .bar {
+  transform: translateY(102%);
+  visibility: hidden;
+}
+@media (min-width: 768px), (max-height: 480px) and (orientation: landscape) {
+  html[data-loose] .bar {
+    transform: translateY(-102%);
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .foot {
+    min-height: 100svh;
+    padding-top: 2rem;
+    gap: 1rem;
+  }
+  .foot-say {
+    max-width: none;
+  }
+  .foot-mid {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .foot-mark {
+    font-size: min(11.5vw, 40svh);
+  }
+  .foot-links {
+    gap: var(--s-2);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .foot {
@@ -1507,7 +1629,7 @@ html:not(.js) .hcard {
 .bar .bar-home {
   display: none;
 }
-@media (min-width: 768px) {
+@media (min-width: 768px), (max-height: 480px) and (orientation: landscape) {
   .bar {
     inset: 0 0 auto;
     border-top: 0;
@@ -1583,6 +1705,11 @@ html:not(.js) .hcard {
   text-underline-offset: 0.3em;
   display: inline-flex;
   align-items: center;
+}
+.after button:active,
+.after a:active,
+.case-next:active strong {
+  opacity: 0.6;
 }
 @media (prefers-reduced-motion: no-preference) {
   .after {

@@ -5,6 +5,7 @@ export type Shot = { name: string; alt: string; w: number; h: number; widths: nu
 export type Project = {
   slug: string;
   name: string;
+  title: string; // for search results
   line: string;
   relation: string;
   ground: string; // plate colour
@@ -40,6 +41,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "tiffanys-jewellers",
     name: "Tiffany's Jewellers",
+    title: "Tiffany's Jewellers, an online jewellery store",
     line: "A silver jewellery store, with name chains made to order.",
     relation: "Client. Manufacturing jewellers and wholesalers.",
     ground: "#f1c3b8",
@@ -66,6 +68,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "trophy-sa",
     name: "Trophy SA",
+    title: "Trophy SA, an online trophy shop",
     line: "A trophy and awards shop that delivers across the country.",
     relation: "Client. Trophies, medals and engraving.",
     ground: "#c9992e",
@@ -92,6 +95,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "bochi-croffle",
     name: "Bochi Croffle",
+    title: "Bochi Croffle, a café website and game in Cape Town",
     line: "The site and weekly game for my own café in Crawford.",
     relation: "My own café. I run it with my two brothers.",
     ground: "#7d1b1e",
@@ -127,6 +131,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "masjid-notify",
     name: "Masjid Notify",
+    title: "Masjid Notify, prayer times for a Cape Town masjid",
     line: "Prayer times and reminders for a masjid in Rondebosch East.",
     relation: "Community project. Anwaarul Islam, Rondebosch East.",
     ground: "#0f7a6c",
@@ -161,6 +166,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "faida",
     name: "FAIDA",
+    title: "FAIDA, bank forms that fill themselves in",
     line: "Bank forms that fill themselves in, for a Dubai mortgage firm.",
     relation: "Client. Mortgages in the UAE.",
     ground: "#c7a8f2",

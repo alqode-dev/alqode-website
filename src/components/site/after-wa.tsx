@@ -45,7 +45,7 @@ export function AfterWa() {
           <p>
             <strong>Your message is waiting in WhatsApp.</strong>
           </p>
-          <p>Press send there and it comes straight to me. Nothing opened? Use one of these.</p>
+          <p>Press send there and I reply the same day. Nothing opened? Use one of these.</p>
           <div className="after-row">
             <button type="button" onClick={copy}>
               {copied === "yes" ? "Copied" : copied === "no" ? `Could not copy. Message ${SITE.phone}` : "Copy the message"}
