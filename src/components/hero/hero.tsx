@@ -176,6 +176,7 @@ export function Hero() {
 
     const paint = (now: number) => {
       const y = window.scrollY;
+      vh = innerHeight; // phones change this as their toolbar folds away
       const inLoop = frozen === null && y + vh > at.loop;
       const inTalk = !inLoop && frozen === null && y + vh > at.talk && y < at.foot;
       const inHero = !inLoop && !inTalk && (frozen !== null || y < at.work);
@@ -277,7 +278,8 @@ export function Hero() {
     // come to rest there (phones ignore a jump while they are still gliding), the
     // page is quietly put back at its start.
     const turn = (e: number, now: number) => {
-      if (e < 0.999 || fingers > 0) {
+      // from here on every frame is already the opening
+      if (e < 0.987 || fingers > 0) {
         endSince = 0;
         return;
       }
@@ -433,7 +435,7 @@ export function Hero() {
         root.classList.add("dust");
         enter(zone || "hero");
         (window as { heroStats?: () => unknown }).heroStats = () => scene?.stats;
-        if (img) void scene.setWindow(img);
+        if (img?.currentSrc) void scene.setWindow(img);
       } catch {
         if (!dead) giveUp();
       }
@@ -446,6 +448,10 @@ export function Hero() {
       if (started || dead) return;
       started = true;
       for (const t of wake) removeEventListener(t, start);
+      flight.current?.querySelectorAll<HTMLElement>("[data-later]").forEach((e) => {
+        if (e instanceof HTMLImageElement) e.src = e.dataset.later!;
+        else e.setAttribute("srcset", e.dataset.later!);
+      });
       void boot();
     };
     for (const t of wake) addEventListener(t, start, { passive: true, once: true });
@@ -597,7 +603,7 @@ export function Hero() {
                     <span className="id-photo" ref={photo}>
                       <picture>
                         <source type="image/avif" srcSet="/images/me2-450.avif 450w, /images/me2-1408.avif 1408w" sizes="20rem" />
-                        <img src="/images/me2-450.webp" alt="Hamdaan Dhaler" width={PHOTO.w} height={PHOTO.h} decoding="async" />
+                        <img src="/images/me2-450.webp" alt="Hamdaan Dhaler" width={PHOTO.w} height={PHOTO.h} loading="lazy" decoding="async" />
                       </picture>
                     </span>
                     <span className="id-name">Hamdaan Dhaler</span>
@@ -628,9 +634,11 @@ export function Hero() {
         </section>
 
         <div className="flight" ref={flight} aria-hidden="true" style={{ opacity: 0 } as CSSProperties}>
+          {/* fetched by start(), once the opening is on screen */}
           <picture>
-            <source type="image/avif" srcSet="/images/me2-1408.avif" />
-            <img ref={face} src="/images/me2-1408.webp" alt="" width={PHOTO.w} height={PHOTO.h} decoding="async" fetchPriority="low" />
+            <source type="image/avif" data-later="/images/me2-1408.avif" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={face} data-later="/images/me2-1408.webp" alt="" width={PHOTO.w} height={PHOTO.h} decoding="async" />
           </picture>
         </div>
       </div>

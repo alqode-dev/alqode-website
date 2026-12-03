@@ -8,16 +8,18 @@ Last updated 2026-12-03, phone session. **This repository is public: no secrets,
 ## 1. Where things stand
 
 - **Live: v5.1**, on https://www.alqode.com since 2026-12-03, `main` at 3c46bea, share image "through the o". He chose it.
-- **Local, not live:** one lighter build on top (physics and tool icons out of the main download) plus docs. Needs his named yes.
+- **Local, not live: v6** on branch `v6-loop` (the loop, the spiral, the new contact section, the mouse in the footer, the
+  sharper portrait). It contains the lighter build 2c2434c, which he neither approved nor refused. Needs his named yes.
 - **Rollback:** v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or pick the previous deployment in Vercel. About a minute.
 - The old v4 playbook is in git: `git show 4c0ad08:CLAUDE.md`.
 
 ## 2. Open work, in order
 
-1. **His yes to the lighter build** (after it: `perf.mjs` on live must read 267 KB or less, 294 after the footer tap).
+1. **His verdict on v6, then his yes to publish it.** After it: weigh it live (v5.1 live is 270 / 297 KB, the limit is 267 / 294).
 2. **Real-phone numbers.** `alqode.com/?fps=1` on his iPhone 12: scroll once, press Copy, he pastes it. Tune from that. Never
    call it smooth from this PC.
-3. **Apple's engine is still untested here.** Playwright's WebKit is not installed (ask first, free). His phone is the test.
+3. **Apple's engine:** Playwright's WebKit is installed (he said tools may be downloaded). `node webkit.mjs` runs the page as an iPhone 12.
+   It has no toolbar and no real fingers, draws the variable font thin, and shows WebGL black in screenshots (the tool reads the canvas).
 4. **Content:** client words with permission, any measured result, a true starting price. Asked once, not answered, so off the
    page. Confirmed: he replies the same day. Never invent.
 5. **Hosting plan:** unchecked which Vercel plan he is on. The repo stays public (his choice, 2026-12-03).
@@ -53,21 +55,28 @@ Content 10; a Site of the Day on 2 Dec 2026 scored 7.61). Own score at close: 8.
 | 2 | Solid | scroll packs the dust into chrome, braces light emerald, "Every layer. Built to earn." | same |
 | 3 | Portal | camera flies through the "o", his face framed in the ring grows to fill the screen | same |
 | 4 | ID card | photo, card and strap pull back as one picture; pull it (elastic strap), tap to flip, swipe up scrolls | `hero/lanyard.ts` |
-| 5 | Pick a card | five projects as a hand of cards; slide, the room floods with that colour, tap opens the case | `sections/hand.tsx` |
-| 6 | Budget | slider starts unset; you type inside the WhatsApp bubble that will be sent | `sections/configurator.tsx` |
-| 7 | Footer | tap it, pieces drop onto the screen (position: fixed), throw them anywhere, no tilt | `site/footer.tsx`, `site/gravity.ts` |
-| ? | Read-out | `/?fps=1`, hidden, separate download | `site/fps.tsx`, `site/fps-panel.tsx` |
-| + | Bar | Work, Budget, Message me. Bottom on phones, top from 768px | `site/bar.tsx` |
+| 5 | Spiral | five projects and their screens on a corkscrew; scroll or drag turns it, the room takes the colour, distance is fog | `sections/spiral.tsx` |
+| 6 | Contact | "Now let's do yours." The particles spell the business name as it is typed; WhatsApp gets the message | `sections/talk.tsx` |
+| 7 | Footer | phone: tap, pieces drop, throw them. PC: the mouse knocks them, faster is higher, never off the screen | `site/footer.tsx`, `site/gravity.ts` |
+| 8 | Loop | dust gathers back into {alqode} and the page is quietly at its start again | `turn()` in `hero/hero.tsx` |
+| + | Bar | Work, Contact, Message me. Steps aside at the opening, contact and footer | `site/bar.tsx` |
 | + | Cases | `/work/[slug]`, card grows into the page (View Transitions) | `app/work/[slug]`, `site/view-nav.tsx` |
+| ? | Read-out | `/?fps=1`, hidden, separate download | `site/fps.tsx`, `site/fps-panel.tsx` |
 
-Projects in hand order: Tiffany's Jewellers, Trophy SA, Bochi Croffle (his own cafe, opens in front), Masjid Notify,
-FAIDA. All text about them is in `src/lib/work.ts`; contact details and messages in `src/lib/site.ts`.
+Projects in order: Bochi Croffle (his own cafe, first), Tiffany's Jewellers, Trophy SA, Masjid Notify, FAIDA. All text about them is in `src/lib/work.ts`; contact details and messages in `src/lib/site.ts`.
 
 ### Hero timeline (v = screens of scroll, 0 to 2.55; `LENGTH` in hero.tsx must match `.hero` height in globals.css)
 copy out .05 to .23, condenses .10 to .54, beat text in .19 to .32 and out .66 to .82, braces .42 to .64, portal .70 to 1.54,
 face hand-over 1.515 to 1.575, badge pulls back 1.62 to 2.12, words 2.08 to 2.32. `?p=0..1` freezes it (p = v / 2.55).
 
 ### How the hard parts work
+- **One fixed stage:** `.hero-stage` is fixed to the screen and the page slides over it. `data-zone` says who is using it: hero, talk,
+  loop or off. Sections that must hide it need a background and `z-index: 1`.
+- **Spelling a name:** `scene.name()` draws the text to a canvas and gives every particle a place; `moveTo()` rewrites offsets in one
+  pass, so the springs carry each particle from the old word to the new. `gather` 0 to 1 is the swarm becoming the word.
+- **Loop:** the end of the page is the opening to the pixel, so `scrollTo(0)` cannot be seen. Phones ignore a jump while gliding, so
+  it waits for rest. Lenis answers the `loop-top` event.
+- **Spiral:** 30 places, 8 to a turn, worked out modulo its length. Extra cards are only added when someone comes near.
 - **Particles:** one 300x300 half-float texture holds offset and speed per particle; one pass updates it. `REST` says
   where each one lives, `FRONT` says where metal has formed. Mesh and dust share `FRONT`, so nothing pops. Tune the look
   with `uShare` (how many sit on the word), `uSpread`, `uGain`, and the idle hand near "ghost".

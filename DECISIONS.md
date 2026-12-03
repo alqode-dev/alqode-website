@@ -15,6 +15,9 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | A phone number printed in the footer | he wants the word WhatsApp |
 | Falling footer pieces trapped inside the footer box | he wants to throw them across the whole screen |
 | Long pages, pointless scrolling | repeated since v2 |
+| The budget slider as the contact section | "the only thing that breaks this website" |
+| Words that say his work breaks | "our stuff never breaks, it only improves" |
+| The flat hand of cards | "a bit average", replaced by the spiral |
 | Capabilities as any roster: list, bento grid, selector, stack, layer slab (v4, five attempts) | the format, not the styling |
 | Testimonials as quote cards, floating bubbles, telemetry console, drag slider, live-site hero, big pull quotes (v4, thirteen attempts) | the quote as hero is dead. No real quotes exist anyway |
 | Solar system or orbit of tools (v4) | copied from a reference |
@@ -32,6 +35,18 @@ What was decided, when, and why. Newest first. This repository is public: no sec
   square and shows neither him nor his work). Orange wall, because green melts into WhatsApp. Case images: one card in focus,
   two real screens behind it, in the project's colour.
 - Titles are for search ("Website design in Cape Town"), share titles are for people.
+
+## 2026-12-03, v6, built on his second review of the live site
+- He asked for: a cleaner face in the zoom, no words that say the work breaks, a new kind of contact section, a spiral for the
+  cards, a loop back to the particles, and a footer the PC mouse plays with. He wants attitude and craft over content.
+- Face: regenerating it was declined. The older, uncompressed copy of the same photo (1024 x 1280) was in our own git history.
+- Line: "I design it and I build it. Give your competitors ten years to catch up." Attitude, not a measured claim. The line "My
+  clients are still with me" came off with it.
+- Contact: the budget slider is out. A visitor's own name built by the particles is the strongest thing the page can say, and it
+  makes the page one story: my name, me, my work, your name, play, my name.
+- Spiral: first version (seven to a turn, plain backs) read as scattered tiles and was rebuilt as a steep ribbon with depth fog.
+- Footer with a mouse: knocked pieces stay on the screen, slow movement touches nothing so buttons still work.
+- The loop goes forwards only. Backwards from the top would throw people into the footer by accident.
 
 ## 2026-12-03, v5.1 live
 - Through a question with options he chose: live now, Through the O. Pushed 3c46bea to main, live in 42 seconds, tested there.

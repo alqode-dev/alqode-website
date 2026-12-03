@@ -28,6 +28,7 @@ export function Spiral() {
   const root = useRef<HTMLElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
+  const [full, setFull] = useState(false); // the rest of the ribbon, hung up when someone comes near
   const drag = useRef({ down: false, x: 0, y: 0, start: 0, moved: 0 });
   const geo = useRef({ top: 0, run: 1, vh: 1 });
 
@@ -35,7 +36,7 @@ export function Spiral() {
     const el = root.current!;
     const rg = ring.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const slots = Array.from(rg.querySelectorAll<HTMLElement>(".sp-slot"));
+    let slots: { e: HTMLElement; i: number }[] = [];
     const g = geo.current;
     let cw = 200;
     let radius = 260;
@@ -56,13 +57,15 @@ export function Spiral() {
       g.vh = innerHeight;
       g.top = el.getBoundingClientRect().top + window.scrollY;
       g.run = Math.max(1, el.offsetHeight - g.vh);
-      cw = slots[0].offsetWidth;
+      slots = Array.from(rg.querySelectorAll<HTMLElement>(".sp-slot")).map((e) => ({ e, i: Number(e.dataset.i) }));
+      cw = slots[0].e.offsetWidth;
       radius = cw * (innerWidth < 768 ? 0.92 : 1.12);
       rise = cw * 0.25; // steep enough that the ribbon reads as a spiral, not a wall
       lean = Math.atan2(rise, 2 * radius * Math.sin(TURN / 2));
       reach = g.vh * 0.5 + cw * 1.3;
     };
     const aim = () => {
+      g.vh = innerHeight;
       const y = window.scrollY - g.top;
       if (y < 0) return clamp(y / g.vh, -1, 0) * 7; // arriving: it spins in
       if (y > g.run) return (N - 1) * PER + clamp((y - g.run) / g.vh) * 6; // leaving
@@ -81,7 +84,7 @@ export function Spiral() {
       ly += (my - ly) * (1 - Math.exp(-dt * 5));
       const sway = Math.sin(now / 2300) * 1.6;
       rg.style.transform = `rotateX(${(-6 - ly * 5).toFixed(2)}deg) rotateZ(-2deg) rotateY(${(lx * 9 + sway).toFixed(2)}deg)`;
-      for (let i = 0; i < SLOTS; i++) {
+      for (const { e, i } of slots) {
         const d = wrap(i - f);
         const a = d * TURN;
         const c = Math.cos(a);
@@ -90,10 +93,12 @@ export function Spiral() {
         const out = main ? clamp(1 - Math.abs(d) * 0.9) : 0;
         const o = out * out * (3 - 2 * out);
         const k = SMALL + (1 - SMALL) * o;
-        const e = slots[i];
         const x = Math.sin(a) * radius;
         const z = (c - 1) * radius - (1 - o) * 30 + o * 50;
         e.style.transform = `translate3d(${x.toFixed(1)}px,${(d * rise).toFixed(1)}px,${z.toFixed(1)}px) rotateY(${a.toFixed(4)}rad) rotateZ(${(lean * (1 - o)).toFixed(4)}rad) scale(${k.toFixed(3)})`;
+        // depth order, for engines that do not sort a 3D scene themselves
+        const order = String(50 + Math.round(z / 24));
+        if (e.style.zIndex !== order) e.style.zIndex = order;
         const far = clamp((Math.abs(d) - 12.5) / 2);
         e.style.visibility = far >= 1 || Math.abs(d * rise) > reach ? "hidden" : "visible";
         e.style.setProperty("--dim", (0.8 * Math.pow((1 - c) * 0.5, 0.75) + 0.06 * (1 - o)).toFixed(3));
@@ -123,16 +128,29 @@ export function Spiral() {
       mx = (e.clientX / innerWidth) * 2 - 1;
       my = (e.clientY / innerHeight) * 2 - 1;
     };
+    const ahead = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        ahead.disconnect();
+        setFull(true);
+      },
+      { rootMargin: "180% 0px" }
+    );
+    const hung = new MutationObserver(measure);
+    hung.observe(rg, { childList: true });
     measure();
     f = aim();
     ro.observe(el);
     ro.observe(document.body);
     io.observe(el);
+    ahead.observe(el);
     addEventListener("pointermove", onMouse, { passive: true });
     return () => {
       near = false;
       cancelAnimationFrame(raf);
       io.disconnect();
+      ahead.disconnect();
+      hung.disconnect();
       ro.disconnect();
       removeEventListener("pointermove", onMouse);
     };
@@ -192,8 +210,8 @@ export function Spiral() {
           <div className="sp-ring" ref={ring}>
             {LAPS.map((lap) =>
               PROJECTS.map((c, i) => [
-                lap === 0 ? (
-                  <article key={c.slug} className="sp-slot sp-main" data-on={i === at || undefined}>
+                lap === 1 && !full ? null : lap === 0 ? (
+                  <article key={c.slug} className="sp-slot sp-main" data-i={i * PER} data-on={i === at || undefined}>
                     <div className="sp-face" style={{ background: c.ground, color: c.groundInk }}>
                       <span className="sp-title" aria-hidden="true">
                         {c.name}
@@ -222,9 +240,9 @@ export function Spiral() {
                     </div>
                   </article>
                 ) : (
-                  <Extra key={`${c.slug}-again`} project={c} shot={c.ribbon[0]} full={false} onTap={() => drag.current.moved < 8 && go(i)} />
+                  <Extra key={`${c.slug}-again`} project={c} at={LAP + i * PER} shot={c.ribbon[0]} full={false} onTap={() => drag.current.moved < 8 && go(i)} />
                 ),
-                ...c.ribbon.map((r, k) => <Extra key={`${c.slug}-${lap}-${k}`} project={c} shot={r} full={k === 1} onTap={() => drag.current.moved < 8 && go(i)} />),
+                ...(full ? c.ribbon : []).map((r, k) => <Extra key={`${c.slug}-${lap}-${k}`} at={lap * LAP + i * PER + 1 + k} project={c} shot={r} full={k === 1} onTap={() => drag.current.moved < 8 && go(i)} />),
               ])
             )}
           </div>
@@ -235,9 +253,9 @@ export function Spiral() {
 }
 
 /** A card on the ribbon that is only a picture. Tapping it brings its project round. */
-function Extra({ project, shot, full, onTap }: { project: Project; shot: Project["ribbon"][number]; full: boolean; onTap: () => void }) {
+function Extra({ project, at, shot, full, onTap }: { project: Project; at: number; shot: Project["ribbon"][number]; full: boolean; onTap: () => void }) {
   return (
-    <div className="sp-slot sp-extra" aria-hidden="true" onClick={onTap}>
+    <div className="sp-slot sp-extra" data-i={at} aria-hidden="true" onClick={onTap}>
       <div className="sp-face" style={{ background: project.ground }}>
         {shot ? (
           <picture>

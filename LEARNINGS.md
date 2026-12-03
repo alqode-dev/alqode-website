@@ -69,6 +69,14 @@ This repository is public: no secrets, no private client detail.
 - Custom cursors rendered everywhere appear on phones. Gate the rendering, not only the listener.
 - Optional sensors and APIs: look them up on `window`. A bare name throws where it does not exist.
 
+- **A phone's innerHeight changes as its toolbar folds.** A stored height made the loop stop 80 px short and it would never have
+  come round on an iPhone. Read it every frame.
+- **Do not rely on backface-visibility or on 3D depth sorting.** WebKit here showed the card's back and stacked the spiral wrongly. Swap
+  the sides with `visibility` at the half turn, and give every card a `z-index` from its depth.
+- A picture shrunk by WebGL without mipmaps looks pixelated until it is large. That was the face in the "o".
+- Scaling an element up from a small layer blurs it. Lay it out at its largest and scale the others down.
+- iOS ignores scroll writes during momentum (WebKit bug 187449). Wait for the scroll to rest.
+
 ## Performance, measuring
 - Lighthouse's simulated LCP on a fast local server is pessimistic. Also run `--throttling-method=devtools`.
 - v4's good LCP number was the loader's counter. Check WHICH element is the LCP.

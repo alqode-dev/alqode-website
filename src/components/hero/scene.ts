@@ -409,21 +409,27 @@ export async function createScene(opts: {
   // one pass rewrites every particle's offset so it starts exactly where it is
   // and the springs carry it to its new place.
   const seeds = home.image.data as unknown as Float32Array;
-  const named = new Float32Array(SIDE * SIDE * 4);
-  for (let i = 0; i < SIDE * SIDE; i++) named[i * 4 + 3] = seeds[i * 4 + 3] % 1;
-  const picks = new Float32Array(SIDE * SIDE * 2);
-  for (let i = 0, n = 12345; i < picks.length; i++) {
-    n = (n * 16807) % 2147483647;
-    picks[i] = n / 2147483647;
-  }
-  const nameTex = [0, 1].map(() => {
-    const t = new DataTexture(named.slice(), SIDE, SIDE, RGBAFormat, FloatType);
-    t.minFilter = t.magFilter = NearestFilter;
-    t.needsUpdate = true;
-    return t;
-  });
+  // made the first time they are needed, so they cost nothing while the page loads
+  let nameTex: DataTexture[] = [];
+  let picks = new Float32Array(0);
+  const readyNames = () => {
+    if (nameTex.length) return;
+    picks = new Float32Array(SIDE * SIDE * 2);
+    for (let i = 0, n = 12345; i < picks.length; i++) {
+      n = (n * 16807) % 2147483647;
+      picks[i] = n / 2147483647;
+    }
+    nameTex = [0, 1].map(() => {
+      const t = new DataTexture(seeds.slice(), SIDE, SIDE, RGBAFormat, FloatType);
+      t.minFilter = t.magFilter = NearestFilter;
+      t.needsUpdate = true;
+      return t;
+    });
+  };
   let nameAt = 0;
   let spelled = "";
+  let ink = 1; // how much there is to fill, next to {alqode}
+  let inkRef = 0;
   let word: "mark" | "name" = "mark";
   const rebase = new ShaderMaterial({
     glslVersion: GLSL3,
@@ -466,6 +472,7 @@ export async function createScene(opts: {
   const inkCanvas = document.createElement("canvas");
   /** Put a place in the text for every particle. ratio is the room's height over its width. */
   const spell = (text: string, family: string, ratio: number) => {
+    readyNames();
     const cw = 900;
     const ch = Math.round(cw * ratio);
     inkCanvas.width = cw;
@@ -514,6 +521,7 @@ export async function createScene(opts: {
           if (!on(i - 2, j) || !on(i + 2, j) || !on(i, j - 2) || !on(i, j + 2)) rim.push(j * cw + i);
         }
     if (!all.length) return false;
+    ink = all.length / (cw * cw);
     nameAt = 1 - nameAt;
     const tex = nameTex[nameAt];
     const out = tex.image.data as unknown as Float32Array;
@@ -649,6 +657,8 @@ export async function createScene(opts: {
     const px = small ? 1 : 1.5 * Math.min(1.6, Math.max(1, W / 1440));
     dustMat.uniforms.uPx.value = Math.max(1, px * dpr);
     gain = (small ? 0.5 * (box.w / 376) ** 2 * 1.02 : 0.78) * ((SIDE * SIDE) / drawn) ** 0.85;
+    // a short word has less to fill, and would burn
+    if (word === "name" && inkRef) gain *= Math.min(1.25, Math.max(0.4, ink / inkRef));
   };
   applySize();
   camera.position.z = 4;
@@ -746,6 +756,15 @@ export async function createScene(opts: {
     const time = now / 1000;
     const t = clamp(f.portal);
     const s = clamp(f.solid);
+    // Once the dust has become metal there is far less to draw, so a phone that is
+    // coping spends the difference on sharpness: the face comes through the "o".
+    const want = phone && rung === 0 && s >= 1 ? Math.min(window.devicePixelRatio || 1, 2.6) : ladder[rung].dpr;
+    if (want !== dpr) {
+      dpr = want;
+      applySize();
+      gaps.length = 0;
+      deaf = now + 350;
+    }
     u.uSolid.value = lerp(-0.06, 1.0, s) + (s >= 1 ? 0.2 : 0);
     u.uIgnite.value = clamp(f.ignite);
     shared.uTime.value = time;
@@ -883,6 +902,7 @@ export async function createScene(opts: {
       box = b;
       if (which !== word) {
         word = which;
+        if (which === "name") readyNames();
         moveTo(which === "mark" ? home : nameTex[nameAt], 0);
       }
       applySize();
@@ -890,8 +910,11 @@ export async function createScene(opts: {
     /** Spell what a visitor typed. */
     name(text: string, family: string, ratio: number) {
       const key = text + ratio.toFixed(3);
-      if (key === spelled || !spell(text, family, ratio)) return;
+      if (key === spelled) return;
+      if (!inkRef && spell("alqode", family, 0.6)) inkRef = ink;
+      if (!spell(text, family, ratio)) return;
       spelled = key;
+      applySize();
       if (word === "name") moveTo(nameTex[nameAt], 0.25);
     },
     /** Everything flies outwards, and comes home. */

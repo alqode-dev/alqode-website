@@ -308,8 +308,8 @@ a {
   visibility: hidden !important;
 }
 .loop {
-  height: 135vh;
-  height: 135lvh;
+  height: 130vh;
+  height: 130lvh;
 }
 html.still .loop {
   display: none;
@@ -541,6 +541,21 @@ html.still .loop {
 }
 .id[data-flipped] .id-in {
   transform: rotateY(180deg);
+}
+/* Which side is showing does not depend on the browser hiding back faces: the
+   sides change places while the card is edge on. */
+.id-back {
+  visibility: hidden;
+}
+.id[data-flipped] .id-back {
+  visibility: visible;
+}
+.id[data-flipped] .id-front {
+  visibility: hidden;
+}
+.id-front,
+.id-back {
+  transition: visibility 0s 150ms;
 }
 .id-face {
   position: absolute;
@@ -923,8 +938,8 @@ html.still .hero-anchor {
   position: relative;
   z-index: 1;
   /* a screen, plus a short scroll for each project after the first */
-  height: calc(100vh + (var(--n) - 1) * 40vh);
-  height: calc(100svh + (var(--n) - 1) * 40svh);
+  height: calc(100vh + (var(--n) - 1) * 32vh);
+  height: calc(100svh + (var(--n) - 1) * 32svh);
   /* the room is a shade off the card, so the card stands out in it */
   --fog: color-mix(in srgb, var(--room) 74%, #000);
   background: var(--fog);
@@ -1373,8 +1388,8 @@ html.still .hero-anchor {
 .talk {
   position: relative;
   z-index: 1;
-  height: 125vh;
-  height: 125svh;
+  height: 112vh;
+  height: 112svh;
 }
 .talk-pin {
   position: sticky;
@@ -1723,7 +1738,10 @@ html[data-loose] .bar {
   html {
     scroll-padding-top: var(--bar-h);
   }
-  .hero-anchor {
+  .hero-anchor,
+  .spiral,
+  .talk,
+  .foot {
     scroll-margin-top: calc(var(--bar-h) * -1);
   }
 }
