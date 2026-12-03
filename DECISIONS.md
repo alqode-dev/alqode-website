@@ -22,6 +22,17 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
+## 2026-12-03, v5.1 choices (built after his "go")
+- Opening: smaller headline and wordmark, one button, "See the work" as a link. The zoom keeps its speed in screens.
+- The badge is one object: photo, card and strap shrink together. No fading card.
+- Card: elastic strap, pulled in any direction except up. Up belongs to the page.
+- Footer: same drop he approved, now on the whole screen. A throw peaks about 1.5 screens up. Tilt code removed.
+- Budget: starts at "Not sure yet", no price until the visitor moves it. Bubble and text box are one object.
+- Share image: three kinds made. Through the o (recommended), pick a card, and letters in mid air (killed: loses its ends in a
+  square and shows neither him nor his work). Orange wall, because green melts into WhatsApp. Case images: one card in focus,
+  two real screens behind it, in the project's colour.
+- Titles are for search ("Website design in Cape Town"), share titles are for people.
+
 ## 2026-12-02, his phone edits (iPhone 12, Chrome, live v5)
 - Approved on his phone: playing with the particles, particles forming the logo, the zoom through the o ("smooth"), the hand of
   cards ("working smooth"), the budget screen, the footer drop and "Put it back".

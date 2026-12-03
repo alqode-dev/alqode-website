@@ -3,45 +3,27 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-02, end of the v5 build session. **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-03, phone session. **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
-- **v5 is live on https://www.alqode.com** since 2026-12-02. `main` is at 3c062c2. Local branch `v5-portfolio` is ahead
-  by docs commits only.
-- **Rollback:** v4 is c7f2e92, or pick the previous deployment in Vercel. About a minute.
-- **The next job is in section 2.** Hamdaan will give a list of responsiveness edits from his phone first.
-- The old v4 playbook (the previous 50 KB version of this file) is in git: `git show 4c0ad08:CLAUDE.md`. Everything
-  still useful from it is carried into these three files.
+- **Live: v5**, on https://www.alqode.com since 2026-12-02, `main` at 3c062c2.
+- **Built and tested locally, not live: v5.1** on branch `v5-portfolio`. Fast-forward of main. It needs his named yes.
+- **Rollback:** v5 is 3c062c2, v4 is c7f2e92, or pick the previous deployment in Vercel. About a minute.
+- The old v4 playbook is in git: `git show 4c0ad08:CLAUDE.md`.
 
 ## 2. Open work, in order
 
-1. **Wait for Hamdaan's phone edits.** He tested the live site on his phone and has many, mostly responsiveness. Collect
-   all of them before building. **His phone is an iPhone 12** (390x844, about 390x664 visible). He describes
-   problems in words and does not send screenshots: reproduce them yourself.
-2. **The WhatsApp share image. He called it disgusting.** WhatsApp caches by address, so he may have seen the old v4
-   image or the current one; do not ask him which, replace it. The current one
-   (`public/share/home.jpg`, a flat collage of braces, ID card and headline) is a rejected KIND. Make three
-   genuinely different kinds from real renders of the real scene, not HTML collages. Judge each at 300px wide, in a
-   square crop, in a WhatsApp chat and a WhatsApp Status, before showing the best two. Publish under a new file name
-   so no cache can serve the old one. Case images need the same standard.
-3. **Footer gravity, the real thing.** He wants to grab a piece, throw it across the whole screen, and have it fall back
-   down. Today the pieces live inside the footer's own box (walls at its edges, `overflow: hidden`), so a throw stops at
-   the footer. Needed: pieces move to a fixed layer over the whole screen, walls at the screen's edges, real throw speed
-   taken from the last tenth of a second, weight and bounce you can feel, big easy grab areas, page scroll still works
-   from empty space, links still open on a tap, "Put it back" always reachable, safe on rotate and resize.
-   **No tilt, no gyro:** remove the `deviceorientation` code. Tap the footer, everything drops, grab and throw.
-4. **Real-phone numbers.** Nothing has been measured on a phone. Build a hidden `?fps=1` read-out (frames a second,
-   resolution, particle count, slowest frame) so he can read it out, then tune from evidence.
-5. **He uses Google Chrome on an iPhone 12, Low Power Mode off.** His edits come first, not a browser hunt. Chrome on an
-   iPhone runs on Apple's engine (WebKit), which has never been tested here, so a fault can show there and not on this PC.
-   Playwright's WebKit is not installed (ask first, free). Check line 524 of `scene.ts`: frames over 24 ms cut quality.
-6. **Content is the weakest area.** Missing: real client words with permission, any measured result, the true starting
-   price and the slider's steps, an honest reply time. Never invent them.
-7. **Cape Town first.** He wants Cape Town clients. Titles, descriptions and copy barely say what a Cape Town owner
-   would search for.
-8. **Then he starts posting** the link on WhatsApp Status. Finish with a posting check: link previews on a real phone,
-   every case link, WhatsApp buttons, analytics.
+1. **His yes or no to putting v5.1 live**, and which share image (through the o, recommended, or pick a card). The second one
+   is `.qc/raw/alqode-pick-a-card.jpg`; swap it in under a new file name if he prefers it.
+2. **Real-phone numbers.** `alqode.com/?fps=1` on his iPhone 12: scroll once, press Copy, he pastes it. Tune from that. Never
+   call it smooth from this PC.
+3. **Apple's engine is still untested here.** Playwright's WebKit is not installed (ask first, free). His phone is the test.
+4. **Content:** client words with permission, any measured result, a true starting price. Asked once, not answered, so off the
+   page. Confirmed: he replies the same day. Never invent.
+5. **Private repo and hosting plan:** his choice, open.
+6. **After it is live:** run the tools on the live site, then the posting check (preview on his own phone with `?v=`, every case
+   link, every WhatsApp button, a line for his Status).
 
 ## 3. The goal and the bar
 
@@ -72,19 +54,20 @@ Content 10; a Site of the Day on 2 Dec 2026 scored 7.61). Own score at close: 8.
 | 1 | Opening | 90 000 particles spell {alqode}; a finger or mouse scatters them, springs bring them back. Headline "Websites that do the work.", one line, two buttons | `hero/hero.tsx`, `hero/scene.ts` |
 | 2 | Solid | scroll packs the dust into chrome, braces light emerald, "Every layer. Built to earn." | same |
 | 3 | Portal | camera flies through the "o", his face framed in the ring grows to fill the screen | same |
-| 4 | ID card | the photo shrinks onto a card on a lanyard; swing it sideways, tap to flip | `hero/lanyard.ts` |
+| 4 | ID card | photo, card and strap pull back as one picture; pull it (elastic strap), tap to flip, swipe up scrolls | `hero/lanyard.ts` |
 | 5 | Pick a card | five projects as a hand of cards; slide, the room floods with that colour, tap opens the case | `sections/hand.tsx` |
-| 6 | Budget | slider plus one text box write the WhatsApp message live | `sections/configurator.tsx` |
-| 7 | Footer | tap it and everything loses gravity | `site/footer.tsx` |
+| 6 | Budget | slider starts unset; you type inside the WhatsApp bubble that will be sent | `sections/configurator.tsx` |
+| 7 | Footer | tap it, pieces drop onto the screen (position: fixed), throw them anywhere, no tilt | `site/footer.tsx` |
+| ? | Read-out | `/?fps=1`, hidden, separate download | `site/fps.tsx`, `site/fps-panel.tsx` |
 | + | Bar | Work, Budget, Message me. Bottom on phones, top from 768px | `site/bar.tsx` |
 | + | Cases | `/work/[slug]`, card grows into the page (View Transitions) | `app/work/[slug]`, `site/view-nav.tsx` |
 
 Projects in hand order: Tiffany's Jewellers, Trophy SA, Bochi Croffle (his own cafe, opens in front), Masjid Notify,
 FAIDA. All text about them is in `src/lib/work.ts`; contact details and messages in `src/lib/site.ts`.
 
-### Hero timeline (p = scroll progress, 0 to 1 over 300lvh of scroll)
-copy fades .03 to .10, condenses .05 to .25, braces .22 to .32, beat text .20 to .40, portal .36 to .64, face hand-over
-.635 to .655, shrink to card .69 to .85, words .84 to .93. `?p=0..1` freezes it for screenshots.
+### Hero timeline (v = screens of scroll, 0 to 2.55; `LENGTH` in hero.tsx must match `.hero` height in globals.css)
+copy out .05 to .23, condenses .10 to .54, beat text in .19 to .32 and out .66 to .82, braces .42 to .64, portal .70 to 1.54,
+face hand-over 1.515 to 1.575, badge pulls back 1.62 to 2.12, words 2.08 to 2.32. `?p=0..1` freezes it (p = v / 2.55).
 
 ### How the hard parts work
 - **Particles:** one 300x300 half-float texture holds offset and speed per particle; one pass updates it. `REST` says
@@ -94,8 +77,12 @@ copy fades .03 to .10, condenses .05 to .25, braces .22 to .32, beat text .20 to
 - **Geometry:** `node scripts/bake-wordmark.mjs 170` writes `public/hero/wordmark.bin.gz`.
 - **Stills:** `public/hero/mark-*.{avif,webp}` are screenshots of p=0. Re-bake after any change to the opening.
 - **Modes:** reduced motion, no WebGL and no JavaScript show the same content as plain stacked screens (`.still`).
-- **Loading:** words first, 3D starts after load and idle or on first touch. Scene drops resolution, then particles, if
-  frames are slow.
+- **Loading:** words first, 3D starts after load and idle or on first touch.
+- **Quality governor (scene.ts):** judges windows of 40 frames. Cuts sharpness, then particles, only when the mean is over
+  22 ms twice running; climbs back when it recovers; undoes the cuts and locks if cutting changed nothing (a capped rate).
+- **Card pull (hero.tsx):** native touch listeners, decided on the first 4 px. Up scrolls, everything else takes the card.
+- **Share images:** `.qc/tools/share` renders the real letters and real cards in three.js with averaged frames (true depth of
+  field). `render.mjs`, then `publish.py`. Judge with `chat.mjs`. New file name every time.
 
 ## 6. Stack and commands
 
@@ -118,10 +105,10 @@ domain, or the share image redirects and breaks. Repo owner is a personal GitHub
 captures. Read `.qc/README.md`. Run against localhost, the network address AND the live site
 (`URL=https://www.alqode.com/ node ...`). Look at screenshots with your own eyes before calling anything working.
 
-### Numbers at close (live site, this PC)
-Lighthouse 94 / 100 / 100 / 100. Main content 2.0s on a throttled phone (v4: 6.4s). Layout jump 0. JavaScript 267 KB
-compressed, 294 after the footer tap (v4: 522). Slowest tap 112 ms at 4x slowdown. Case pages 2.4 to 2.9s in
-Lighthouse's strictest estimate. 7.2 phone screens long.
+### Numbers, v5.1 local, this PC only (not a phone)
+Accessibility 100, SEO 100, best practices 96 (a local 404 for the analytics script). JavaScript 261 KB, 288 after the footer
+tap (v5: 267, 294). Throttled phone: main content 0.85s, blocking 280 ms (v5 live, same test: 294), slowest tap 40 ms, layout
+jump 0. 6.6 phone screens (v5: 7.5). Local Lighthouse performance 86 to 93, pessimistic here; v5 live 96 to 97. Re-measure live.
 
 ## 8. How to work with Hamdaan
 

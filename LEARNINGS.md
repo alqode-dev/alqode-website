@@ -40,6 +40,8 @@ This repository is public: no secrets, no private client detail.
 - A window drawn in screen space through a small hole shows the middle of the picture (a nose). Centre it on the hole and
   scale it with the hole.
 - `fract(seed * k)` for several randoms lines up into bands. Use a hash per value.
+- Dividing by a frame time of zero (a frozen scene) put NaN into the particles and baked a gold still. Clamp the time.
+- Light from additive particles depends on how small the word is drawn. Scale the gain by the square of its width.
 - Clear a simulation texture to zero, not to the page's background colour, or everything starts moving.
 - Zoom in log space or it feels like it accelerates into a wall.
 - Uncaught WebGL errors unmount the whole React page. Probe first, catch, and fall back to the still version.
@@ -58,6 +60,12 @@ This repository is public: no secrets, no private client detail.
 - **"I can't pull the card" was designed in.** The card has `touch-action: pan-y` and a strap that cannot stretch. A finger going
   down, up or diagonally gets two movement events, then the browser cancels and scrolls the page (4 of 6 directions tested).
   The old test only swung it sideways, so it passed. Test every direction a hand would try.
+- **An invisible layer can eat a finger.** The hero photo stayed on top of the card at opacity 0 with `pointer-events: none`.
+  Chrome then treated touches there as page scrolls and the card never got them. Use `visibility: hidden`.
+- **Playwright locators hide touch faults.** Any locator call adds a blocking touch listener to the page, so a pull that fails
+  for people passes in the test. Use evaluate and raw CDP touches when testing gestures (`pull.mjs`, `foot.mjs`).
+- Freezing a layout before lifting pieces out of it: use exact heights. A rounded `offsetHeight` moved the page by a pixel.
+- A throw measured up to the moment of release reads zero on a slow frame. Measure to the last movement, then fade by idle time.
 - Custom cursors rendered everywhere appear on phones. Gate the rendering, not only the listener.
 - Optional sensors and APIs: look them up on `window`. A bare name throws where it does not exist.
 
@@ -68,6 +76,7 @@ This repository is public: no secrets, no private client detail.
 - The chrome-devtools server's browser profile may be locked by another session. Playwright scripts in `.qc` do not need it.
 
 ## Sharing
+- A green picture disappears inside a green WhatsApp bubble. Judge colour in the chat, not on the desk.
 - WhatsApp caches the preview by address. A new image needs a new file name, and a `?v=` on the link to test.
 - `utm_source` on wa.me links records nothing.
 - The canonical host must be the host that answers 200 (www), or the share image is a redirect and no preview shows.
