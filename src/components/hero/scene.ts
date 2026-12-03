@@ -25,6 +25,7 @@ import {
   Group,
   HalfFloatType,
   LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -56,6 +57,7 @@ export type Frame = {
   ignite: number; // braces lit
   portal: number; // 0 resting, 1 arrived
   light: number; // the window behind the "o"
+  gather: number; // 0 a swirling swarm, 1 the word
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -171,7 +173,7 @@ float front(vec2 p){ return abs(p.x) * 0.58 + 0.24 * vnoise(p * 9.0) + 0.10 * vn
 // where a particle rests: most sit on the word, the rest drift around it
 const REST = /* glsl */ `
 float rr(float s, float k){ return fract(sin(s * 127.1 + k * 311.7) * 43758.5453); }
-vec3 rest(vec4 h, float t, float dust, float share, vec2 spread){
+vec3 rest(vec4 h, float t, float dust, float share, vec2 spread, float gather){
   float s = fract(h.w);
   float s2 = rr(s, 1.0), s3 = rr(s, 2.0);
   vec3 p = h.xyz;
@@ -183,6 +185,15 @@ vec3 rest(vec4 h, float t, float dust, float share, vec2 spread){
     cloud.xy += 0.05 * vec2(sin(t * 0.4 + s * 90.0), cos(t * 0.35 + s * 70.0));
     float go = smoothstep(0.0, 1.0, clamp(dust * 1.35 - s3 * 0.35, 0.0, 1.0));
     p = mix(p, cloud, go);
+  }
+  if (gather < 0.999) {
+    // not gathered yet: a vortex that tightens into the word, outside last
+    float k = clamp(gather * 1.7 - 0.7 * s3, 0.0, 1.0);
+    k = k * k * (3.0 - 2.0 * k);
+    float rad = (0.18 + 1.25 * pow(rr(s, 7.0), 0.65)) * mix(1.5, 1.0, gather);
+    float ang = rr(s, 8.0) * 6.2831 + t * (0.5 - 0.22 * rad) + (1.0 - gather) * 5.0 / (0.35 + rad) + rad * 2.2;
+    vec3 swarm = vec3(cos(ang) * rad * (spread.x * 0.8 + 0.25), sin(ang) * rad * (spread.y * 1.6 + 0.2), (rr(s, 9.0) - 0.5) * 0.6);
+    p = mix(swarm, p, k);
   }
   return p;
 }
@@ -352,6 +363,7 @@ export async function createScene(opts: {
     uDust: { value: 1 },
     uShare: { value: phone ? 0.56 : 0.71 },
     uSpread: { value: new Vector2(1, 1) },
+    uGather: { value: 1 },
   };
   const sim = new ShaderMaterial({
     glslVersion: GLSL3,
@@ -371,12 +383,12 @@ export async function createScene(opts: {
     fragmentShader: /* glsl */ `
       precision highp float;
       in vec2 vUv; out vec4 outState;
-      uniform sampler2D uState, uHome; uniform vec2 uPtr, uVel, uSpread; uniform float uOn, uR, uDt, uTime, uDust, uShare, uHold;
+      uniform sampler2D uState, uHome; uniform vec2 uPtr, uVel, uSpread; uniform float uOn, uR, uDt, uTime, uDust, uShare, uHold, uGather;
       ${REST}
       void main(){
         vec4 s = texture(uState, vUv); vec4 h = texture(uHome, vUv);
         vec2 o = s.xy, v = s.zw; float seed = fract(h.w), s2 = rr(seed, 5.0);
-        vec2 d = rest(h, uTime, uDust, uShare, uSpread).xy + o - uPtr;
+        vec2 d = rest(h, uTime, uDust, uShare, uSpread, uGather).xy + o - uPtr;
         float f = smoothstep(uR, 0.0, length(d)) * uOn;
         // pushed out of the way, and dragged along with the hand
         v += normalize(d + 1e-4) * f * (7.0 + 9.0 * s2) * uDt;
@@ -392,6 +404,134 @@ export async function createScene(opts: {
   simScene.add(new Mesh(new PlaneGeometry(2, 2), sim));
   const simCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
+  // ------------------------------------------------------- another word to spell
+  // The same particles can spell whatever a visitor types. When the word changes,
+  // one pass rewrites every particle's offset so it starts exactly where it is
+  // and the springs carry it to its new place.
+  const seeds = home.image.data as unknown as Float32Array;
+  const named = new Float32Array(SIDE * SIDE * 4);
+  for (let i = 0; i < SIDE * SIDE; i++) named[i * 4 + 3] = seeds[i * 4 + 3] % 1;
+  const picks = new Float32Array(SIDE * SIDE * 2);
+  for (let i = 0, n = 12345; i < picks.length; i++) {
+    n = (n * 16807) % 2147483647;
+    picks[i] = n / 2147483647;
+  }
+  const nameTex = [0, 1].map(() => {
+    const t = new DataTexture(named.slice(), SIDE, SIDE, RGBAFormat, FloatType);
+    t.minFilter = t.magFilter = NearestFilter;
+    t.needsUpdate = true;
+    return t;
+  });
+  let nameAt = 0;
+  let spelled = "";
+  let word: "mark" | "name" = "mark";
+  const rebase = new ShaderMaterial({
+    glslVersion: GLSL3,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { uState: { value: null as Texture | null }, uOld: { value: home as Texture }, uNew: { value: home as Texture }, uShare: shared.uShare, uKick: { value: 0 } },
+    vertexShader: "out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      in vec2 vUv; out vec4 outState;
+      uniform sampler2D uState, uOld, uNew; uniform float uShare, uKick;
+      float rr(float s, float k){ return fract(sin(s * 127.1 + k * 311.7) * 43758.5453); }
+      void main(){
+        vec4 s = texture(uState, vUv); vec4 a = texture(uOld, vUv); vec4 b = texture(uNew, vUv);
+        float seed = fract(b.w);
+        if (rr(seed, 1.0) <= uShare) s.xy += a.xy - b.xy;
+        float an = rr(seed, 12.0) * 6.2831;
+        vec2 out2 = normalize(b.xy + 1e-4 + 0.4 * vec2(cos(an), sin(an)));
+        s.zw += out2 * uKick * (0.4 + rr(seed, 13.0));
+        outState = vec4(clamp(s.xy, vec2(-3.0), vec2(3.0)), clamp(s.zw, vec2(-6.0), vec2(6.0)));
+      }`,
+  });
+  const rebaseScene = new Scene();
+  rebaseScene.add(new Mesh(new PlaneGeometry(2, 2), rebase));
+  const moveTo = (to: Texture, kick: number) => {
+    if (!canSim) {
+      shared.uHome.value = to as DataTexture;
+      return;
+    }
+    rebase.uniforms.uState.value = simA.texture;
+    rebase.uniforms.uOld.value = shared.uHome.value;
+    rebase.uniforms.uNew.value = to;
+    rebase.uniforms.uKick.value = kick;
+    renderer.setRenderTarget(simB);
+    renderer.render(rebaseScene, simCam);
+    renderer.setRenderTarget(null);
+    [simA, simB] = [simB, simA];
+    shared.uHome.value = to as DataTexture;
+  };
+  const inkCanvas = document.createElement("canvas");
+  /** Put a place in the text for every particle. ratio is the room's height over its width. */
+  const spell = (text: string, family: string, ratio: number) => {
+    const cw = 900;
+    const ch = Math.round(cw * ratio);
+    inkCanvas.width = cw;
+    inkCanvas.height = ch;
+    const x = inkCanvas.getContext("2d", { willReadFrequently: true });
+    if (!x) return false;
+    // long names take two lines, split at the space nearest the middle
+    let lines = [text];
+    if (text.length > 11 && text.includes(" ")) {
+      const mid = text.length / 2;
+      let cut = -1;
+      for (let i = text.indexOf(" "); i > 0; i = text.indexOf(" ", i + 1)) if (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid)) cut = i;
+      lines = [text.slice(0, cut), text.slice(cut + 1)];
+    }
+    const font = (px: number) => `700 ${px}px ${family}`;
+    x.font = font(100);
+    const wide = Math.max(...lines.map((l) => x.measureText(l).width));
+    const n = lines.length;
+    const braceSize = n === 1 ? 108 : 100 * n * 0.98;
+    x.font = font(braceSize);
+    const bw = x.measureText("{").width;
+    const gap = 6;
+    const total = wide + (bw + gap) * 2;
+    const k = Math.min((cw * 0.985) / total, (ch * 0.94) / (n === 1 ? 122 : 100 * n * 1.02));
+    x.setTransform(k, 0, 0, k, cw / 2, ch / 2);
+    x.textBaseline = "alphabetic";
+    x.textAlign = "center";
+    x.fillStyle = "#ffffff";
+    x.font = font(100);
+    lines.forEach((l, i) => x.fillText(l, 0, (i - (n - 1) / 2) * 98 + 30));
+    x.fillStyle = "#00ff00";
+    x.font = font(braceSize);
+    const by = n === 1 ? 32 : braceSize * 0.31;
+    x.fillText("{", -total / 2 + bw / 2, by);
+    x.fillText("}", total / 2 - bw / 2, by);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    const px = x.getImageData(0, 0, cw, ch).data;
+    const on = (i: number, j: number) => i >= 0 && j >= 0 && i < cw && j < ch && px[(j * cw + i) * 4 + 3] > 128;
+    const all: number[] = [];
+    const rim: number[] = [];
+    // column by column, so a particle keeps its place along the word as it grows
+    for (let i = 0; i < cw; i++)
+      for (let j = 0; j < ch; j++)
+        if (on(i, j)) {
+          all.push(j * cw + i);
+          if (!on(i - 2, j) || !on(i + 2, j) || !on(i, j - 2) || !on(i, j + 2)) rim.push(j * cw + i);
+        }
+    if (!all.length) return false;
+    nameAt = 1 - nameAt;
+    const tex = nameTex[nameAt];
+    const out = tex.image.data as unknown as Float32Array;
+    for (let i = 0; i < SIDE * SIDE; i++) {
+      const u0 = picks[i * 2];
+      const list = rim.length && picks[i * 2 + 1] < 0.34 ? rim : all;
+      const q = list[Math.min(list.length - 1, Math.floor(u0 * list.length))];
+      const jx = ((i * 7919) % 101) / 101;
+      const jy = ((i * 104729) % 103) / 103;
+      out[i * 4] = (((q % cw) + jx) / cw) * 2 - 1;
+      out[i * 4 + 1] = (0.5 - (Math.floor(q / cw) + jy) / ch) * 2 * ratio;
+      out[i * 4 + 2] = (((i * 31) % 97) / 97 - 0.5) * 0.07;
+      out[i * 4 + 3] = (seeds[i * 4 + 3] % 1) + (px[q * 4] < 128 ? 2 : 0);
+    }
+    tex.needsUpdate = true;
+    return true;
+  };
+
   const dustGeo = new BufferGeometry();
   dustGeo.setAttribute("position", new BufferAttribute(new Int8Array(SIDE * SIDE * 3), 3));
   const dustMat = new ShaderMaterial({
@@ -403,7 +543,7 @@ export async function createScene(opts: {
     toneMapped: false,
     uniforms: { ...shared, uState: { value: simA.texture }, uSolid: u.uSolid, uPx: { value: 1.6 }, uGain: { value: 0.5 } },
     vertexShader: /* glsl */ `
-      uniform sampler2D uState, uHome; uniform float uTime, uDust, uShare, uSolid, uPx, uGain; uniform vec2 uSpread;
+      uniform sampler2D uState, uHome; uniform float uTime, uDust, uShare, uSolid, uPx, uGain, uGather; uniform vec2 uSpread;
       out vec3 vC;
       ${FRONT}
       ${REST}
@@ -413,7 +553,7 @@ export async function createScene(opts: {
         vec4 s = texelFetch(uState, t, 0); vec4 h = texelFetch(uHome, t, 0);
         float seed = fract(h.w), s2 = rr(seed, 1.0), brace = step(1.5, h.w);
         float word = step(s2, uShare);
-        vec3 p = rest(h, uTime, uDust, uShare, uSpread);
+        vec3 p = rest(h, uTime, uDust, uShare, uSpread, uGather);
         p.xy += s.xy;
         float fr = front(h.xy);
         float near = smoothstep(0.16, 0.0, abs(fr - uSolid));
@@ -610,6 +750,7 @@ export async function createScene(opts: {
     u.uIgnite.value = clamp(f.ignite);
     shared.uTime.value = time;
     shared.uDust.value = 1 - clamp(s * 1.5);
+    shared.uGather.value = clamp(f.gather);
     glowMat.uniforms.uA.value = clamp(f.ignite) * (1 - t) * 0.9;
     // as the dust packs tighter it would burn white, so it dims as it gathers
     dustMat.uniforms.uGain.value = gain * (1 - (box.w < 700 ? 0.62 : 0.5) * clamp(s * 2.2));
@@ -675,7 +816,8 @@ export async function createScene(opts: {
       sim.uniforms.uOn.value = ptr.on * (1 - s);
       sim.uniforms.uR.value = (ptr.onT ? 1 : 0.6) * (phone ? 0.24 : 0.24);
       sim.uniforms.uDt.value = dt;
-      sim.uniforms.uHold.value = clamp(s * 2);
+      // typed letters should land quickly, the opening may drift
+      sim.uniforms.uHold.value = word === "name" ? 0.42 : clamp(s * 2);
       renderer.setRenderTarget(simB);
       renderer.render(simScene, simCam);
       renderer.setRenderTarget(null);
@@ -718,15 +860,17 @@ export async function createScene(opts: {
       if (!img.naturalWidth) return;
       // a srcset picture reports a density-corrected size, so draw it at a known one
       const ratio = img.naturalWidth / img.naturalHeight;
-      const long = phone ? 1100 : 1400;
+      const long = Math.min(Math.max(img.naturalWidth, img.naturalHeight), phone ? 1408 : 1600);
       const c = document.createElement("canvas");
       c.width = Math.round(ratio >= 1 ? long : long * ratio);
       c.height = Math.round(ratio >= 1 ? long / ratio : long);
       c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
       const tex = new Texture(c);
       tex.colorSpace = SRGBColorSpace;
-      tex.minFilter = LinearFilter;
-      tex.generateMipmaps = false;
+      // smaller copies of the picture, so it is clean while it is still tiny in the "o"
+      tex.minFilter = LinearMipmapLinearFilter;
+      tex.generateMipmaps = true;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       tex.needsUpdate = true;
       (win.uniforms.uMap.value as Texture | null)?.dispose();
       win.uniforms.uMap.value = tex;
@@ -734,13 +878,34 @@ export async function createScene(opts: {
       win.uniforms.uHas.value = 1;
       renderer.initTexture(tex);
     },
+    /** Which word the particles spell, and where on the stage. */
+    use(which: "mark" | "name", b: Box) {
+      box = b;
+      if (which !== word) {
+        word = which;
+        moveTo(which === "mark" ? home : nameTex[nameAt], 0);
+      }
+      applySize();
+    },
+    /** Spell what a visitor typed. */
+    name(text: string, family: string, ratio: number) {
+      const key = text + ratio.toFixed(3);
+      if (key === spelled || !spell(text, family, ratio)) return;
+      spelled = key;
+      if (word === "name") moveTo(nameTex[nameAt], 0.25);
+    },
+    /** Everything flies outwards, and comes home. */
+    burst() {
+      moveTo(shared.uHome.value, 3.4);
+    },
     get stats() {
       return { dpr, particles: drawn, rung, rungs: ladder.length, locked, mean, width: canvas.width, height: canvas.height };
     },
     dispose() {
       geometry.dispose();
       dustGeo.dispose();
-      for (const m of [chrome, win, glowMat, dustMat, sim]) m.dispose();
+      for (const m of [chrome, win, glowMat, dustMat, sim, rebase]) m.dispose();
+      for (const t of nameTex) t.dispose();
       for (const x of [env, simA, simB]) x.dispose();
       home.dispose();
       (win.uniforms.uMap.value as Texture | null)?.dispose();

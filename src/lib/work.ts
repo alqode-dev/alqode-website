@@ -17,6 +17,8 @@ export type Project = {
   today: string;
   check: string;
   shots: Shot[];
+  // two more screens that travel with it on the spiral; null is a drawn form
+  ribbon: ({ name: string; w: number } | null)[];
   ask: string;
 };
 
@@ -38,60 +40,6 @@ const desk = (name: string, alt: string, caption?: string): Shot => ({
 });
 
 export const PROJECTS: Project[] = [
-  {
-    slug: "tiffanys-jewellers",
-    name: "Tiffany's Jewellers",
-    title: "Tiffany's Jewellers, an online jewellery store",
-    line: "A silver jewellery store, with name chains made to order.",
-    relation: "Client. Manufacturing jewellers and wholesalers.",
-    ground: "#f1c3b8",
-    groundInk: "#3a1a16",
-    url: "https://tiffanysjewellerssa.company.site",
-    urlLabel: "Open the store",
-    problem:
-      "Rings, chains, charms and bangles come in dozens of styles and sizes. People need to see them, see the price, and ask for something made just for them.",
-    built: [
-      "The online store, on Lightspeed.",
-      "Categories for rings, chains, earrings, charms and kids.",
-      "Prices in rands, with search, favourites and a basket.",
-      "A quote request for name chains in English or Arabic.",
-    ],
-    today: "People browse by category, see the price and order, or ask for a name chain. The store delivers nationwide.",
-    check: "Open it and look at the name chains.",
-    shots: [
-      desk("tiffany-home", "Tiffany's Jewellers home page: sterling silver, exceptional possibilities", "The home page."),
-      phone("tiffany-home-phone", "Tiffany's Jewellers on a phone with categories for chains, bracelets and anklets", "The same store on a phone."),
-      phone("tiffany-names", "Custom made name chains in English and Arabic with a request a quote button", "Name chains, made to order."),
-    ],
-    ask: "Hi Hamdaan, I saw the Tiffany's Jewellers store. I would like a store like that for: ",
-  },
-  {
-    slug: "trophy-sa",
-    name: "Trophy SA",
-    title: "Trophy SA, an online trophy shop",
-    line: "A trophy and awards shop that delivers across the country.",
-    relation: "Client. Trophies, medals and engraving.",
-    ground: "#c9992e",
-    groundInk: "#14100a",
-    url: "https://trophysa.co.za",
-    urlLabel: "Open trophysa.co.za",
-    problem:
-      "Trophies, medals and plaques come in hundreds of versions, and most get engraved. People need to find the right one and see the price without phoning the shop.",
-    built: [
-      "The design layer of the shop, on WordPress and WooCommerce.",
-      "Category and product pages with prices in rands.",
-      "Search and a basket that work on a phone.",
-      "A WhatsApp button for urgent orders.",
-    ],
-    today: "The shop counts more than 500 products, sorted by category, with delivery nationwide.",
-    check: "Open the page source and search for {alqode}. My brand is on the stylesheet.",
-    shots: [
-      desk("trophy-shop", "Trophy SA medals page with photos, prices and basket buttons", "Medals, with prices and basket buttons."),
-      desk("trophy-home", "Trophy SA home page with a wall of gold trophies", "The home page."),
-      phone("trophy-shop-phone", "Trophy SA medals page on a phone", "The same shop on a phone."),
-    ],
-    ask: "Hi Hamdaan, I saw the Trophy SA shop. I would like to sell online: ",
-  },
   {
     slug: "bochi-croffle",
     name: "Bochi Croffle",
@@ -126,7 +74,64 @@ export const PROJECTS: Project[] = [
       phone("bochi-menu", "Bochi menu listing croffles with prices", "The menu."),
       phone("bochi-order", "Bochi order page offering Uber Eats, WhatsApp and a phone call", "Three ways to order."),
     ],
+    ribbon: [{ name: "bochi-home", w: 420 }, { name: "bochi-menu", w: 420 }],
     ask: "Hi Hamdaan, I saw what you built for Bochi. I would like something that brings people back to: ",
+  },
+  {
+    slug: "tiffanys-jewellers",
+    name: "Tiffany's Jewellers",
+    title: "Tiffany's Jewellers, an online jewellery store",
+    line: "A silver jewellery store, with name chains made to order.",
+    relation: "Client. Manufacturing jewellers and wholesalers.",
+    ground: "#f1c3b8",
+    groundInk: "#3a1a16",
+    url: "https://tiffanysjewellerssa.company.site",
+    urlLabel: "Open the store",
+    problem:
+      "Rings, chains, charms and bangles come in dozens of styles and sizes. People need to see them, see the price, and ask for something made just for them.",
+    built: [
+      "The online store, on Lightspeed.",
+      "Categories for rings, chains, earrings, charms and kids.",
+      "Prices in rands, with search, favourites and a basket.",
+      "A quote request for name chains in English or Arabic.",
+    ],
+    today: "People browse by category, see the price and order, or ask for a name chain. The store delivers nationwide.",
+    check: "Open it and look at the name chains.",
+    shots: [
+      desk("tiffany-home", "Tiffany's Jewellers home page: sterling silver, exceptional possibilities", "The home page."),
+      phone("tiffany-home-phone", "Tiffany's Jewellers on a phone with categories for chains, bracelets and anklets", "The same store on a phone."),
+      phone("tiffany-names", "Custom made name chains in English and Arabic with a request a quote button", "Name chains, made to order."),
+    ],
+    ribbon: [{ name: "tiffany-names", w: 420 }, { name: "tiffany-home", w: 900 }],
+    ask: "Hi Hamdaan, I saw the Tiffany's Jewellers store. I would like a store like that for: ",
+  },
+  {
+    slug: "trophy-sa",
+    name: "Trophy SA",
+    title: "Trophy SA, an online trophy shop",
+    line: "A trophy and awards shop that delivers across the country.",
+    relation: "Client. Trophies, medals and engraving.",
+    ground: "#c9992e",
+    groundInk: "#14100a",
+    url: "https://trophysa.co.za",
+    urlLabel: "Open trophysa.co.za",
+    problem:
+      "Trophies, medals and plaques come in hundreds of versions, and most get engraved. People need to find the right one and see the price without phoning the shop.",
+    built: [
+      "The design layer of the shop, on WordPress and WooCommerce.",
+      "Category and product pages with prices in rands.",
+      "Search and a basket that work on a phone.",
+      "A WhatsApp button for urgent orders.",
+    ],
+    today: "The shop counts more than 500 products, sorted by category, with delivery nationwide.",
+    check: "Open the page source and search for {alqode}. My brand is on the stylesheet.",
+    shots: [
+      desk("trophy-shop", "Trophy SA medals page with photos, prices and basket buttons", "Medals, with prices and basket buttons."),
+      desk("trophy-home", "Trophy SA home page with a wall of gold trophies", "The home page."),
+      phone("trophy-shop-phone", "Trophy SA medals page on a phone", "The same shop on a phone."),
+    ],
+    ribbon: [{ name: "trophy-home", w: 900 }, { name: "trophy-home-phone", w: 420 }],
+    ask: "Hi Hamdaan, I saw the Trophy SA shop. I would like to sell online: ",
   },
   {
     slug: "masjid-notify",
@@ -161,6 +166,7 @@ export const PROJECTS: Project[] = [
       phone("masjid-features", "Masjid Notify features: reminders, announcements, audio library, settings", "What subscribers get."),
       phone("masjid-listen", "Masjid Notify audio library with two folders of lectures", "The audio library."),
     ],
+    ribbon: [{ name: "masjid-features", w: 420 }, { name: "masjid-listen", w: 420 }],
     ask: "Hi Hamdaan, I saw Masjid Notify. I would like to reach my own community with: ",
   },
   {
@@ -183,6 +189,7 @@ export const PROJECTS: Project[] = [
     check:
       "This one runs on Faida's private server, so there is no public page. The diagram is redrawn from my own screen, with the bank and client details left out.",
     shots: [],
+    ribbon: [null, null],
     ask: "Hi Hamdaan, I saw the FAIDA automation. I have paperwork that should fill itself in: ",
   },
 ];

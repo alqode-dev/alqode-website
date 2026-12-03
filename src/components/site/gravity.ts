@@ -36,10 +36,15 @@ export function gravity(opts: {
   bar: HTMLElement; // the strip with "Put it back"
   px?: number;
   py?: number;
+  /** true: nothing falls by itself, pieces come loose as a mouse knocks them */
+  sweep?: boolean;
   setLoose: (on: boolean) => void; // must take effect at once
   stopped: () => void;
 }): Api {
-  const { el, bar, px, py, setLoose, stopped } = opts;
+  const { el, bar, px, py, sweep = false, setLoose, stopped } = opts;
+  // a piece still in its place is not in the way of the ones that fall
+  const HOME = { category: 2, mask: 0, group: 0 };
+  const FREE = { category: 1, mask: 1 | 4, group: 0 };
   const engine = Engine.create({ gravity: { x: 0, y: 0, scale: 0.0013 }, positionIterations: 8, velocityIterations: 6 });
 
   // ---- lift every piece off the page and onto the screen, without moving it
@@ -71,20 +76,24 @@ export function gravity(opts: {
       fontSize: size,
       transformOrigin: `${k.x - r.left}px ${k.y - r.top}px`,
     });
-    return { b, body, x: k.x, y: k.y };
+    body.collisionFilter = { ...(sweep ? HOME : FREE) };
+    if (sweep) Body.setStatic(body, true);
+    return { b, body, x: k.x, y: k.y, pill: b.dataset.bit === "pill", free: !sweep, knocked: 0 };
   });
   setLoose(true);
   document.documentElement.dataset.loose = "true";
 
   // ---- the room: the screen's own edges, and the strip with "Put it back" as floor
-  const wall = { isStatic: true, restitution: 0.4, friction: 0.5 };
+  const wall = { isStatic: true, restitution: 0.4, friction: 0.5, collisionFilter: { category: 4, mask: 1, group: 0 } };
   const T = 600;
+  // a thrown piece may leave the top and come back; a knocked one may not
+  const roof = () => (sweep ? 0 : -innerHeight * 1.6);
   let W = document.documentElement.clientWidth;
   let floor = bar.getBoundingClientRect().top;
   const ground = Bodies.rectangle(W / 2, floor + T / 2, 6000, T, wall);
   const left = Bodies.rectangle(4 - T / 2, 0, T, 12000, wall);
   const right = Bodies.rectangle(W - 4 + T / 2, 0, T, 12000, wall);
-  const lid = Bodies.rectangle(W / 2, -innerHeight * 1.6 - T / 2, 6000, T, wall);
+  const lid = Bodies.rectangle(W / 2, roof() - T / 2, 6000, T, wall);
   Composite.add(engine.world, [...items.map((i) => i.body), ground, left, right, lid]);
 
   const room = () => {
@@ -92,8 +101,9 @@ export function gravity(opts: {
     floor = bar.getBoundingClientRect().top;
     Body.setPosition(ground, { x: W / 2, y: floor + T / 2 });
     Body.setPosition(right, { x: W - 4 + T / 2, y: 0 });
-    Body.setPosition(lid, { x: W / 2, y: -innerHeight * 1.6 - T / 2 });
-    for (const { body } of items) {
+    Body.setPosition(lid, { x: W / 2, y: roof() - T / 2 });
+    for (const { body, free } of items) {
+      if (!free) continue;
       const hw = (body.bounds.max.x - body.bounds.min.x) / 2;
       const hh = (body.bounds.max.y - body.bounds.min.y) / 2;
       const x = clamp(body.position.x, hw, Math.max(hw, W - hw));
@@ -116,12 +126,74 @@ export function gravity(opts: {
       Body.setAngularVelocity(body, body.angularVelocity + (Math.random() - 0.5) * 0.12);
     }
   };
+  const loosen = (i: (typeof items)[number]) => {
+    if (i.free) return;
+    i.free = true;
+    Body.setStatic(i.body, false);
+    i.body.collisionFilter = { ...FREE };
+  };
+  // the hardest knock or throw peaks about one and a half screens up
+  const highest = () => Math.sqrt(2 * 0.361 * 1.5 * innerHeight);
   // first they lift, weightless, then gravity finds them
-  push(px ?? W / 2, py ?? floor, 7, 2.2);
-  const fall = window.setTimeout(() => {
-    engine.gravity.y = 1;
-    wake();
-  }, 620);
+  let fall = 0;
+  if (sweep) engine.gravity.y = 1;
+  else {
+    push(px ?? W / 2, py ?? floor, 7, 2.2);
+    fall = window.setTimeout(() => {
+      engine.gravity.y = 1;
+      wake();
+    }, 620);
+  }
+
+  // ---- a mouse needs no click: it knocks the pieces it passes over, and the
+  // faster it moves the higher they fly. Moving slowly touches nothing, so the
+  // buttons can still be pressed.
+  let mouse: Sample | null = null;
+  const onMouse = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const now: Sample = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    const was = mouse;
+    mouse = now;
+    if (!was || grips.size || e.buttons) return;
+    const dt = Math.max(6, now.t - was.t);
+    if (dt > 120) return;
+    const vx = (now.x - was.x) / dt;
+    const vy = (now.y - was.y) / dt;
+    const speed = Math.hypot(vx, vy); // px a millisecond
+    if (speed < 0.45) return;
+    let hit = false;
+    for (const i of items) {
+      // one pass of the mouse is one knock, however many events it takes
+      if (speed < (i.pill ? 1.5 : 0.45) || now.t - i.knocked < 170) continue;
+      const { min, max } = i.body.bounds;
+      const near = 16;
+      // does the stretch the mouse just travelled cross this piece?
+      let inside = false;
+      const steps = Math.max(1, Math.ceil(Math.hypot(now.x - was.x, now.y - was.y) / 14));
+      for (let s = 0; s <= steps && !inside; s++) {
+        const x = was.x + ((now.x - was.x) * s) / steps;
+        const y = was.y + ((now.y - was.y) * s) / steps;
+        inside = x > min.x - near && x < max.x + near && y > min.y - near && y < max.y + near;
+      }
+      if (!inside) continue;
+      hit = true;
+      loosen(i);
+      i.knocked = now.t;
+      // a hop of a letter's height when slow, most of a screen when fast
+      const go = Math.min(24, speed * 5.5);
+      const b = i.body;
+      // never off the screen: at its hardest a knock just reaches the top
+      const most = Math.sqrt(2 * 0.361 * Math.max(40, b.position.y - 60));
+      const lift = Math.min(most, 2 + speed * 5);
+      Body.setVelocity(b, {
+        x: clamp(b.velocity.x * 0.3 + (vx / speed) * go, -36, 36),
+        y: clamp(b.velocity.y * 0.3 + (vy / speed) * go * 0.5 - lift, -most, 30),
+      });
+      Body.setAngularVelocity(b, clamp(b.angularVelocity + (vx / speed) * 0.05 * Math.min(4, speed) * (now.y < b.position.y ? 1 : -1), -0.25, 0.25));
+    }
+    if (hit) wake();
+  };
+  addEventListener("pointermove", onMouse, { passive: true });
 
   // ---- hands: as many as there are fingers
   type Grip = { body: Matter.Body; rope: Matter.Constraint; trail: Sample[]; moved: number; air: number };
@@ -132,6 +204,7 @@ export function gravity(opts: {
     const bit = (e.target as HTMLElement).closest<HTMLElement>("[data-bit]");
     const item = bit && items.find((i) => i.b === bit);
     if (!item) return;
+    loosen(item);
     const { body } = item;
     const rope = Constraint.create({
       pointA: { x: e.clientX, y: e.clientY },
@@ -177,9 +250,7 @@ export function gravity(opts: {
       const fade = clamp(1 - (idle - 45) / 60, 0, 1);
       const vx = ((to.x - from.x) / span) * BASE * 1.1 * fade;
       const vy = ((to.y - from.y) / span) * BASE * 1.1 * fade;
-      // the hardest throw peaks about one and a half screens up, so it is never
-      // gone for long
-      const high = Math.sqrt(2 * 0.361 * 1.5 * innerHeight);
+      const high = highest();
       Body.setVelocity(g.body, { x: clamp(vx, -44, 44), y: clamp(vy, -high, 44) });
       Body.setAngularVelocity(g.body, clamp(g.body.angularVelocity + clamp(vx, -44, 44) * 0.004, -0.3, 0.3));
     }
@@ -226,7 +297,8 @@ export function gravity(opts: {
       spare -= BASE / 2;
     }
     let fastest = 0;
-    for (const { body } of items) {
+    for (const { body, free } of items) {
+      if (!free) continue;
       fastest = Math.max(fastest, body.speed, body.angularSpeed * 30);
       // nothing is ever lost: whatever slips through a wall comes back in
       if (body.position.x < -80 || body.position.x > W + 80 || body.position.y > floor + 200) {
@@ -245,6 +317,13 @@ export function gravity(opts: {
   }
   wake();
 
+  // with a mouse, scrolling on tidies up
+  const from = window.scrollY;
+  const onScroll = () => {
+    if (Math.abs(window.scrollY - from) > 90) api.stop(true);
+  };
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) addEventListener("scroll", onScroll, { passive: true });
+
   // gone from view: put it back quietly
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) api.stop(false);
@@ -253,6 +332,7 @@ export function gravity(opts: {
 
   const api: Api = {
     blast: (x, y) => {
+      for (const i of items) loosen(i);
       push(x, y, 15, 3);
       wake();
     },
@@ -260,6 +340,8 @@ export function gravity(opts: {
       stopped();
       cancelAnimationFrame(raf);
       clearTimeout(fall);
+      removeEventListener("pointermove", onMouse);
+      removeEventListener("scroll", onScroll);
       io.disconnect();
       el.removeEventListener("pointerdown", onDown);
       removeEventListener("pointermove", onMove);

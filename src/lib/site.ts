@@ -37,3 +37,6 @@ export const MSG = {
 
 // Whole rands with a thin gap, the South African way: R4 000
 export const rand = (n: number) => "R" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/** What the particles spell in the contact section until something is typed. */
+export const NAME_HINT = "your name";

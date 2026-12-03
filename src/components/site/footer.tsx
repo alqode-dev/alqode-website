@@ -14,6 +14,8 @@ import type { Api } from "./gravity";
  *
  * While loose, the pieces sit on the screen itself (position: fixed), not in
  * the footer's box. They stay the same elements, so a tap still opens a link.
+ * With a mouse no click is needed: passing over a piece knocks it, and the
+ * faster the mouse the higher it flies.
  * The physics (gravity.ts) is only downloaded when someone does this.
  */
 export function Footer() {
@@ -32,9 +34,35 @@ export function Footer() {
     };
   }, []);
 
-  const letGo = async (px?: number, py?: number) => {
+  // With a mouse, moving fast over the footer is enough: see onMouse in gravity.ts
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last: { x: number; y: number; t: number } | null = null;
+    const enter = () => void import("./gravity").catch(() => null); // ready before the first knock
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const was = last;
+      last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      if (!was || api.current || busy.current || e.buttons) return;
+      const dt = Math.max(6, e.timeStamp - was.t);
+      const speed = Math.hypot(e.clientX - was.x, e.clientY - was.y) / dt;
+      // only when the footer fills the screen, so the rest of the page is left alone
+      if (dt < 120 && speed > 0.45 && el.getBoundingClientRect().top < innerHeight * 0.45) void letGo(undefined, undefined, true);
+    };
+    el.addEventListener("pointerenter", enter, { once: true });
+    el.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointermove", move);
+    };
+    // letGo only uses refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const letGo = async (px?: number, py?: number, sweep = false) => {
     if (busy.current) return;
-    if (api.current) return api.current.blast(px ?? innerWidth / 2, py ?? innerHeight);
+    if (api.current) return sweep ? undefined : api.current.blast(px ?? innerWidth / 2, py ?? innerHeight);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     busy.current = true;
     const toy = await import("./gravity").catch(() => null);
@@ -45,6 +73,7 @@ export function Footer() {
       bar: end.current,
       px,
       py,
+      sweep,
       setLoose: (on) => {
         if (!gone.current) flushSync(() => setLoose(on));
       },

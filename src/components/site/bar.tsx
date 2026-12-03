@@ -16,7 +16,7 @@ export function Bar() {
   const path = usePathname();
   const home = path === "/";
   const [show, setShow] = useState(false);
-  const [here, setHere] = useState<"work" | "budget" | null>(null);
+  const [here, setHere] = useState<"work" | null>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -25,12 +25,14 @@ export function Bar() {
       const past = !home || scrollY > innerHeight * 0.32;
       const foot = document.getElementById("contact")?.getBoundingClientRect();
       const atFoot = foot ? foot.top < innerHeight * 0.55 : false;
-      setShow(past && !atFoot);
+      // the contact section has the same actions, larger
+      const talk = document.getElementById("talk")?.getBoundingClientRect();
+      const atTalk = talk ? talk.top < innerHeight * 0.5 && talk.bottom > innerHeight * 0.2 : false;
+      setShow(past && !atFoot && !atTalk);
       if (home) {
         const mid = innerHeight * 0.5;
-        const budget = document.getElementById("budget")?.getBoundingClientRect();
         const work = document.getElementById("work")?.getBoundingClientRect();
-        setHere(budget && budget.top < mid && budget.bottom > mid ? "budget" : work && work.top < mid && work.bottom > mid ? "work" : null);
+        setHere(work && work.top < mid && work.bottom > mid ? "work" : null);
       }
     };
     const on = () => {
@@ -55,9 +57,7 @@ export function Bar() {
         <a href={home ? "#work" : "/#work"} aria-current={here === "work" || undefined}>
           Work
         </a>
-        <a href={home ? "#budget" : "/#budget"} aria-current={here === "budget" || undefined}>
-          Budget
-        </a>
+        <a href={home ? "#talk" : "/#talk"}>Contact</a>
         <WaLink className="bar-go" text={MSG.bar}>
           <WaIcon />
           Message me

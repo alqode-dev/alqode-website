@@ -26,8 +26,16 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       };
       raf = requestAnimationFrame(tick);
     });
+    // the page has come round to its start again (see turn() in hero.tsx)
+    const onTop = (e: Event) => {
+      if (!lenis) return;
+      e.preventDefault();
+      lenis.scrollTo(0, { immediate: true, force: true });
+    };
+    addEventListener("loop-top", onTop);
     return () => {
       dead = true;
+      removeEventListener("loop-top", onTop);
       cancelAnimationFrame(raf);
       lenis?.destroy();
     };
