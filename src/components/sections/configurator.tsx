@@ -117,7 +117,7 @@ export function Configurator() {
               Email it instead
             </a>
           </p>
-          <p className="note">A rough guide. We agree the price before I start.</p>
+          <p className="note">A rough guide. You agree to the price before I start.</p>
         </div>
       </div>
     </section>

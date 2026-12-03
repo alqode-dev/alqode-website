@@ -422,7 +422,7 @@ export async function createScene(opts: {
         float tilt = p.x + p.y * 0.22 + sin(uTime * 0.35) * 0.35;
         float L = 0.20 + 1.15 * g(tilt, -0.62, 0.11) + 0.9 * g(tilt, -0.12, 0.16) + 1.3 * g(tilt, 0.38, 0.10) + 0.8 * g(tilt, 0.86, 0.12);
         L *= 0.55 + 0.9 * rr(seed, 6.0);
-        vec3 c = mix(vec3(0.80, 0.86, 0.98), vec3(0.0, 0.50, 0.17), brace) * mix(L, 0.35 + L * 0.8, brace);
+        vec3 c = mix(vec3(0.80, 0.86, 0.98), vec3(0.0, 0.50, 0.13), brace) * mix(L, 0.36 + L * 0.58, brace);
         float speed = length(s.zw);
         c = mix(c, vec3(1.0, 0.56, 0.24) * 1.2, clamp(speed * 0.34 - 0.12, 0.0, 0.85));
         c += near * vec3(0.01, 0.42, 0.18) * 0.7;
@@ -599,7 +599,7 @@ export async function createScene(opts: {
   const render = (f: Frame, now: number) => {
     const first = last < 0;
     const gap = first ? 16 : now - last;
-    const dt = Math.min(0.033, gap / 1000);
+    const dt = Math.min(0.033, Math.max(0.001, gap / 1000)); // never zero: it divides below
     last = now;
     if (!first) judge(gap, now);
 
