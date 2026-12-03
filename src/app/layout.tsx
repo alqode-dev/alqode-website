@@ -16,10 +16,11 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 const share = {
-  url: "/share/home.jpg",
+  // a new file name every time the picture changes: WhatsApp never asks again for an old one
+  url: "/share/alqode-through-the-o.jpg",
   width: 1200,
   height: 630,
-  alt: "Hamdaan Dhaler's ID card hanging between two emerald braces, above the words: Websites that do the work.",
+  alt: "Hamdaan Dhaler looking out through the chrome letter o of alqode, on an orange wall.",
 };
 
 export const metadata: Metadata = {
@@ -57,7 +58,7 @@ const schema = {
   name: "Alqode",
   url: SITE.url,
   logo: `${SITE.url}/icon-512.png`,
-  image: `${SITE.url}/share/home.jpg`,
+  image: `${SITE.url}/share/alqode-through-the-o.jpg`,
   description: SITE.description,
   founder: { "@type": "Person", name: SITE.founder },
   address: { "@type": "PostalAddress", addressLocality: "Cape Town", addressCountry: "ZA" },

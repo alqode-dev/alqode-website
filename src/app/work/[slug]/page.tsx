@@ -17,7 +17,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const p = bySlug(params.slug);
   if (!p) return {};
   const url = `/work/${p.slug}`;
-  const image = { url: `/share/${p.slug}.jpg`, width: 1200, height: 630, alt: `${p.name}. ${p.line}` };
+  const image = { url: `/share/${p.slug}-card.jpg`, width: 1200, height: 630, alt: `${p.name}. ${p.line}` };
   return {
     title: p.title,
     description: `${p.line} ${p.today}`,
