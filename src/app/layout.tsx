@@ -5,6 +5,7 @@ import { SITE } from "@/lib/site";
 import { LenisProvider } from "@/components/lenis-provider";
 import { AfterWa } from "@/components/site/after-wa";
 import { Bar } from "@/components/site/bar";
+import { Fps } from "@/components/site/fps";
 import { ViewNavSettler } from "@/components/site/view-nav";
 import "./globals.css";
 
@@ -66,7 +67,7 @@ const schema = {
 };
 
 // Without JavaScript the hero must be the still version and the player buttons hide.
-const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.hero-canvas,.hero-beat{display:none}.me{position:relative;inset:auto;opacity:1;min-height:100svh}.flight{display:none}.hcard{--deal:1}.hero-anchor{top:calc(100% - 100svh)}.foot-end .link{display:none}`;
+const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.hero-canvas,.hero-beat{display:none}.me{position:relative;inset:auto;transform:none;opacity:1;min-height:100svh}.flight{display:none}.hcard{--deal:1}.hero-anchor{top:calc(100% - 100svh)}.foot-end .link{display:none}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Bar />
         <LenisProvider>{children}</LenisProvider>
         <AfterWa />
+        <Fps />
         <Analytics />
       </body>
     </html>

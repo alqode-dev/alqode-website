@@ -25,6 +25,10 @@ const TOOLS = [NextjsIcon, ReactIcon, SupabaseIcon, N8nIcon, WhatsAppIcon, WordP
 
 const PHOTO = { w: 900, h: 990 };
 
+// How far the opening scrolls, in screens. Must match .hero height in globals.css
+// (this plus one). Every moment below is in screens of scroll.
+const LENGTH = 2.55;
+
 export function Hero() {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -34,6 +38,7 @@ export function Hero() {
   const copy = useRef<HTMLDivElement>(null);
   const beat = useRef<HTMLParagraphElement>(null);
   const me = useRef<HTMLElement>(null);
+  const badge = useRef<HTMLDivElement>(null);
   const id = useRef<HTMLButtonElement>(null);
   const photo = useRef<HTMLSpanElement>(null);
   const strap = useRef<SVGPathElement>(null);
@@ -43,6 +48,7 @@ export function Hero() {
   const face = useRef<HTMLImageElement>(null);
   const rope = useRef<Lanyard | null>(null);
   const drag = useRef({ down: false, moved: 0, x: 0, y: 0 });
+  const ropeHold = useRef(false);
   const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
@@ -64,9 +70,10 @@ export function Hero() {
     let travel = 1;
     let drawn = false;
     let live = false; // the card is loose on its strap
+    let hung = false; // the strap is drawn as it stands
     const t0 = performance.now();
     const frozen = new URLSearchParams(location.search).get("p");
-    const fly = { w: 1, h: 1, s: 1, x: 0, y: 0 };
+    const fly = { w: 1, h: 1, s: 1, x: 0, y: 0, sw: 1, sh: 1 };
 
     const measure = (): { w: number; h: number; box: Box } => {
       const s = st.getBoundingClientRect();
@@ -78,6 +85,7 @@ export function Hero() {
       const cx = card.offsetLeft + card.offsetWidth / 2;
       ropeNow.layout(cx, card.offsetTop, card.offsetHeight);
       live = false;
+      hung = false;
       // the photo that fills the screen, and where it must land
       const k = Math.max(s.width / PHOTO.w, s.height / PHOTO.h) * 1.002;
       fly.w = PHOTO.w * k;
@@ -91,6 +99,8 @@ export function Hero() {
       }
       fly.x = px - s.width / 2;
       fly.y = py - s.height / 2;
+      fly.sw = s.width;
+      fly.sh = s.height;
       const f = flight.current!;
       f.style.width = `${fly.w}px`;
       f.style.height = `${fly.h}px`;
@@ -98,64 +108,80 @@ export function Hero() {
       return { w: s.width, h: s.height, box: { cx: b.left - s.left + b.width / 2, cy: b.top - s.top + b.height / 2, w: b.width } };
     };
 
-    const hang = (upTo = 1) => {
-      const d = ropeNow.path(upTo);
+    const hang = () => {
+      const d = ropeNow.path();
       strap.current?.setAttribute("d", d);
       weave.current?.setAttribute("d", d);
+      strap.current?.style.setProperty("--thin", (1 / Math.sqrt(ropeNow.stretch)).toFixed(3));
       const { x, y, angle, spin } = ropeNow.pose;
       card.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(4)}rad) perspective(900px) rotateY(${(spin * 16).toFixed(2)}deg)`;
     };
 
     const paint = (now: number) => {
       const p = frozen !== null ? Number(frozen) : clamp((window.scrollY - trackTop) / travel);
-      const first = 1 - smooth(0.03, 0.1, p);
+      const v = p * LENGTH;
+      const first = 1 - smooth(0.05, 0.23, v);
       if (copy.current) {
         copy.current.style.opacity = String(first);
-        copy.current.style.transform = `translate3d(0,${(1 - first) * -24}px,0)`;
+        copy.current.style.transform = `translate3d(0,${((1 - first) * -24).toFixed(1)}px,0)`;
         copy.current.style.pointerEvents = first < 0.4 ? "none" : "";
       }
-      if (mast.current) mast.current.style.opacity = String(1 - smooth(0.36, 0.42, p));
-      if (beat.current) beat.current.style.opacity = String(smooth(0.2, 0.26, p) * (1 - smooth(0.34, 0.4, p)));
+      if (mast.current) mast.current.style.opacity = String(1 - smooth(0.72, 0.88, v));
+      if (beat.current) {
+        const b = smooth(0.19, 0.32, v);
+        beat.current.style.opacity = String(b * (1 - smooth(0.66, 0.82, v)));
+        beat.current.style.transform = `translate3d(0,${((1 - b) * 24).toFixed(1)}px,0)`;
+      }
 
-      // the face fills the screen, then becomes the photo on the card
-      const a = smooth(0.69, 0.85, p);
+      // The face fills the screen, then the whole badge pulls back around it:
+      // photo, card and strap shrink as one picture, so nothing has to fade in.
+      const a = smooth(1.62, 2.12, v);
       const face = flight.current!;
-      face.style.opacity = a >= 1 ? "0" : String(scene ? smooth(0.635, 0.655, p) : smooth(0.45, 0.6, p));
+      const seen = a >= 1 ? 0 : scene ? smooth(1.515, 1.575, v) : smooth(0.95, 1.4, v);
+      face.style.opacity = String(seen);
+      // hidden, not only clear: a clear layer on top of the card makes the browser
+      // scroll the page instead of giving the card the finger
+      face.style.visibility = seen > 0 ? "visible" : "hidden";
       const s = Math.exp(Math.log(fly.s) * a);
       const g = fly.s < 0.999 ? (1 - s) / (1 - fly.s) : a;
       face.style.transform = `translate(-50%,-50%) translate3d(${fly.x * g}px,${fly.y * g}px,0) scale(${s})`;
-      me.current!.style.opacity = p > 0.66 ? "1" : "0";
-      card.style.opacity = String(smooth(0.76, 0.84, p));
-      const w = smooth(0.84, 0.93, p);
+      const k = s / fly.s;
+      const bx = fly.sw / 2 + fly.x * g - k * (fly.sw / 2 + fly.x);
+      const by = fly.sh / 2 + fly.y * g - k * (fly.sh / 2 + fly.y);
+      badge.current!.style.transform = a >= 1 ? "none" : `translate3d(${bx.toFixed(2)}px,${by.toFixed(2)}px,0) scale(${k.toFixed(4)})`;
+      me.current!.style.opacity = v > 1.59 ? "1" : "0";
+      me.current!.style.transform = v > 1.59 ? "none" : "translate3d(0,-300%,0)";
+      const w = smooth(2.08, 2.32, v);
       words.current!.style.opacity = String(w);
-      words.current!.style.transform = `translate3d(0,${(1 - w) * 24}px,0)`;
-      const on = p > 0.8;
-      if (me.current!.dataset.live !== String(on)) me.current!.dataset.live = String(on);
+      words.current!.style.transform = `translate3d(0,${((1 - w) * 24).toFixed(1)}px,0)`;
 
       if (a >= 1) {
         if (!live) {
           live = true;
+          hung = false;
           ropeNow.nudge(5, -14);
         }
-        ropeNow.step();
-        hang();
-      } else {
-        if (live) {
-          live = false;
-          ropeNow.rest();
+        if (!ropeNow.asleep || !hung) {
+          ropeNow.step(now);
+          hang();
+          hung = true;
         }
-        hang(smooth(0.74, 0.85, p));
+      } else if (live || !hung) {
+        live = false;
+        ropeNow.rest();
+        hang();
+        hung = true;
       }
 
-      if (scene && p < 0.67) {
+      if (scene && v < 1.6) {
         // zoom is even in log space; ease both ends so it starts and lands softly
-        const z = clamp((p - 0.36) / 0.28);
+        const z = clamp((v - 0.7) / 0.84);
         scene.render(
           {
-            solid: smooth(0.05, 0.25, p),
-            ignite: smooth(0.22, 0.32, p),
+            solid: smooth(0.1, 0.54, v),
+            ignite: smooth(0.42, 0.64, v),
             portal: z * z * (3 - 2 * z) * 0.35 + z * 0.65,
-            light: smooth(0.35, 0.5, p),
+            light: smooth(0.68, 1.1, v),
           },
           frozen !== null ? 600 : now - t0
         );
@@ -195,7 +221,7 @@ export function Hero() {
       delete st.dataset.live;
       root.classList.add("still");
       cancelAnimationFrame(raf);
-      for (const el of [mast.current, copy.current, beat.current, me.current, words.current, card]) el?.removeAttribute("style");
+      for (const el of [mast.current, copy.current, beat.current, me.current, words.current, badge.current, card]) el?.removeAttribute("style");
       onResize();
     };
     const onMove = (e: PointerEvent) => {
@@ -214,6 +240,57 @@ export function Hero() {
       e.preventDefault();
       giveUp();
     };
+
+    // ---- pulling the card with a finger. Down, sideways and diagonal pulls take
+    // the card; a swipe up still carries the page on. Decided once, on the first
+    // real movement, and from then on the finger has the card until it lets go.
+    let mode: "" | "wait" | "pull" | "scroll" = "";
+    let sx = 0;
+    let sy = 0;
+    const place = (t: Touch) => {
+      const b = st.getBoundingClientRect();
+      return { x: t.clientX - b.left, y: t.clientY - b.top };
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      mode = e.touches.length === 1 && live ? "wait" : "";
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      drag.current.moved = 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!mode || mode === "scroll") return;
+      const t = e.touches[0];
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (mode === "wait") {
+        if (Math.hypot(dx, dy) < 4) return;
+        if (!e.cancelable || (dy < 0 && -dy > Math.abs(dx) * 1.1)) {
+          mode = "scroll";
+          return;
+        }
+        mode = "pull";
+        drag.current.down = true;
+        drag.current.moved = 99; // not a tap
+        const b = st.getBoundingClientRect();
+        ropeNow.hold(sx - b.left, sy - b.top);
+        card.dataset.held = "true";
+      }
+      e.preventDefault();
+      const q = place(t);
+      ropeNow.move(q.x, q.y);
+    };
+    const onTouchEnd = () => {
+      if (mode === "pull") {
+        drag.current.down = false;
+        ropeNow.release();
+        delete card.dataset.held;
+      }
+      mode = "";
+    };
+    card.addEventListener("touchstart", onTouchStart, { passive: true });
+    card.addEventListener("touchmove", onTouchMove, { passive: false });
+    card.addEventListener("touchend", onTouchEnd);
+    card.addEventListener("touchcancel", onTouchEnd);
 
     raf = requestAnimationFrame(loop);
     const io = new IntersectionObserver(([e]) => {
@@ -246,6 +323,7 @@ export function Hero() {
         });
         if (dead) return made.dispose();
         scene = made;
+        (window as { heroStats?: () => unknown }).heroStats = () => scene?.stats;
         if (img) void scene.setWindow(img);
       } catch {
         if (!dead) giveUp();
@@ -284,30 +362,38 @@ export function Hero() {
       document.removeEventListener("pointerleave", onOut);
       img?.removeEventListener("load", onPicture);
       cv.removeEventListener("webglcontextlost", onLost);
+      card.removeEventListener("touchstart", onTouchStart);
+      card.removeEventListener("touchmove", onTouchMove);
+      card.removeEventListener("touchend", onTouchEnd);
+      card.removeEventListener("touchcancel", onTouchEnd);
       scene?.dispose();
     };
   }, []);
 
-  // ---- swinging the card. Sideways drags move it; up and down still scrolls.
+  // ---- pulling the card with a mouse or a pen (fingers: see onTouchMove)
   const at = (e: RPointerEvent) => {
     const b = stage.current!.getBoundingClientRect();
     return { x: e.clientX - b.left, y: e.clientY - b.top };
   };
   const down = (e: RPointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "touch") return;
     drag.current = { down: true, moved: 0, x: e.clientX, y: e.clientY };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const q = at(e);
+    ropeHold.current = true;
     rope.current?.hold(q.x, q.y);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: RPointerEvent) => {
-    if (!drag.current.down) return;
+    if (e.pointerType === "touch" || !ropeHold.current) return;
     drag.current.moved = Math.max(drag.current.moved, Math.hypot(e.clientX - drag.current.x, e.clientY - drag.current.y));
     const q = at(e);
     rope.current?.move(q.x, q.y);
   };
-  const up = () => {
+  const up = (e: RPointerEvent) => {
+    if (e.pointerType === "touch") return;
     drag.current.down = false;
+    ropeHold.current = false;
     rope.current?.release();
   };
 
@@ -339,13 +425,13 @@ export function Hero() {
           <div className="hero-copy" ref={copy}>
             <h1>Websites that do the work.</h1>
             <div className="hero-act">
-              <p>I am Hamdaan. I design and build sites, online stores and automations, start to finish.</p>
+              <p>I am Hamdaan. I design and build websites, online stores and automations for Cape Town businesses.</p>
               <div className="hero-buttons" onFocus={toTop}>
                 <WaLink className="btn btn-go" text={MSG.hero}>
                   <WaIcon />
                   Message me on WhatsApp
                 </WaLink>
-                <a className="btn btn-quiet" href="#work">
+                <a className="link" href="#work">
                   See the work
                 </a>
               </div>
@@ -358,66 +444,70 @@ export function Hero() {
         </p>
 
         <section className="me on-paper" ref={me} aria-labelledby="me-h">
-          <svg className="strap" aria-hidden="true">
-            <path ref={strap} className="strap-band" />
-            <path ref={weave} id="weave" className="strap-line" />
-            <text className="strap-text" dy="4.5">
-              <textPath href="#weave" startOffset="6">
-                {"{alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}"}
-              </textPath>
-            </text>
-          </svg>
-          <button
-            type="button"
-            className="id"
-            ref={id}
-            data-flipped={flipped || undefined}
-            aria-pressed={flipped}
-            aria-label="My ID card. Turn it over."
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-            onFocus={() => show("me")}
-            onClick={() => {
-              if (drag.current.moved < 8) setFlipped((f) => !f);
-            }}
-            onKeyDown={(e: KeyboardEvent) => {
-              if (e.key === "Enter" || e.key === " ") drag.current.moved = 0;
-            }}
-          >
-            <span className="id-clip" />
-            <span className="id-in">
-              <span className="id-face id-front">
-                <span className="id-top">
-                  <Mark />
+          <div className="badge" ref={badge}>
+            <svg className="strap" aria-hidden="true">
+              <path ref={strap} className="strap-band" />
+              <path ref={weave} id="weave" className="strap-line" />
+              <text className="strap-text" dy="4.5">
+                <textPath href="#weave" startOffset="6">
+                  {"{alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}  {alqode}"}
+                </textPath>
+              </text>
+            </svg>
+            <button
+              type="button"
+              className="id"
+              ref={id}
+              data-flipped={flipped || undefined}
+              aria-pressed={flipped}
+              aria-label="My ID card. Turn it over."
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={up}
+              onFocus={() => show("me")}
+              onClick={() => {
+                if (drag.current.moved < 8) setFlipped((f) => !f);
+              }}
+              onKeyDown={(e: KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") drag.current.moved = 0;
+              }}
+            >
+              <span className="id-hold">
+                <span className="id-clip" />
+                <span className="id-in">
+                  <span className="id-face id-front">
+                    <span className="id-top">
+                      <Mark />
+                    </span>
+                    <span className="id-photo" ref={photo}>
+                      <picture>
+                        <source type="image/avif" srcSet="/images/me-450.avif 450w, /images/me-900.avif 900w" sizes="20rem" />
+                        <img src="/images/me-450.webp" alt="Hamdaan Dhaler" width={PHOTO.w} height={PHOTO.h} decoding="async" />
+                      </picture>
+                    </span>
+                    <span className="id-name">Hamdaan Dhaler</span>
+                    <span className="id-role">Founder. Cape Town.</span>
+                  </span>
+                  <span className="id-face id-back" aria-hidden={!flipped}>
+                    <span className="id-top">
+                      <Mark />
+                    </span>
+                    <span className="id-big">You talk to the one who builds it.</span>
+                    <span className="id-tools">
+                      {TOOLS.map((T, i) => (
+                        <T key={i} size={20} />
+                      ))}
+                    </span>
+                    <span className="id-role">If found, message me.</span>
+                  </span>
                 </span>
-                <span className="id-photo" ref={photo}>
-                  <picture>
-                    <source type="image/avif" srcSet="/images/me-450.avif 450w, /images/me-900.avif 900w" sizes="20rem" />
-                    <img src="/images/me-450.webp" alt="Hamdaan Dhaler" width={PHOTO.w} height={PHOTO.h} decoding="async" />
-                  </picture>
-                </span>
-                <span className="id-name">Hamdaan Dhaler</span>
-                <span className="id-role">Founder. Cape Town.</span>
               </span>
-              <span className="id-face id-back" aria-hidden={!flipped}>
-                <span className="id-top">
-                  <Mark />
-                </span>
-                <span className="id-big">You talk to the one who builds it.</span>
-                <span className="id-tools">
-                  {TOOLS.map((T, i) => (
-                    <T key={i} size={20} />
-                  ))}
-                </span>
-                <span className="id-role">If found, message me.</span>
-              </span>
-            </span>
-          </button>
+            </button>
+          </div>
           <div className="me-copy" ref={words}>
             <h2 id="me-h">My job is to make you so successful that your competitors run out of business.</h2>
-            <p>I design it, I build it, and I fix it when it breaks. Swing the card, or tap it to turn it over.</p>
+            <p>I design it, I build it, and I fix it when it breaks. Pull the card, or tap it to turn it over.</p>
           </div>
         </section>
 

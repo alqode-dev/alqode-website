@@ -258,7 +258,14 @@ export async function createScene(opts: {
   renderer.setClearColor("#060708", 1);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  let dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 1.75);
+  // Quality ladder, best first: resolution goes before particles.
+  const best = Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.75);
+  const ladder = [best, 1.5, 1.25, 1].filter((v, i) => i === 0 || v < best).map((v) => ({ dpr: v, n: SIDE * SIDE }));
+  const floor = ladder[ladder.length - 1].dpr;
+  const sharpOnly = ladder.length - 1;
+  ladder.push({ dpr: floor, n: 60000 }, { dpr: floor, n: 40000 });
+  let rung = 0;
+  let dpr = ladder[0].dpr;
   await breathe();
 
   const scene = new Scene();
@@ -343,7 +350,7 @@ export async function createScene(opts: {
     uHome: { value: home },
     uTime: { value: 0 },
     uDust: { value: 1 },
-    uShare: { value: phone ? 0.5 : 0.71 },
+    uShare: { value: phone ? 0.56 : 0.71 },
     uSpread: { value: new Vector2(1, 1) },
   };
   const sim = new ShaderMaterial({
@@ -394,7 +401,7 @@ export async function createScene(opts: {
     depthWrite: false,
     blending: AdditiveBlending,
     toneMapped: false,
-    uniforms: { ...shared, uState: { value: simA.texture }, uSolid: u.uSolid, uPx: { value: 1.6 }, uGain: { value: phone ? 0.5 : 0.78 } },
+    uniforms: { ...shared, uState: { value: simA.texture }, uSolid: u.uSolid, uPx: { value: 1.6 }, uGain: { value: 0.5 } },
     vertexShader: /* glsl */ `
       uniform sampler2D uState, uHome; uniform float uTime, uDust, uShare, uSolid, uPx, uGain; uniform vec2 uSpread;
       out vec3 vC;
@@ -485,6 +492,8 @@ export async function createScene(opts: {
   let W = opts.width;
   let H = opts.height;
   let box = opts.box;
+  let drawn = SIDE * SIDE;
+  let gain = 0.78;
   const applySize = () => {
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
@@ -494,7 +503,12 @@ export async function createScene(opts: {
     const units = 2 / box.w;
     // kept clear of the words below it
     shared.uSpread.value.set(Math.max(0.75, (W * units) / 2.4), Math.max(0.26, (H * units) * (W < 700 ? 0.14 : 0.2)));
-    dustMat.uniforms.uPx.value = Math.max(1, (W < 700 ? 1.15 : 1.5) * dpr * Math.min(1.6, Math.max(1, W / 1440)));
+    // Light per square pixel must not depend on how big the word is drawn, or a
+    // small word burns white and its braces turn cyan.
+    const small = box.w < 700;
+    const px = small ? 1 : 1.5 * Math.min(1.6, Math.max(1, W / 1440));
+    dustMat.uniforms.uPx.value = Math.max(1, px * dpr);
+    gain = (small ? 0.5 * (box.w / 376) ** 2 * 1.02 : 0.78) * ((SIDE * SIDE) / drawn) ** 0.85;
   };
   applySize();
   camera.position.z = 4;
@@ -512,26 +526,82 @@ export async function createScene(opts: {
 
   const ptr = { x: 9, y: 9, px: 9, py: 9, on: 0, onT: 0, last: -9, tiltX: 0, tiltY: 0 };
   let last = -1;
-  let slow = 0;
-  let drawn = SIDE * SIDE;
+
+  // ---------------------------------------------------------------- governor
+  // Judges whole windows of frames, never single ones. It cuts only when the
+  // phone is really struggling, gives quality back when it recovers, and if
+  // cutting changes nothing (a frame rate capped by the phone) it undoes the cuts.
+  const WINDOW = 40;
+  const gaps: number[] = [];
+  let deaf = 1500; // ignore the first moments, while everything is still loading
+  let slowRuns = 0;
+  let goodRuns = 0;
+  let top = 0; // best rung still allowed
+  let trouble: { rung: number; mean: number } | null = null;
+  let locked = false;
+  let mean = 0;
+  const step = (to: number, now: number) => {
+    rung = Math.max(top, Math.min(ladder.length - 1, to));
+    dpr = ladder[rung].dpr;
+    drawn = ladder[rung].n;
+    dustGeo.setDrawRange(0, drawn);
+    applySize();
+    gaps.length = 0;
+    slowRuns = goodRuns = 0;
+    deaf = now + 350;
+  };
+  const judge = (gap: number, now: number) => {
+    if (gap > 250) {
+      // the tab was away, or the page was busy: start listening again
+      gaps.length = 0;
+      deaf = now + 600;
+      return;
+    }
+    if (now < deaf) return;
+    gaps.push(gap);
+    if (gaps.length < WINDOW) return;
+    gaps.sort((x, y) => x - y);
+    const kept = gaps.slice(0, Math.round(WINDOW * 0.9)); // single hitches do not count
+    mean = kept.reduce((x, y) => x + y, 0) / kept.length;
+    gaps.length = 0;
+    if (locked) return;
+    if (mean > 22) {
+      goodRuns = 0;
+      slowRuns++;
+      if (!trouble) {
+        if (slowRuns < 2) return;
+        // a better picture was just tried and was too much: do not try it again
+        trouble = { rung, mean };
+        return step(rung + 1, now);
+      }
+      const helped = mean < trouble.mean * 0.85;
+      if (rung >= sharpOnly && !helped) {
+        // softer pictures changed nothing, so the pictures are not the problem
+        locked = true;
+        return step(trouble.rung, now);
+      }
+      if (rung < ladder.length - 1) step(rung + 1, now);
+      return;
+    }
+    slowRuns = 0;
+    if (trouble) {
+      // it holds here. Remember, so a climb that fails is not repeated
+      trouble = null;
+      if (tried === rung - 1) top = rung;
+    }
+    if (rung > top && mean < 18.5 && ++goodRuns >= 5) {
+      tried = rung - 1;
+      step(rung - 1, now);
+    }
+  };
+  let tried = -1;
 
   const render = (f: Frame, now: number) => {
     const first = last < 0;
     const gap = first ? 16 : now - last;
     const dt = Math.min(0.033, gap / 1000);
     last = now;
-    // lower the load on devices that cannot hold the frame rate
-    slow = gap > 24 && gap < 200 ? slow + 1 : Math.max(0, slow - 0.25);
-    if (slow > 14) {
-      slow = 0;
-      if (dpr > 1) {
-        dpr = Math.max(1, dpr - 0.25);
-        applySize();
-      } else if (drawn > 30000) {
-        drawn = Math.round(drawn * 0.66);
-        dustGeo.setDrawRange(0, drawn);
-      }
-    }
+    if (!first) judge(gap, now);
 
     const time = now / 1000;
     const t = clamp(f.portal);
@@ -542,7 +612,7 @@ export async function createScene(opts: {
     shared.uDust.value = 1 - clamp(s * 1.5);
     glowMat.uniforms.uA.value = clamp(f.ignite) * (1 - t) * 0.9;
     // as the dust packs tighter it would burn white, so it dims as it gathers
-    dustMat.uniforms.uGain.value = (phone ? 0.5 : 0.78) * (1 - 0.5 * clamp(s * 2.2));
+    dustMat.uniforms.uGain.value = gain * (1 - (box.w < 700 ? 0.62 : 0.5) * clamp(s * 2.2));
     metal.visible = s > 0;
     dust.visible = s < 1;
     disc.visible = s > 0.9;
@@ -665,7 +735,7 @@ export async function createScene(opts: {
       renderer.initTexture(tex);
     },
     get stats() {
-      return { dpr, particles: drawn };
+      return { dpr, particles: drawn, rung, rungs: ladder.length, locked, mean, width: canvas.width, height: canvas.height };
     },
     dispose() {
       geometry.dispose();
