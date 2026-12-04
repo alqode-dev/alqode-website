@@ -26,6 +26,20 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
+## 2026-12-04, session 8: the proposal (waiting for his "go")
+- **One world: the page is one pinball table.** Backglass at the top: {alqode} in chrome on dark glass (opening); it lights up
+  with his real portrait behind the glass and the camera flies through the o (me). Playfield: five targets in the clients'
+  colours with the five Blender objects as the table's toys; a hit lights the target and the screen under the backglass shows
+  the client's real site (work). One unlit target above the flippers (yours, taps to WhatsApp). Flippers and the ball with real
+  physics (play). The ball drains, the plunger fires it up the side lane, the camera rides up to the start (loop).
+- Why: a table is designed so every path brings the ball to where the designer wants it, which is what a website that does the
+  work is. New second line: "Every path leads to the target." The machine's own order (backglass, playfield, flippers, plunger)
+  is the story's order. Keeps his face, the move through the o, colour, physics, a short page and the loop.
+- Killed in style frames: the rolling-ball sculpture (seed 1 taken literally: hairline rails, a desk toy at phone size, little
+  play) and the word as architecture (seed 2: a postcard at phone size, passive). Frames in `.qc/raw/blender/s8/`.
+- Goes if he says go: the particle opening, the ID card, the spiral, the floor of objects (the objects become toys).
+- Cost test: the Blender table exported as one model holds 60 fps with 12 draw calls on an emulated S22 (processor only).
+
 ## 2026-12-04, close of session 7: back to the drawing board
 - His verdict on live v6.1, on his phones: "We gotta hit the drawing board again. It's not looking right. And also when I'm
   scrolling through my phone, it's lagging." He wants a better idea than this one, built in the next session. v6.1 stays live

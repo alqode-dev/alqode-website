@@ -186,6 +186,36 @@ This repository is public: no secrets, no private client detail.
   which nothing moved. A perfect number is a reason to check the test.
 - Write to the DOM only what changed, and stop a frame loop when nothing moves on phones. An idle sway kept a phone busy forever.
 
+## Session 8 (2026-12-04), real phones
+- **The read-out had rotted.** `/?fps=1` still named v5's sections (budget, footer), so an iPhone paste would have lumped the
+  whole back half of v6.1 into "projects". Check a measuring tool against today's page before asking him to use it. Fixed and
+  live (d16ed32); "late" now means a missed frame at the phone's own rate (120 Hz on the S22, 60 on the iPhone 12).
+- **Synthetic touch swipes do nothing in headless Chrome**, even on a plain tall page (`Input.synthesizeScrollGesture` with
+  `touch` leaves scrollY at 0; `mouse` scrolls). A first emulated trace "measured" 70 seconds of the opening and looked perfect.
+  Emulated runs use wheel swipes; true touch swipes only on the real phone. A perfect number is a reason to check the test.
+- Even on this PC the live page freezes for 100 to 183 ms at hand-overs (zoom, photo, card, start of projects), not during
+  steady scrolling. First suspect: work started at the moment of use (picture uploads to the graphics chip, building the card).
+- **Emulated S22 trace of live v6.1** (`phone-trace.mjs`, 4x slower processor, this PC's graphics card): projects (spiral) 41 fps,
+  32% of frames late, 1.4 s of style work; card 44 fps with a 95 ms freeze where the last section's second WebGL canvas is
+  created early (IntersectionObserver rootMargin); photo worst frame 233 ms with the graphics process busy for a second.
+  Emulation measures the processor only. It cannot see a phone's graphics chip: only the real phone can.
+
+## Session 8, design: what the style frames taught
+- **Fine lines die at phone size; mass wins.** A rolling-ball sculpture of thin chrome rails read as a desk toy or a shelf unit
+  in every frame. A phone shows a 3D scene in its middle third; hairlines vanish there.
+- **A whole object seen from outside is a product shot**, with half the tall screen black. The camera must live inside the world
+  at the scale of its hero (here the ball). The close-up at ball height with shallow focus was the most premium frame by far.
+- **Monumental letters in a landscape** become a small word on a sunset postcard at phone size; close in and the architecture is
+  lost. Passive kinds also fail his "touch and throw" test before they are drawn.
+- Cycles area lights show to the camera as white squares, and through glass as grey shapes: set `visible_camera`,
+  `visible_glossy` and `visible_transmission` off. A picture placed inside a closed box renders as nothing (the portrait sat
+  inside the backbox's cabinet for one frame).
+- **Research, 31 Sites of the Day (4 Nov to 4 Dec 2026), opened as phones** (`research-sotd.mjs`): 16 draw real-time 3D, almost
+  all three.js r174 to r187; most weigh 5 to 70 MB. Already seen: objects of the medium (VHS tapes, rolls of tape, jars), a clay
+  toy diorama with a lanyard badge, a neon rainy-city racing game, big type over photos. A pinball game exists for Sephora (a
+  branded game, not a portfolio). Latest three.js is r187 (30 Oct 2026); the site runs r171. Blender 5.3's glTF exporter has
+  gltfpack compression built in.
+
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.
 - A PowerShell filter that matches its own command line kills itself. Find the server by port instead.

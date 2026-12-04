@@ -17,6 +17,10 @@ Last updated 2026-12-04, close of session 7 (Blender, v6.1 live, back to the dra
 - **He pushes live directly now** ("we just push live now", 2026-12-04): finished, tested work goes to `main` without a
   preview. Say what went live. Deleting, spending, accounts and contacting anyone still need his yes.
 - **Blender 5.3 is installed and connected**, with a working pipeline (section 9). The Blender tools load natively in Claude Code.
+- **Session 8 (in progress):** the `/?fps=1` read-out now names today's parts and counts late frames at the phone's own rate (live,
+  d16ed32). Real-phone profiling of the S22 waits for his yes to Android Platform-Tools (free) and the USB steps. Proposal made:
+  the whole page as one pinball table (DECISIONS.md, session 8), waiting for his "go". Tools: `phone-trace.mjs` (whole page,
+  part by part, emulated or the real phone over USB), `research-sotd.mjs`, `spike-cost.mjs`, `blender/world_pinball.py`.
 - Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
 
 ## 2. Open work, in order
