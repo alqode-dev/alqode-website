@@ -7,11 +7,8 @@ Last updated 2026-12-04, session 8 (v7 pinball table live, Instagram video made)
 
 ## 1. Where things stand
 
-- **Live: v7, the pinball table** on https://www.alqode.com since 2026-12-04 evening (`main`, 33482ff). The whole home page is
-  one pinball table in one canvas: dark backglass with {alqode} (his face glimpsed in the o), the dive through the o to his
-  face, down to the playfield, the ball runs through five targets in the clients' colours while the backglass shows each site,
-  an unlit YOURS target, flippers with real physics, the plunger back to the start. Files: `components/table/`, Blender
-  `scripts/blender/table.py` and `table_export.py`, assets `public/table/`. v6.1 is 7aa1534 (one push to roll back).
+- **Live: v6.1 again** (c811d74, 2026-12-04 night). v7, the pinball table, was live for a few hours and rejected: "10 steps
+  back. Bad concept, not my style." Its code stays unused in `components/table/`, `public/table/`, `scripts/blender/table*.py`.
 - **His verdict on v6.1, on his phones (close of session 7):** "We gotta hit the drawing board again. It's not looking right.
   And when I'm scrolling through my phone, it's lagging." He wants a better idea than this one, designed in the next session.
   This is a verdict on the whole page, not one section. v6.1 stays live until something better replaces it; rolling back to
@@ -29,19 +26,17 @@ Last updated 2026-12-04, session 8 (v7 pinball table live, Instagram video made)
 
 ## 2. Open work, in order
 
-1. **His phones on v7.** iPhone 12: `alqode.com/?fps=1`, scroll round, Copy, paste (parts: opening, face, down, work, yours,
+0. **A new concept, from his taste, shown in motion before any build.** His brief: character, attitude, design, creativeness,
+   a memory people keep. Keep the zoom through the o; it never lands on his face. No games, machines or themed worlds.
+   Make two or three 15-second motion sketches at 1080 x 1920, he watches them on his phone, he picks, then build.
+1. **His phones (v6.1 now, then the new build).** iPhone 12: `alqode.com/?fps=1`, scroll round, Copy, paste (parts: opening, face, down, work, yours,
    loop). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact` (the session's safety check refused it),
    Developer options, USB debugging, plug in, then `adb forward tcp:9222 localabstract:chrome_devtools_remote` and
    `PHONE=1 URL=https://www.alqode.com/ node .qc/tools/phone-trace.mjs s22` (touch swipes on the real phone). Write the
    performance budget (section 4) from those numbers. Nothing is "smooth" until his phones say so.
-2. **His verdict on v7, in motion on his phones.** Then polish what he and the phones find. Known weak, my list: the opening
-   frame is quiet (dark glass, grey chrome name); the dive's hand-over from the o to the full backglass is a cross-fade, not a
-   designed move; no baked shadows or contact darkness under the toys and bumpers yet (the floor bake is light only); the
-   backglass has no real glass reflection; the Cycles stills shown while loading do not match the real-time look; the ball is
-   small on a phone; desktop framing is untuned.
-3. **Share image and case images** in the table's style, rendered in Cycles (the current preview is v5's "Through the O").
-4. **Unused files** (deleting needs his yes): `components/hero/*`, `sections/*`, `yours/*`, `site/footer.tsx`,
-   `site/gravity.ts`, `public/hero/*`, `public/yours/*`, and the old CSS for them in globals.css.
+3. **Share image and case images** in the new concept's style, rendered in Cycles (the current preview is v5's "Through the O").
+4. **Unused files** (deleting needs his yes): `sections/talk.tsx`, `hand.tsx`, `configurator.tsx`, `site/footer.tsx`,
+   `site/gravity.ts`, and the v7 table (`components/table/`, `public/table/`, its CSS).
 5. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
 
 ## 3. The goal and the bar
@@ -83,7 +78,7 @@ Studio), designed page transitions, a designed 404. A lanyard badge is now a see
   private client detail: never use them in new work.
 - `.mcp.json` holds a key. Never print or commit it.
 
-## 5. The page, top to bottom (v7, the pinball table)
+## 5. v7, the rejected pinball table (code kept, not on the page)
 
 One fixed canvas (`components/table/scene.ts`) behind seven screens of plain HTML words (`components/table/table.tsx`).
 Scroll position in screens is the story u (0 to 6; 6 is the opening again, `.pb` is 7 screens tall).

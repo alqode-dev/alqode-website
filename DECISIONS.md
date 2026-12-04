@@ -25,6 +25,15 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | MODULE.X :: ONLINE labels, spine line, custom cursor, tech chips, logo walls, boot loader | noise |
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
+| The whole page as a pinball table (v7, live for a few hours on 2026-12-04) | "We went 10 steps back. Bad concept, not my style." A game or a metaphor world (pinball, ball-run machine) reads as a gimmick, not character. Do not pitch machines, games or themed worlds again |
+| Zooming into his face, in any version (through the o into my face) | "It just kind of looks cringe. Imagine just zooming in someone's face." The zoom through the o stays; it must never land on his face |
+
+## 2026-12-04, session 8: his verdict on v7, and back to v6.1
+- His words: "Okay, we went 10 steps back. Bad concept, not my style. And I like the zoom in with the O, but it mustn't show
+  my face. It just kind of looks cringe... We need character, we need attitude, we need design, we need creativeness, we need
+  to create a memory for someone. They'll think of this website all the time. This is just not it."
+- v6.1 is back live (c811d74). The table's code and assets stay in the repo, unused (deleting needs his yes).
+- Next: a new concept from his taste, shown to him in motion on his phone before any build (LEARNINGS, session 8 verdict).
 
 ## 2026-12-04, session 8: the pinball table (his "go": "I trust your design skills"; live 33482ff)
 - **One world: the page is one pinball table.** Backglass at the top: {alqode} in chrome on dark glass (opening); it lights up

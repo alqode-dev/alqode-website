@@ -206,6 +206,20 @@ This repository is public: no secrets, no private client detail.
 - His friend's sheet "10 portfolio components that hit different" (dot-matrix reveal, liquid photo, particle morph, record wall,
   rift transition, etc.) is mostly template-shop effects going round Instagram. Judged not worth it: it would look templated.
 
+## Session 8, the verdict (read this first next time)
+1. **"I trust your design skills" said next to "I don't even know what's happening" is not a yes to a concept.** He could not
+   picture the pinball from four stills and a diagram, said go, and rejected it on sight. A concept is approved only after he
+   has seen it MOVE on his phone. Make 15-second motion sketches (frame-by-frame films, `film.mjs` style) of each candidate.
+2. **A clever metaphor is my logic, not his taste.** "Every path leads to the target" explained the headline and produced a
+   gimmick. Start from what he reacted to with joy: particles forming the word, liquid-smooth chrome, the zoom through the o,
+   colour, throwing things, short cocky lines. Then add character and one memorable signature moment.
+3. **Speed pressure is not a reason to skip the taste check.** "Let's get done today" made me build a whole page on an
+   unvalidated kind. A motion sketch costs minutes; a wrong build costs the day and his trust.
+4. **His face is never the destination of a zoom.** Cringe to him in any version.
+5. What survives from v7 as craft (reuse it): Blender to one compact file with a material per corner, lit-sphere sheets,
+   Cycles bakes, one canvas that sleeps, the emulated phone trace (`phone-trace.mjs`), frame-by-frame filming. The emulated
+   numbers proved the method: 60 fps, no late frames, against v6.1's 233 ms freezes.
+
 ## Session 8, building the table
 - **A faithful table is an unfair one on a phone.** The ball rolled off the resting flipper and drained in half a second; the
   relaunch went down the outlane. Real machines add kickbacks, ball saves and guide rails; so did we.
