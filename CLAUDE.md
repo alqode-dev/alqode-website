@@ -80,6 +80,8 @@ Studio), designed page transitions, a designed 404. A lanyard badge is now a see
 
 ## 5. v7, the rejected pinball table (code kept, not on the page)
 
+The live page is v6.1 again: its full description is section 5 of `git show 7aa1534:CLAUDE.md`.
+
 One fixed canvas (`components/table/scene.ts`) behind seven screens of plain HTML words (`components/table/table.tsx`).
 Scroll position in screens is the story u (0 to 6; 6 is the opening again, `.pb` is 7 screens tall).
 
