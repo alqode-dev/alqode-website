@@ -1984,3 +1984,222 @@ html.still .yours-canvas {
     transition-delay: 0s !important;
   }
 }
+
+/* ------------------------------------------------ the pinball table (home) */
+/* One fixed canvas; seven screens of words scroll over it. u = one screen of story. */
+.pb {
+  --pb-u: 100lvh;
+  position: relative;
+  height: calc(7 * var(--pb-u));
+  background: var(--ground, #060708);
+}
+.pb-stage {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+}
+.pb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.pb[data-live] .pb-canvas {
+  opacity: 1;
+}
+.pb-sec {
+  position: relative;
+  z-index: 1;
+}
+.pb-open { height: var(--pb-u); }
+.pb-me { height: var(--pb-u); }
+.pb-work { height: calc(2.5 * var(--pb-u)); }
+.pb-yours { height: var(--pb-u); }
+.pb-loop { height: calc(1.5 * var(--pb-u)); }
+
+/* the Cycles stills: shown until the table is live, and always without 3D, motion or JavaScript */
+.pb-sec > .pb-still {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100lvh;
+  overflow: hidden;
+}
+.pb-sec > .pb-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pb[data-live] .pb-sec > .pb-still {
+  visibility: hidden;
+}
+
+/* words: plain HTML over the table, readable on lacquer and on my face */
+.pb-words,
+.pb-open-words,
+.pb-project,
+.pb-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.75), 0 0 2px rgb(0 0 0 / 0.6);
+}
+.pb-words a,
+.pb-open-words a,
+.pb-project a,
+.pb-end a {
+  pointer-events: auto;
+}
+.pb-open-words {
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(13svh, 5.5rem);
+  padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+}
+.pb-loop .pb-open-words {
+  top: calc(0.5 * var(--pb-u));
+}
+.pb-h1 {
+  font-size: clamp(2.05rem, 8.6vw, 3.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  max-width: 13ch;
+  color: var(--ink, #eceef2);
+}
+.pb-lede {
+  margin-top: 0.75rem;
+  font-size: clamp(1rem, 4.1vw, 1.2rem);
+  color: rgb(236 238 242 / 0.72);
+  max-width: 30ch;
+}
+.pb-acts {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  max-width: 26rem;
+}
+.pb-link {
+  align-self: center;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink, #eceef2);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.pb-words h2 {
+  font-size: clamp(1.8rem, 7.2vw, 3.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  max-width: 14ch;
+}
+.pb-words p {
+  margin-top: 0.6rem;
+  font-size: clamp(1rem, 4vw, 1.15rem);
+  color: rgb(236 238 242 / 0.78);
+  max-width: 32ch;
+}
+.pb-me .pb-words {
+  top: calc(0.66 * var(--pb-u));
+}
+.pb-work-head {
+  top: calc(0.4 * var(--pb-u));
+}
+/* live: the project the ball is at shows its words above the bar, one at a time */
+.pb[data-live] .pb-project {
+  position: fixed;
+  top: auto !important;
+  bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.pb[data-live] .pb-project a {
+  pointer-events: none;
+}
+.pb[data-live][data-p="0"] .pb-project:nth-child(1),
+.pb[data-live][data-p="1"] .pb-project:nth-child(2),
+.pb[data-live][data-p="2"] .pb-project:nth-child(3),
+.pb[data-live][data-p="3"] .pb-project:nth-child(4),
+.pb[data-live][data-p="4"] .pb-project:nth-child(5),
+.pb[data-live] .pb-project:focus-within {
+  opacity: 1;
+  transform: none;
+}
+.pb[data-live][data-p="0"] .pb-project:nth-child(1) a,
+.pb[data-live][data-p="1"] .pb-project:nth-child(2) a,
+.pb[data-live][data-p="2"] .pb-project:nth-child(3) a,
+.pb[data-live][data-p="3"] .pb-project:nth-child(4) a,
+.pb[data-live][data-p="4"] .pb-project:nth-child(5) a {
+  pointer-events: auto;
+}
+.pb-projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pb-project {
+  /* top is set per project: the moment the ball reaches its target */
+  display: grid;
+  gap: 0.35rem;
+}
+.pb-name {
+  font-size: clamp(1.45rem, 6vw, 2.2rem);
+  font-weight: 500;
+  color: var(--ink, #eceef2);
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  justify-self: start;
+}
+.pb-project p {
+  font-size: clamp(0.98rem, 3.9vw, 1.1rem);
+  color: rgb(236 238 242 / 0.78);
+  max-width: 30ch;
+}
+.pb-yours .pb-words {
+  top: calc(0.3 * var(--pb-u));
+}
+.pb-hint {
+  font-size: 0.875rem !important;
+  color: rgb(236 238 242 / 0.6) !important;
+}
+.pb-end {
+  top: calc(0.3 * var(--pb-u) + 100svh - 9.5rem);
+  display: grid;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+.pb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+  color: rgb(236 238 242 / 0.6);
+}
+.pb-foot a {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+@media (min-aspect-ratio: 1/1) {
+  .pb-open-words { padding-top: 14svh; }
+  .pb-h1 { max-width: 16ch; }
+}

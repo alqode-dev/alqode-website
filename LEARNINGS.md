@@ -200,6 +200,12 @@ This repository is public: no secrets, no private client detail.
   created early (IntersectionObserver rootMargin); photo worst frame 233 ms with the graphics process busy for a second.
   Emulation measures the processor only. It cannot see a phone's graphics chip: only the real phone can.
 
+- **Installing a program from the session can be refused by Claude Code's own safety check** (winget for Android Platform-Tools
+  was denied as an "unwanted action" even after his "go ahead"). Do not work around it: give him the one line to run himself
+  (`! winget install --id Google.PlatformTools --exact`) and carry on with what does not need it.
+- His friend's sheet "10 portfolio components that hit different" (dot-matrix reveal, liquid photo, particle morph, record wall,
+  rift transition, etc.) is mostly template-shop effects going round Instagram. Judged not worth it: it would look templated.
+
 ## Session 8, design: what the style frames taught
 - **Fine lines die at phone size; mass wins.** A rolling-ball sculpture of thin chrome rails read as a desk toy or a shelf unit
   in every frame. A phone shows a 3D scene in its middle third; hairlines vanish there.
