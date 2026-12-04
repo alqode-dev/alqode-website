@@ -206,6 +206,16 @@ This repository is public: no secrets, no private client detail.
 - His friend's sheet "10 portfolio components that hit different" (dot-matrix reveal, liquid photo, particle morph, record wall,
   rift transition, etc.) is mostly template-shop effects going round Instagram. Judged not worth it: it would look templated.
 
+## Session 8, building the table
+- **A faithful table is an unfair one on a phone.** The ball rolled off the resting flipper and drained in half a second; the
+  relaunch went down the outlane. Real machines add kickbacks, ball saves and guide rails; so did we.
+- **A short test hides a stuck ball.** play.mjs checks 2.5 seconds; the ball wedged between the top wall and the upper rail and
+  the test still printed numbers. Trace ten seconds of untouched play and look for a position that repeats.
+- **Film frame by frame, never screen-record.** A hidden mode (`/?film=1`) makes time move one video frame per call, physics
+  included, so a 27 second 1080 x 1920 video is perfectly smooth whatever the PC does.
+- **Read your own contact sheet's order before calling a fault.** I reported the film "running ahead" from a misread grid.
+- Words and picture must change at the same moment: the backglass used floor(), the words used round(), half a step apart.
+
 ## Session 8, design: what the style frames taught
 - **Fine lines die at phone size; mass wins.** A rolling-ball sculpture of thin chrome rails read as a desk toy or a shelf unit
   in every frame. A phone shows a 3D scene in its middle third; hairlines vanish there.

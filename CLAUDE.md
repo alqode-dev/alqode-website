@@ -3,7 +3,7 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-04, close of session 7 (Blender, v6.1 live, back to the drawing board). **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-04, session 8 (v7 pinball table live, Instagram video made). **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
@@ -29,19 +29,20 @@ Last updated 2026-12-04, close of session 7 (Blender, v6.1 live, back to the dra
 
 ## 2. Open work, in order
 
-1. **Real numbers from his real phones, before any design.** Connect his Samsung Galaxy S22 Ultra to this PC by USB and use
-   Chrome's remote debugging (free: Android platform-tools, `adb`, `chrome://inspect`; he enables Developer options and USB
-   debugging, with his yes for each install). Profile the live v6.1 on the real phone: frame times, what costs what. For the
-   iPhone 12: `alqode.com/?fps=1`, scroll once, Copy, paste. He has never pasted these; make it effortless, ask once, plainly.
-2. **Diagnose v6.1 on his phones** (what lags, where, how much), and write the budget (section 4) from real numbers.
-3. **Back to the drawing board: one world.** Research first, then two or three different concepts made as Blender style frames
-   at phone size, judged at phone size. One concept carried from the first screen to the last, in one material language and
-   one 3D canvas. Seeds to beat are in DECISIONS.md ("The next idea"). Strong as a still first, then motion.
-4. **Build the winner** to the performance budget, prove it on both phones, push live.
-5. **Share image and case images** rendered in Cycles in the new world's style (the link preview is what people see first).
-6. **Unused files** `sections/talk.tsx`, `site/footer.tsx`, `site/gravity.ts`, `sections/hand.tsx`, `sections/configurator.tsx`:
-   deleting needs his yes (asked 2026-12-04, not answered).
-7. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
+1. **His phones on v7.** iPhone 12: `alqode.com/?fps=1`, scroll round, Copy, paste (parts: opening, face, down, work, yours,
+   loop). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact` (the session's safety check refused it),
+   Developer options, USB debugging, plug in, then `adb forward tcp:9222 localabstract:chrome_devtools_remote` and
+   `PHONE=1 URL=https://www.alqode.com/ node .qc/tools/phone-trace.mjs s22` (touch swipes on the real phone). Write the
+   performance budget (section 4) from those numbers. Nothing is "smooth" until his phones say so.
+2. **His verdict on v7, in motion on his phones.** Then polish what he and the phones find. Known weak, my list: the opening
+   frame is quiet (dark glass, grey chrome name); the dive's hand-over from the o to the full backglass is a cross-fade, not a
+   designed move; no baked shadows or contact darkness under the toys and bumpers yet (the floor bake is light only); the
+   backglass has no real glass reflection; the Cycles stills shown while loading do not match the real-time look; the ball is
+   small on a phone; desktop framing is untuned.
+3. **Share image and case images** in the table's style, rendered in Cycles (the current preview is v5's "Through the O").
+4. **Unused files** (deleting needs his yes): `components/hero/*`, `sections/*`, `yours/*`, `site/footer.tsx`,
+   `site/gravity.ts`, `public/hero/*`, `public/yours/*`, and the old CSS for them in globals.css.
+5. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
 
 ## 3. The goal and the bar
 
@@ -82,59 +83,31 @@ Studio), designed page transitions, a designed 404. A lanyard badge is now a see
   private client detail: never use them in new work.
 - `.mcp.json` holds a key. Never print or commit it.
 
-## 5. The page, top to bottom
+## 5. The page, top to bottom (v7, the pinball table)
 
-| # | Section | What it does | Files |
-|---|---|---|---|
-| 1 | Opening | 90 000 particles spell {alqode}; a finger or mouse scatters them, springs bring them back. Headline "Websites that do the work.", one line, two buttons | `hero/hero.tsx`, `hero/scene.ts` |
-| 2 | Solid | scroll packs the dust into chrome, braces light emerald, "Every layer. Built to earn." | same |
-| 3 | Portal | camera flies through the "o", his face framed in the ring grows to fill the screen | same |
-| 4 | ID card | photo, card and strap pull back as one picture; pull it (elastic strap), tap to flip, swipe up scrolls | `hero/lanyard.ts` |
-| 5 | Spiral | five projects and their screens on a corkscrew; scroll or drag turns it, the room takes the colour, distance is fog | `sections/spiral.tsx` |
-| 6 | Yours is next | "Now let's do yours." Five Blender objects, one per project (boba, ring, trophy, bell, stamp), around the empty emerald glass "o". Flick or throw them (phone), knock or throw them (mouse), tap one for its project and case link, tap the floor and they hop. One WhatsApp button, one slim footer line | `sections/yours.tsx`, `yours/scene.ts` |
-| 7 | Loop | scroll on: the camera dives into the o. Its opening is a real hole in the canvas; behind it the opening of the page gathers itself, so the end is the start to the pixel and `turn()` jumps to the top | `yours/scene.ts` `dive()`, `turn()` in `hero/hero.tsx` |
-| + | Bar | Work, Contact, Message me. Steps aside at the opening and the last section | `site/bar.tsx` |
-| + | Cases | `/work/[slug]`, card grows into the page (View Transitions) | `app/work/[slug]`, `site/view-nav.tsx` |
-| ? | Read-out | `/?fps=1`, hidden, separate download | `site/fps.tsx`, `site/fps-panel.tsx` |
+One fixed canvas (`components/table/scene.ts`) behind seven screens of plain HTML words (`components/table/table.tsx`).
+Scroll position in screens is the story u (0 to 6; 6 is the opening again, `.pb` is 7 screens tall).
 
-Projects in order: Bochi Croffle (his own cafe, first), Tiffany's Jewellers, Trophy SA, Masjid Notify, FAIDA. All text about them is in `src/lib/work.ts`; contact details and messages in `src/lib/site.ts`.
+| u | Part | What happens |
+|---|---|---|
+| 0 | Opening | dark backglass, {alqode} in chrome, a faint glimpse of my face in the o. H1 "Websites that do the work.", WhatsApp, See the work |
+| 0.5 to 1.3 | Through the o | the camera dives into the o; my face fills it ("I'm Hamdaan.") |
+| 1.3 to 2.4 | Down | the whole backglass lights with my face, the camera tilts down to the playfield |
+| 2.4 to 4.55 | Work | "Every path leads to the target." The ball runs to five targets (k at u = 2.75 + 0.42k); each lights in the client's colour, the backglass shows that client's site, one project's words at a time above the bar |
+| 4.55 to 5.4 | Yours, play | "Now let's do yours.", WhatsApp, the YOURS lamp pulses. Real physics: tap left or right half to flip, flick the ball, keys Z/M or arrows |
+| 5.4 to 6 | Loop | the plunger fires the ball up the lane, the camera rides up to the opening; at rest the page jumps to the top |
 
-### Hero timeline (v = screens of scroll, 0 to 2.55; `LENGTH` in hero.tsx must match `.hero` height in globals.css)
-copy out .05 to .23, condenses .10 to .54, beat text in .19 to .32 and out .66 to .82, braces .42 to .64, portal .70 to 1.54,
-face hand-over 1.515 to 1.575, badge pulls back 1.62 to 2.12, words 2.08 to 2.32. `?p=0..1` freezes it (p = v / 2.55).
-
-### How the hard parts work
-- **One fixed stage:** `.hero-stage` is fixed to the screen and the page slides over it. `data-zone` says who is using it: hero,
-  loop or off. Sections that must hide it need a background and `z-index: 1`. The last section is transparent on purpose.
-- **The last section (yours/scene.ts):** its own small WebGL canvas, sticky, as tall as the stage (lvh). Objects carry a material
-  number per corner; the shader reads that material's lit sphere from `public/yours/light.webp` (rendered in Blender), so
-  they look like Cycles for almost nothing. Floor reflections are the same meshes mirrored. Own physics, about 120 lines:
-  slide, knock, hop, rock like weighted toys; the play area is the floor that is on screen (a trapezoid). Draws only while
-  something moves. Fingers: decided on the first 5 px, a swipe up scrolls, any other pull on an object takes it.
-- **The hole:** a disc in the o writes transparent pixels (NoBlending), so the hero stage behind shows through. The dive camera
-  rises over the o, then descends in log space; the view offset moves the o onto the opening's word (`.hero-mark`). When the
-  hole covers all four screen corners, the canvas hides itself. A 22svh pause (`.yours-rest`) comes before the dive.
-- **Blender pipeline:** `blender -b --factory-startup --python scripts/blender/yours_export.py -- mesh|light` writes
-  `public/yours/objects.bin.gz` (planar, delta-coded, 29 KB) and the light sheet tiles; `yours_still.py` renders the stills,
-  converted with Pillow to `public/yours/still-*.{avif,webp}`. `props.py` models the five objects in code; `studio.py` is the
-  shared studio. The page and the stills share one camera (`CAM` in yours_export.py; phones zoom 1.14).
-- **Loop:** the end of the page is the opening to the pixel, so `scrollTo(0)` cannot be seen. Phones ignore a jump while gliding, so
-  it waits for rest. Lenis answers the `loop-top` event.
-- **Spiral:** 30 places, 8 to a turn, worked out modulo its length. Extra cards are only added when someone comes near.
-- **Particles:** one 300x300 half-float texture holds offset and speed per particle; one pass updates it. `REST` says
-  where each one lives, `FRONT` says where metal has formed. Mesh and dust share `FRONT`, so nothing pops. Tune the look
-  with `uShare` (how many sit on the word), `uSpread`, `uGain`, and the idle hand near "ghost".
-- **Portal:** a disc in the "o" draws the photo in screen space, so at the end it lines up exactly with the HTML photo.
-- **Geometry:** `node scripts/bake-wordmark.mjs 170` writes `public/hero/wordmark.bin.gz`.
-- **Stills:** `public/hero/mark-*.{avif,webp}` are screenshots of p=0. Re-bake after any change to the opening.
-- **Modes:** reduced motion, no WebGL and no JavaScript show the same content as plain stacked screens (`.still`).
-- **Loading:** words first, 3D starts after load and idle or on first touch. Until then a light passes through the dim
-  still (`.sheen`, transforms only); `data-live` switches it off. Film it with `node wait.mjs`.
-- **Quality governor (scene.ts):** judges windows of 40 frames. Cuts sharpness, then particles, only when the mean is over
-  22 ms twice running; climbs back when it recovers; undoes the cuts and locks if cutting changed nothing (a capped rate).
-- **Card pull (hero.tsx):** native touch listeners, decided on the first 4 px. Up scrolls, everything else takes the card.
-- **Share images:** `.qc/tools/share` renders the real letters and real cards in three.js with averaged frames (true depth of
-  field). `render.mjs`, then `publish.py`. Judge with `chat.mjs`. New file name every time.
+- **Blender:** `scripts/blender/table.py` builds the table and records every collider while it builds; `table_export.py --
+  mesh|light|floor` writes `public/table/table.bin.gz` (95 KB: everything static, material per corner, lamps are 100+n),
+  `light.webp` (lit spheres, 17 materials), `floor.webp` (Cycles bake of the playfield's light). Stills: `.qc/tools/blender/
+  world_pinball.py`, converted to `public/table/still-*.{avif,webp}`.
+- **Shader:** lit spheres for metal and lacquer, lamps from uniform arrays (`uLamp`, `uLampCol`), glow discs in one draw, the
+  backglass shader mixes my face (dive mapping centred on the o), the reveal ring, and a client's screenshot in its colour.
+- **Physics (scene.ts):** ball vs polyline walls, circles (bumpers kick, targets light), two capsule flippers with surface
+  speed; kickbacks in the outlanes, a guide rail at the top of the lane, a nudge if the ball sits still. 6 substeps a frame.
+- **Draws only when something changed.** 4 to 9 draw calls, 51k triangles. Textures uploaded before the first frame.
+- **Modes:** reduced motion, no WebGL, no JavaScript: each section shows its Cycles still and every word and link.
+- **Filming:** `/?film=1` exposes `window.tableFilm`; `.qc/tools/film.mjs` films 27 s at 1080 x 1920, 30 fps, frame by frame.
 
 ## 6. Stack and commands
 
