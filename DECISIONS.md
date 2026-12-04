@@ -26,6 +26,39 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
+## 2026-12-04, close of session 7: back to the drawing board
+- His verdict on live v6.1, on his phones: "We gotta hit the drawing board again. It's not looking right. And also when I'm
+  scrolling through my phone, it's lagging." He wants a better idea than this one, built in the next session. v6.1 stays live
+  until it is replaced (v5.1 is a one-minute rollback if he asks).
+- My diagnosis (to be checked on his phones first):
+  - **Not right:** a collage of separate inventions (particle dust, chrome type, a real photo, a lanyard badge, flat colourful
+    cards in CSS 3D, toy props, emerald glass). Each section was strong alone; together they are not one world. The live 3D
+    props looked flatter than their Cycles stills, and literal (a trophy for Trophy SA) reads cute, not premium.
+  - **Laggy:** four heavy systems on one page (a 90 000 particle simulation, 30 layered CSS 3D cards, a second WebGL scene,
+    scroll-driven DOM), designed and judged on this PC's graphics card, never measured on his phones.
+- What must survive into the next idea, because he loved it: things you touch and throw with real physics, colour, his face,
+  the move through the "o" ("smooth", "very nice"), a short page, a loop back to the start, attitude over content.
+
+### The next idea: seeds to beat (not decisions; the next session researches, makes style frames, and may beat both)
+1. **The machine that does the work** (my recommendation). The whole site is one kinetic machine built in Blender, in one
+   material language (brushed chrome, emerald glass, black lacquer, one warm Cape Town light), seen in one continuous camera
+   ride. Scroll moves the camera along it; touch sets it going. The visitor's enquiry is a chrome ball.
+   - Top: {alqode} is the machine's nameplate; the ball sits in the o. Flick it, or scroll, and it drops in.
+   - Me: his ID card is the operator's key card at the control panel, his real photo on it. "You talk to the one who builds it."
+   - Work: five stations, each doing its client's job, each with the real website on a small screen in the machine and lit in
+     the client's colour. Bochi stacks croffles (his Croffle Tower game), Tiffany's engraves a name on a chain, Trophy SA lifts
+     a trophy, Masjid Notify strikes a chime as a light comes on, FAIDA stamps and files a form.
+   - Your turn: an empty station, lit, with a slot. "Yours goes here." Tap it for WhatsApp.
+   - Loop: a lift carries the ball back up to the o; the page is at its start.
+   - Why: it is the headline ("Websites that do the work") made physical, it is physics to touch, the colour comes from the
+     clients, it is one world, the loop is native, and one machine in one canvas with baked light can hold 60 frames.
+   - Risks: a toy look (needs real modelling and materials, not code primitives), length (keep the ride near 6 screens),
+     station complexity (start from one still of the whole machine).
+2. **Inside the word.** The {alqode} letters are a building, lit like architecture in Cape Town light (Table Mountain through a
+   window). The camera enters through the o and moves through rooms in the letters: me, one room per project with the real
+   screens on the walls, an empty lit room that is yours, and out through the o again to the front. Premium baked light.
+   Risks: passive (needs touch moments), heavy textures on phones.
+
 ## 2026-12-04, session 7: live, and a standing instruction
 - His words: "put it live. We don't need preview links anymore. We just push live now." From now on, push finished and tested
   work straight to `main` (alqode.com) without a preview; still say what went live. Deleting, spending and accounts still need a yes.

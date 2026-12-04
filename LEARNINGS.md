@@ -27,13 +27,31 @@ This repository is public: no secrets, no private client detail.
 - Bash heredocs containing apostrophes fail in this environment. Write files with the Write tool.
 - Editing a file by script makes the Write and Edit tools refuse until it is read again.
 
-## Proven and not proven (as of 2026-12-04)
-- **Proven on his iPhone 12 (Chrome):** v5 particles, zoom through the o ("smooth"), the hand of cards, the budget screen, the footer drop
-  and "Put it back". He could flip the card but not pull it (fixed in v5.1; the cause was found on this PC, not on his phone).
-- **Proven only on this PC:** everything in v5.1 and v6 beyond that: the card pull, the full-screen throw, the loop, the spiral, the
-  contact section that spells a name, the mouse in the footer, the quality rule, the sharper zoom. WebKit on Windows passes them.
-- **Never measured:** frame rate on any real phone (`?fps=1` exists for this), the keyboard and the particles together on iOS, how
-  the loop's jump feels after a real glide, whether WhatsApp shows the new preview on his phone.
+## Proven and not proven (as of the close of session 7, 2026-12-04)
+- **Proven on his phones:** v5 on the iPhone 12: particles, the zoom through the o ("smooth"), the hand of cards, the budget screen,
+  the footer drop. v6.1 on both phones (his words): the 3D works and the new ending works, but the page is "not looking right"
+  and "lagging" when he scrolls. The S22 Ultra found spiral lag the iPhone did not.
+- **Proven only on this PC (and the Vercel preview and live site, by tools):** everything else in v6.1: the card pull, the spiral,
+  the five objects (17 of 17 hands-on rows with raw touches and a mouse), the dive and loop on five screen sizes, 30 of 30 size
+  rows, WebKit, keyboard, reduced motion, no JS, no WebGL, the spiral fix (slow frames 95 to 27 on an emulated S22).
+- **Never measured:** frame rate on either real phone. `?fps=1` exists; he has never pasted it. Real-phone profiling (USB
+  debugging on the S22) has never been set up.
+- **Lesson:** tools prove that things work. Only his phones prove that they feel right. A green test sheet is not "smooth".
+
+## Session 7, the big lessons (read these first)
+1. **One world beats a collection of great sections.** Six sessions added strong pieces one at a time; the page became a
+   collage. Decide the world, its materials and its camera path before any section.
+2. **Performance is a design decision, made first.** A 90 000 particle opening, a CSS 3D spiral and a second WebGL scene were
+   each fine alone and too much together on Android. Budget the frame before designing the picture.
+3. **Measure on his phones before building, not after.** Every session asked for ?fps=1 and never got it. Find a way that does
+   not depend on him copying numbers: USB debugging on the S22 gives real traces on this PC.
+4. **Score on the jury's scale.** Private scores of 9 made a page that was not ready sound ready.
+5. **Stills judged on a PC are not his view.** Judge at phone size, in motion, on a phone.
+6. **Research the tools again, even when the notes name one.** The notes named a community Blender connector; Blender's own was
+   better. The same goes for every library and technique.
+7. **What went well, keep doing it:** research first (Awwwards winners), three kinds as Blender stills with the words laid on
+   top at phone size, kill the weak ones, show one; prove with raw touches; measure weight live; write surprises at once;
+   fix faults the tools find (ghost button, sideways phone, wide play area) before he sees them.
 
 ## What this session taught about the work itself
 - **His reactions are short; read them as format signals.** "A bit average" (cards) meant change the object, not the paint.

@@ -3,45 +3,61 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-04, close of the v6 session. **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-04, close of session 7 (Blender, v6.1 live, back to the drawing board). **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
-- **Live: v6.1** on https://www.alqode.com since 2026-12-04 (`main`, pushed straight live at his request: "we just push live
-  now", no more preview links). v6.1 = particles, chrome, through the o, card, spiral, "Yours is next" and the dive through the
-  o. The spiral was made smooth on Android the same day (his S22 Ultra found the lag). Work happens on `main` now.
-- **Rollback:** v6.1 before the spiral fix is 3592593, v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or the previous deployment in Vercel. About a minute.
+- **Live: v6.1** on https://www.alqode.com since 2026-12-04 (`main`). Particles, chrome, through the o, ID card, spiral of
+  projects, "Yours is next" (five Blender objects around the empty glass o) and the dive through the o back to the start.
+- **His verdict on v6.1, on his phones (close of session 7):** "We gotta hit the drawing board again. It's not looking right.
+  And when I'm scrolling through my phone, it's lagging." He wants a better idea than this one, designed in the next session.
+  This is a verdict on the whole page, not one section. v6.1 stays live until something better replaces it; rolling back to
+  v5.1 (3c46bea, smooth on his iPhone) takes about a minute if he asks.
+- **Rollback points:** v6.1 before the spiral fix 3592593, v5.1 3c46bea, v5 3c062c2, v4 c7f2e92, or a previous Vercel deployment.
+- **He pushes live directly now** ("we just push live now", 2026-12-04): finished, tested work goes to `main` without a
+  preview. Say what went live. Deleting, spending, accounts and contacting anyone still need his yes.
+- **Blender 5.3 is installed and connected**, with a working pipeline (section 9). The Blender tools load natively in Claude Code.
 - Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
-- **Blender 5.3 is installed and connected (2026-12-04, session 7).** Official Blender Lab connector, proven end to end; first
-  Cycles render of the real wordmark is `.qc/raw/blender/proof-wordmark-cycles.png` (28 s on the RTX 3050). Section 9.
 
 ## 2. Open work, in order
 
-1. ~~Connect Blender~~ (connected and proven 2026-12-04). Claude Code needs one restart (`/exit`, `claude --continue`) for the
-   Blender tools to appear natively; until then `.qc/tools/blender/mcp_check.py` drives the connector directly.
-2. **NOW: his phones on the live site.** He checks the spiral on the S22 Ultra again and pastes `alqode.com/?fps=1` numbers from
-   both phones. Still missing: real-phone frame rates for the opening, the spiral and the dive.
-3. (done 2026-12-04) **He looks at v6** on his iPhone. Best path: push `v6-loop` as a branch (not `main`) so Vercel builds a private preview
-   address he can open anywhere. Pushing a branch is still a push: ask, naming the branch. Then collect ALL his edits.
-3. **Raise the 3D craft with Blender** where it shows most: share image and case images rendered in Cycles; a modelled chrome
-   wordmark, ID card, clip and lanyard exported as GLB for three.js; real materials. Keep three.js for anything that moves
-   with a finger. Every model must stay light on a phone (budget it, measure it).
-4. **Real-phone numbers.** `alqode.com/?fps=1` (or the preview address): scroll once, press Copy, he pastes it. Tune from that.
-5. **Weight.** v5.1 live is 270 KB / 297 after the footer tap; the limit he set is 267 / 294; v6 reads 259 / 289 on localhost,
-   which is about 9 KB less than live (analytics). Weigh v6 live and get under the limit.
-6. **Length.** v6 is 9.2 phone screens (v5.1: 6.6). He hates long scrolls but asked for the loop and the spiral. Watch his reaction.
-7. **Unused files** `sections/hand.tsx` and `sections/configurator.tsx` are no longer imported. Deleting needs his yes.
-8. **Content** he will not supply: no client quotes, no results, no price. He prefers attitude and craft over content (2026-12-03).
+1. **Real numbers from his real phones, before any design.** Connect his Samsung Galaxy S22 Ultra to this PC by USB and use
+   Chrome's remote debugging (free: Android platform-tools, `adb`, `chrome://inspect`; he enables Developer options and USB
+   debugging, with his yes for each install). Profile the live v6.1 on the real phone: frame times, what costs what. For the
+   iPhone 12: `alqode.com/?fps=1`, scroll once, Copy, paste. He has never pasted these; make it effortless, ask once, plainly.
+2. **Diagnose v6.1 on his phones** (what lags, where, how much), and write the budget (section 4) from real numbers.
+3. **Back to the drawing board: one world.** Research first, then two or three different concepts made as Blender style frames
+   at phone size, judged at phone size. One concept carried from the first screen to the last, in one material language and
+   one 3D canvas. Seeds to beat are in DECISIONS.md ("The next idea"). Strong as a still first, then motion.
+4. **Build the winner** to the performance budget, prove it on both phones, push live.
+5. **Share image and case images** rendered in Cycles in the new world's style (the link preview is what people see first).
+6. **Unused files** `sections/talk.tsx`, `site/footer.tsx`, `site/gravity.ts`, `sections/hand.tsx`, `sections/configurator.tsx`:
+   deleting needs his yes (asked 2026-12-04, not answered).
+7. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
 
 ## 3. The goal and the bar
 
 A business owner opens the link from WhatsApp on a phone. In 5 seconds they know what he does, in 30 they believe he is
 good, and messaging him feels obvious. It shows his character and craft; it is not a catalogue. He wants people to think
 "this person can create". Level: Awwwards Site of the Day (Design 40, Usability 30, Creativity 20, Content 10; a Site of the
-Day on 2 Dec 2026 scored 7.61). My own scores for v6 on this PC: design 9.1, usability 8.6, creativity 9.4, content 7. He
-believes the ceiling is held back by tools (no Blender, little research reach). Raise it with real 3D craft, not decoration.
+Day on 2 Dec 2026 scored 7.61; from 15 Nov to 4 Dec 2026 winners scored 7.26 to 7.51). **Score on the jury's scale, never
+on a private one:** the 9s given for v6 were on my own scale and misled him. My jury-scale guess for v6.1 was about 7.5; his
+phones said otherwise (not right, laggy). Usability (30%) includes smoothness on a phone: a lagging page cannot win.
+
+**What the winners share (researched 2026-12-04):** one world carried from the first screen to the last ("the medium as the
+theme": VHS for Arc's Portfolio, a print shop with a press and a lanyard for Carter Ogunsola, analog textures for Garcy
+Studio), designed page transitions, a designed 404. A lanyard badge is now a seen trope (Carter Ogunsola, SOTD 19 Nov 2026).
 
 ## 4. Hard rules
+
+**Performance budget (new, 2026-12-04; tighten it with real-phone numbers):**
+- One WebGL canvas for the whole page, one render loop, one scene graph. Never two WebGL scenes at once.
+- 60 frames a second while scrolling on his Galaxy S22 Ultra (Android Chrome) and his iPhone 12 (Chrome on WebKit). Measured on
+  the phones, not this PC. This PC's RTX 3050 says nothing about a phone.
+- No CSS 3D with dozens of layers, no big blurred shadows on moving layers, never animate an inherited CSS variable on many
+  elements. Write to the DOM only what changed. Stop every loop when nothing moves.
+- Pixel ratio capped (2 at most, lower under load). Lighting baked in Blender wherever the light does not move.
+- JavaScript: no more than 267 KB at load and 294 in total (measured live; local reads about 9 KB less).
 
 - Ask before: spending money, accounts, contacting anyone, deleting anything, upgrading the framework.
   A yes covers only what it names. Free tools: he said on 2026-12-03 that downloading what is needed is fine; still say
@@ -161,6 +177,11 @@ plain messages, answer first, what works, how it was proved, what is weak. Never
 - What he likes: things you can touch and play with, real physics, colour, short pages, short plain descriptions,
   his character. What he dislikes: slideshows, rosters, lists, long scrolling, anything that looks templated or like a
   collage.
+- **He judges by feel, on his phones, in motion.** A page that passes every test on this PC can still be "not right" and
+  "laggy" in his hand. Pictures on a PC monitor and contact sheets are not his view. Get his phones into the loop early.
+- His phones: iPhone 12 (Chrome, Apple's engine) and Samsung Galaxy S22 Ultra (Android Chrome). Android found lag iOS hid.
+- He gives the problem, not the fix, and wants it invented better than he imagined. He said "go" fast when the plan was clear
+  and visual (stills with the words laid on top, at phone size).
 
 ## 9. Skills and tools
 
@@ -181,8 +202,14 @@ variable font thin, and shows WebGL black in screenshots (the tool reads the can
   `blender.exe --online-mode <file.blend>`. The add-on listens on 127.0.0.1:9876 one second after start. Tools: run Python,
   scene and object summaries, window and area screenshots, viewport render, background Blender for a file, docs search.
 - **Background renders (the workhorse, repeatable):** `blender.exe -b --factory-startup --python <script.py> -- <args>`.
-  Scripts live in `.qc/tools/blender/`; `proof.py` reads `public/hero/wordmark.bin.gz` and renders the chrome word.
-  Scripts that make site assets should move to `scripts/blender/` (tracked) when they become real.
+  Site pipelines live in `scripts/blender/` (tracked): `studio.py` (render setup, studio light from a Poly Haven light map seen
+  only in reflections, fading reflection floor, soft light bars, the wordmark from the SVG with real bevels), `props.py` (five
+  objects modelled in code), `yours_export.py` (light geometry + lit-sphere material sheet for three.js), `yours_still.py`.
+  Experiments live in `.qc/tools/blender/` (`kind_*.py`, `mock.py` lays the page's words over a 1170x2532 render).
+- Free studio light maps (Poly Haven, CC0) are in `.qc/raw/hdri/` (studio_small_09, studio_small_08, brown_photostudio_02,
+  photo_studio_loft_hall). gltf-transform was approved (free) but not needed yet: our own compact format was smaller.
+- What Blender can do for the web that we have not used yet: bake lighting into textures (Cycles light at almost no phone
+  cost), shape keys and baked rigid-body animation exported as data, real modelling (not code primitives) for hero objects.
 - Cycles uses OptiX on the RTX 3050 (6 GB). The HIP warning in the log is harmless (that is for AMD cards).
 
 **Also available:** Higgsfield (paid credits, his yes first; no generated face), chrome-devtools and Playwright MCPs, context7
@@ -196,4 +223,13 @@ for current docs. The 21st.dev server in `.mcp.json` lost its key (December). `R
 4. Prove with tools on localhost, the network address, WebKit and live. Count rows, look at the pictures.
 5. Be your own harshest reviewer: name what is weak before he does, and correct yourself the moment a number was wrong.
 6. Write every surprise into LEARNINGS.md the moment it happens, not at the end. Keep this file's section 1 and 2 true.
-7. End with: what works, how it was proved, what is weak, honest scores, one clear question.
+7. End with: what works, how it was proved, what is weak, honest scores (jury scale), one clear question.
+8. **Design the whole page as one world before any section.** Session 6 and 7 invented section by section; the result read
+   as a collage. Write the world, the material language and the camera path first, then fit the story into it.
+9. **Set the performance budget before the design, from real phone numbers.** Design to the budget, not the PC.
+10. **Get his phones into the loop on day one** (USB debugging for the S22, ?fps=1 for the iPhone). Never call smoothness
+    proven without them.
+11. **Research reach:** look at the winners' live sites in the browser (scroll them, read their tech), not only their
+    Awwwards pages. Research the craft (how the best do baked lighting, single-canvas scroll worlds, mobile budgets).
+12. **Keep him in the chat, not in dialogs:** report in chat, ask in plain text with numbered options (the question box hid an
+    update once).
