@@ -1,11 +1,18 @@
-import { Table } from "@/components/table/table";
+import dynamic from "next/dynamic";
+import { Hero } from "@/components/hero/hero";
 
-// The whole home page is one pinball table: my name on the backglass, my face behind it, five targets for five
-// projects, the last target for yours, the flippers to play, and the plunger back to the start.
+// In the server HTML like everything else, but woken up in their own time, so the
+// opening is not held up by what is below it.
+const Spiral = dynamic(() => import("@/components/sections/spiral").then((m) => m.Spiral));
+const Yours = dynamic(() => import("@/components/sections/yours").then((m) => m.Yours));
+
 export default function Home() {
   return (
     <main id="main">
-      <Table />
+      <Hero />
+      <Spiral />
+      {/* the end: five things I made around the empty o, then through it to the start */}
+      <Yours />
     </main>
   );
 }

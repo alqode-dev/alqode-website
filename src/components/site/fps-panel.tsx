@@ -2,16 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Stats = { dpr: number; w: number; h: number; calls: number; tris: number };
+type Stats = { dpr: number; particles: number; rung: number; rungs: number; locked: boolean; mean: number; width: number; height: number };
 type Row = { n: number; sum: number; worst: number; slow: number };
 
-const PARTS = ["opening", "face", "down", "work", "yours", "loop"] as const;
+const PARTS = ["opening", "forming", "zoom", "photo", "card", "projects", "yours", "dive"] as const;
 
-/** Which part of the pinball page is on screen now, from the table's own story position. */
+/** Which part of the page is on screen now. */
 function part(): (typeof PARTS)[number] {
-  const st = (window as { tableStats?: () => { u: number } | undefined }).tableStats?.();
-  const u = st ? st.u : scrollY / innerHeight;
-  return u < 0.9 ? "opening" : u < 2 ? "face" : u < 2.6 ? "down" : u < 4.55 ? "work" : u < 5.4 ? "yours" : "loop";
+  const hero = document.getElementById("top");
+  const mid = innerHeight / 2;
+  const box = (id: string) => document.getElementById(id)?.getBoundingClientRect();
+  const d = box("loop");
+  if (d && d.top < innerHeight) return "dive";
+  const y = box("contact");
+  if (y && y.top < mid) return "yours";
+  const w = box("work");
+  if (w && w.top < mid) return "projects";
+  const v = hero ? -hero.getBoundingClientRect().top / innerHeight : 0;
+  return v < 0.1 ? "opening" : v < 0.7 ? "forming" : v < 1.56 ? "zoom" : v < 2.1 ? "photo" : "card";
 }
 
 export function FpsPanel() {
@@ -53,12 +61,12 @@ export function FpsPanel() {
         shown = now;
         where = part();
         const avg = recent.reduce((a, b) => a + b, 0) / Math.max(1, recent.length);
-        const s = (window as { tableStats?: () => Stats | undefined }).tableStats?.();
+        const s = (window as { heroStats?: () => Stats | undefined }).heroStats?.();
         const lines = [
           `${Math.round(1000 / avg)} fps now, screen ${Math.round(1000 / tick)} Hz`,
           `slowest frame ${Math.round(worst)} ms`,
-          s ? `${s.w} x ${s.h}, sharpness ${s.dpr} of ${devicePixelRatio}` : "3D not started",
-          s ? `${s.calls} draws, ${Math.round(s.tris / 1000)}k triangles` : "",
+          s ? `${s.width} x ${s.height}, sharpness ${s.dpr} of ${devicePixelRatio}` : "3D not started",
+          s ? `${s.particles.toLocaleString("en-ZA")} particles, step ${s.rung + 1} of ${s.rungs}${s.locked ? ", rate capped by the phone" : ""}` : "",
           ...PARTS.filter((k) => rows.current[k]).map((k) => {
             const r = rows.current[k];
             return `${k} ${Math.round((1000 * r.n) / r.sum)} fps, worst ${Math.round(r.worst)} ms, late ${Math.round((100 * r.slow) / r.n)}%`;
