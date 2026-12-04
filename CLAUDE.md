@@ -140,7 +140,10 @@ captures. Read `.qc/README.md`. Run against localhost, the network address AND t
 - **v6.1 localhost (the new end, 2026-12-04):** 30 of 30 size rows; 17 of 17 hands-on rows (`yours-touch.mjs`: throws, swipe-up
   scrolls, tap label and link, floor hop, WhatsApp text, mouse knock and throw); dive and loop at 390x844, 360x640, 768x1024,
   844x390, 1440x900 all end at scrollY 0 with no errors; WebKit live; keyboard, reduced motion, no JS, no WebGL pass.
-  JavaScript 256 KB at load, 269 after reaching the last section. 8.1 phone screens (v6 9.2).
+  JavaScript 256 KB at load, 269 after reaching the last section. 8.35 phone screens (v6 9.2). Lighthouse home 80 (one run,
+  noisy), cases 96 and 99, accessibility 100, SEO 100.
+- **v6.1 on the Vercel preview (closest to live, analytics included):** 17 of 17 hands-on rows, dive and loop clean, JavaScript
+  265 KB at load (limit 267: only 2 KB to spare) and 278 after the last section (limit 294).
 - **v6 localhost:** 30 of 30 size rows clean; footer, mouse, card pull, spiral, contact, loop (wheel and swipes), keyboard,
   reduced motion, no JavaScript, no WebGL, network address and WebKit all pass. Lighthouse 82 to 91 (noisy), accessibility 100,
   SEO 100, best practices 96 (a local-only 404). Main content 2.7 to 2.8s simulated, 0.74 to 1.1s in the throttled test.
