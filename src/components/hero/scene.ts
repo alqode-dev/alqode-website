@@ -404,142 +404,6 @@ export async function createScene(opts: {
   simScene.add(new Mesh(new PlaneGeometry(2, 2), sim));
   const simCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  // ------------------------------------------------------- another word to spell
-  // The same particles can spell whatever a visitor types. When the word changes,
-  // one pass rewrites every particle's offset so it starts exactly where it is
-  // and the springs carry it to its new place.
-  const seeds = home.image.data as unknown as Float32Array;
-  // made the first time they are needed, so they cost nothing while the page loads
-  let nameTex: DataTexture[] = [];
-  let picks = new Float32Array(0);
-  const readyNames = () => {
-    if (nameTex.length) return;
-    picks = new Float32Array(SIDE * SIDE * 2);
-    for (let i = 0, n = 12345; i < picks.length; i++) {
-      n = (n * 16807) % 2147483647;
-      picks[i] = n / 2147483647;
-    }
-    nameTex = [0, 1].map(() => {
-      const t = new DataTexture(seeds.slice(), SIDE, SIDE, RGBAFormat, FloatType);
-      t.minFilter = t.magFilter = NearestFilter;
-      t.needsUpdate = true;
-      return t;
-    });
-  };
-  let nameAt = 0;
-  let spelled = "";
-  let ink = 1; // how much there is to fill, next to {alqode}
-  let inkRef = 0;
-  let word: "mark" | "name" = "mark";
-  const rebase = new ShaderMaterial({
-    glslVersion: GLSL3,
-    depthTest: false,
-    depthWrite: false,
-    uniforms: { uState: { value: null as Texture | null }, uOld: { value: home as Texture }, uNew: { value: home as Texture }, uShare: shared.uShare, uKick: { value: 0 } },
-    vertexShader: "out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader: /* glsl */ `
-      precision highp float;
-      in vec2 vUv; out vec4 outState;
-      uniform sampler2D uState, uOld, uNew; uniform float uShare, uKick;
-      float rr(float s, float k){ return fract(sin(s * 127.1 + k * 311.7) * 43758.5453); }
-      void main(){
-        vec4 s = texture(uState, vUv); vec4 a = texture(uOld, vUv); vec4 b = texture(uNew, vUv);
-        float seed = fract(b.w);
-        if (rr(seed, 1.0) <= uShare) s.xy += a.xy - b.xy;
-        float an = rr(seed, 12.0) * 6.2831;
-        vec2 out2 = normalize(b.xy + 1e-4 + 0.4 * vec2(cos(an), sin(an)));
-        s.zw += out2 * uKick * (0.4 + rr(seed, 13.0));
-        outState = vec4(clamp(s.xy, vec2(-3.0), vec2(3.0)), clamp(s.zw, vec2(-6.0), vec2(6.0)));
-      }`,
-  });
-  const rebaseScene = new Scene();
-  rebaseScene.add(new Mesh(new PlaneGeometry(2, 2), rebase));
-  const moveTo = (to: Texture, kick: number) => {
-    if (!canSim) {
-      shared.uHome.value = to as DataTexture;
-      return;
-    }
-    rebase.uniforms.uState.value = simA.texture;
-    rebase.uniforms.uOld.value = shared.uHome.value;
-    rebase.uniforms.uNew.value = to;
-    rebase.uniforms.uKick.value = kick;
-    renderer.setRenderTarget(simB);
-    renderer.render(rebaseScene, simCam);
-    renderer.setRenderTarget(null);
-    [simA, simB] = [simB, simA];
-    shared.uHome.value = to as DataTexture;
-  };
-  const inkCanvas = document.createElement("canvas");
-  /** Put a place in the text for every particle. ratio is the room's height over its width. */
-  const spell = (text: string, family: string, ratio: number) => {
-    readyNames();
-    const cw = 900;
-    const ch = Math.round(cw * ratio);
-    inkCanvas.width = cw;
-    inkCanvas.height = ch;
-    const x = inkCanvas.getContext("2d", { willReadFrequently: true });
-    if (!x) return false;
-    // long names take two lines, split at the space nearest the middle
-    let lines = [text];
-    if (text.length > 11 && text.includes(" ")) {
-      const mid = text.length / 2;
-      let cut = -1;
-      for (let i = text.indexOf(" "); i > 0; i = text.indexOf(" ", i + 1)) if (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid)) cut = i;
-      lines = [text.slice(0, cut), text.slice(cut + 1)];
-    }
-    const font = (px: number) => `700 ${px}px ${family}`;
-    x.font = font(100);
-    const wide = Math.max(...lines.map((l) => x.measureText(l).width));
-    const n = lines.length;
-    const braceSize = n === 1 ? 108 : 100 * n * 0.98;
-    x.font = font(braceSize);
-    const bw = x.measureText("{").width;
-    const gap = 6;
-    const total = wide + (bw + gap) * 2;
-    const k = Math.min((cw * 0.985) / total, (ch * 0.94) / (n === 1 ? 122 : 100 * n * 1.02));
-    x.setTransform(k, 0, 0, k, cw / 2, ch / 2);
-    x.textBaseline = "alphabetic";
-    x.textAlign = "center";
-    x.fillStyle = "#ffffff";
-    x.font = font(100);
-    lines.forEach((l, i) => x.fillText(l, 0, (i - (n - 1) / 2) * 98 + 30));
-    x.fillStyle = "#00ff00";
-    x.font = font(braceSize);
-    const by = n === 1 ? 32 : braceSize * 0.31;
-    x.fillText("{", -total / 2 + bw / 2, by);
-    x.fillText("}", total / 2 - bw / 2, by);
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    const px = x.getImageData(0, 0, cw, ch).data;
-    const on = (i: number, j: number) => i >= 0 && j >= 0 && i < cw && j < ch && px[(j * cw + i) * 4 + 3] > 128;
-    const all: number[] = [];
-    const rim: number[] = [];
-    // column by column, so a particle keeps its place along the word as it grows
-    for (let i = 0; i < cw; i++)
-      for (let j = 0; j < ch; j++)
-        if (on(i, j)) {
-          all.push(j * cw + i);
-          if (!on(i - 2, j) || !on(i + 2, j) || !on(i, j - 2) || !on(i, j + 2)) rim.push(j * cw + i);
-        }
-    if (!all.length) return false;
-    ink = all.length / (cw * cw);
-    nameAt = 1 - nameAt;
-    const tex = nameTex[nameAt];
-    const out = tex.image.data as unknown as Float32Array;
-    for (let i = 0; i < SIDE * SIDE; i++) {
-      const u0 = picks[i * 2];
-      const list = rim.length && picks[i * 2 + 1] < 0.34 ? rim : all;
-      const q = list[Math.min(list.length - 1, Math.floor(u0 * list.length))];
-      const jx = ((i * 7919) % 101) / 101;
-      const jy = ((i * 104729) % 103) / 103;
-      out[i * 4] = (((q % cw) + jx) / cw) * 2 - 1;
-      out[i * 4 + 1] = (0.5 - (Math.floor(q / cw) + jy) / ch) * 2 * ratio;
-      out[i * 4 + 2] = (((i * 31) % 97) / 97 - 0.5) * 0.07;
-      out[i * 4 + 3] = (seeds[i * 4 + 3] % 1) + (px[q * 4] < 128 ? 2 : 0);
-    }
-    tex.needsUpdate = true;
-    return true;
-  };
-
   const dustGeo = new BufferGeometry();
   dustGeo.setAttribute("position", new BufferAttribute(new Int8Array(SIDE * SIDE * 3), 3));
   const dustMat = new ShaderMaterial({
@@ -658,7 +522,6 @@ export async function createScene(opts: {
     dustMat.uniforms.uPx.value = Math.max(1, px * dpr);
     gain = (small ? 0.5 * (box.w / 376) ** 2 * 1.02 : 0.78) * ((SIDE * SIDE) / drawn) ** 0.85;
     // a short word has less to fill, and would burn
-    if (word === "name" && inkRef) gain *= Math.min(1.25, Math.max(0.4, ink / inkRef));
   };
   applySize();
   camera.position.z = 4;
@@ -835,8 +698,7 @@ export async function createScene(opts: {
       sim.uniforms.uOn.value = ptr.on * (1 - s);
       sim.uniforms.uR.value = (ptr.onT ? 1 : 0.6) * (phone ? 0.24 : 0.24);
       sim.uniforms.uDt.value = dt;
-      // typed letters should land quickly, the opening may drift
-      sim.uniforms.uHold.value = word === "name" ? 0.42 : clamp(s * 2);
+      sim.uniforms.uHold.value = clamp(s * 2);
       renderer.setRenderTarget(simB);
       renderer.render(simScene, simCam);
       renderer.setRenderTarget(null);
@@ -897,29 +759,10 @@ export async function createScene(opts: {
       win.uniforms.uHas.value = 1;
       renderer.initTexture(tex);
     },
-    /** Which word the particles spell, and where on the stage. */
-    use(which: "mark" | "name", b: Box) {
+    /** Where on the stage the word is drawn. */
+    use(b: Box) {
       box = b;
-      if (which !== word) {
-        word = which;
-        if (which === "name") readyNames();
-        moveTo(which === "mark" ? home : nameTex[nameAt], 0);
-      }
       applySize();
-    },
-    /** Spell what a visitor typed. */
-    name(text: string, family: string, ratio: number) {
-      const key = text + ratio.toFixed(3);
-      if (key === spelled) return;
-      if (!inkRef && spell("alqode", family, 0.6)) inkRef = ink;
-      if (!spell(text, family, ratio)) return;
-      spelled = key;
-      applySize();
-      if (word === "name") moveTo(nameTex[nameAt], 0.25);
-    },
-    /** Everything flies outwards, and comes home. */
-    burst() {
-      moveTo(shared.uHome.value, 3.4);
     },
     get stats() {
       return { dpr, particles: drawn, rung, rungs: ladder.length, locked, mean, width: canvas.width, height: canvas.height };
@@ -927,8 +770,7 @@ export async function createScene(opts: {
     dispose() {
       geometry.dispose();
       dustGeo.dispose();
-      for (const m of [chrome, win, glowMat, dustMat, sim, rebase]) m.dispose();
-      for (const t of nameTex) t.dispose();
+      for (const m of [chrome, win, glowMat, dustMat, sim]) m.dispose();
       for (const x of [env, simA, simB]) x.dispose();
       home.dispose();
       (win.uniforms.uMap.value as Texture | null)?.dispose();

@@ -16,6 +16,7 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Falling footer pieces trapped inside the footer box | he wants to throw them across the whole screen |
 | Long pages, pointless scrolling | repeated since v2 |
 | The budget slider as the contact section | "the only thing that breaks this website" |
+| Particles spelling the visitor's name as the contact section (v6) | "looks like the same concept we did in the starting". Second strike on the contact section: change the KIND, not the paint |
 | Words that say his work breaks | "our stuff never breaks, it only improves" |
 | The flat hand of cards | "a bit average", replaced by the spiral |
 | Capabilities as any roster: list, bento grid, selector, stack, layer slab (v4, five attempts) | the format, not the styling |
@@ -24,6 +25,19 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | MODULE.X :: ONLINE labels, spine line, custom cursor, tech chips, logo walls, boot loader | noise |
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
+
+## 2026-12-04, session 7: the new end, built after his "go"
+- Three kinds made as Blender stills; "Yours is next" won: five objects, one per project, around the empty emerald glass "o".
+  Killed: "Make room" (falling chrome letters, empty glass braces: the logo again, and a falling-letters trope) and "The
+  message" (a glass speech bubble: a stock icon). The bubble's idea of a message flying to my name became the dive.
+- The loop is a dive through the empty o: you enter the site through the o and leave through the o.
+- The contact section, the name typing and the falling-pieces footer are gone. The footer is one slim line under the button.
+- Copy: "Now let's do yours." / "Five of mine. The empty one is yours." (a draft) / WhatsApp: "Hi Hamdaan, I have seen your work
+  on alqode.com. Let's do mine: ".
+- Real 3D from Blender, drawn with lit-sphere materials and my own small physics instead of a physics library: lighter, and
+  the scene draws only while something moves. No physics or loader library was added.
+- Unused files now: `sections/talk.tsx`, `site/footer.tsx`, `site/gravity.ts` (plus `hand.tsx`, `configurator.tsx`). Deleting
+  them needs his yes.
 
 ## 2026-12-04, session 7: Blender
 - He left the choice of tools to me ("whichever you think is best, take your time and research").
@@ -34,6 +48,9 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 - His yes (plain chat): push the branch `v6-loop` for a Vercel preview (not `main`), Poly Haven light maps, gltf-transform.
   Paid phone testing (BrowserStack) left out for now.
 - His direction: Blender is not only for the brand. "We can create a lot of things with 3D." He trusts the design calls.
+- His verdict on the v6 preview: opening, portal, card and spiral are fine. The contact section repeats the opening and must
+  change; everything from there to the footer needs attention, as proper 3D. "We need to create a loop. The best loop."
+  Responsiveness is left to me; "take your time". He did not paste the ?fps=1 numbers yet.
 
 ## 2026-12-03, v5.1 choices (built after his "go")
 - Opening: smaller headline and wordmark, one button, "See the work" as a link. The zoom keeps its speed in screens.

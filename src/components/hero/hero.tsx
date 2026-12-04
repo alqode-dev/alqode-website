@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
-import { MSG, NAME_HINT } from "@/lib/site";
+import { MSG } from "@/lib/site";
 import { Mark } from "@/components/ui/mark";
 import { WaIcon, WaLink } from "@/components/ui/wa-link";
 import { Lanyard } from "./lanyard";
@@ -89,13 +89,10 @@ export function Hero() {
     let trackTop = 0;
     let travel = 1;
     // where the other sections that borrow this stage begin, in page pixels
-    const at = { work: 1e9, talk: 1e9, foot: 1e9, loop: 1e9, max: 1e9 };
+    const at = { work: 1e9, loop: 1e9, max: 1e9 };
     let vh = innerHeight;
     let zone = "";
     let heroBox: Box = { cx: 0, cy: 0, w: 1 };
-    let talkBox: Box | null = null;
-    let talkRatio = 0.5;
-    let word = NAME_HINT;
     let endSince = 0;
     let fingers = 0;
     let drawn = false;
@@ -116,14 +113,8 @@ export function Hero() {
         return e ? e.getBoundingClientRect().top + window.scrollY : 1e9;
       };
       at.work = top("work");
-      at.talk = top("talk");
-      at.foot = top("contact");
       at.loop = top("loop");
       at.max = document.documentElement.scrollHeight - vh;
-      const room = document.querySelector(".talk-dust")?.getBoundingClientRect();
-      const pin = document.querySelector(".talk-pin")?.getBoundingClientRect();
-      talkBox = room && pin && room.width ? { cx: room.left - s.left + room.width / 2, cy: room.top - pin.top + room.height / 2, w: room.width } : null;
-      if (room && room.width) talkRatio = room.height / room.width;
       // the card's resting place, from layout (its transform does not count)
       const ph = photo.current!;
       const cx = card.offsetLeft + card.offsetWidth / 2;
@@ -150,19 +141,14 @@ export function Hero() {
       f.style.height = `${fly.h}px`;
       f.style.borderRadius = `${10 / fly.s}px`;
       heroBox = { cx: b.left - s.left + b.width / 2, cy: b.top - s.top + b.height / 2, w: b.width };
-      return { w: s.width, h: s.height, box: zone === "talk" && talkBox ? talkBox : heroBox };
+      return { w: s.width, h: s.height, box: heroBox };
     };
 
-    const family = getComputedStyle(document.body).fontFamily;
-    const spellNow = () => scene?.name(word || NAME_HINT, family, talkRatio);
     const enter = (z: string) => {
       zone = z;
       st.dataset.zone = z;
       if (!scene) return;
-      if (z === "talk" && talkBox) {
-        spellNow();
-        scene.use("name", talkBox);
-      } else if (z === "hero" || z === "loop") scene.use("mark", heroBox);
+      if (z === "hero" || z === "loop") scene.use(heroBox);
     };
 
     const hang = () => {
@@ -178,9 +164,8 @@ export function Hero() {
       const y = window.scrollY;
       vh = innerHeight; // phones change this as their toolbar folds away
       const inLoop = frozen === null && y + vh > at.loop;
-      const inTalk = !inLoop && frozen === null && y + vh > at.talk && y < at.foot;
-      const inHero = !inLoop && !inTalk && (frozen !== null || y < at.work);
-      const z = inLoop ? "loop" : inTalk ? "talk" : inHero ? "hero" : "off";
+      const inHero = !inLoop && (frozen !== null || y < at.work);
+      const z = inLoop ? "loop" : inHero ? "hero" : "off";
       if (z !== zone) enter(z);
       if (z === "off") return; // another section covers the stage
 
@@ -188,7 +173,7 @@ export function Hero() {
       const v = z === "hero" ? p * LENGTH : 0;
       // the loop: how far the dust has gathered itself back into the word
       const e = z === "loop" ? clamp((y + vh - at.loop) / Math.max(1, at.max + vh - at.loop)) : 0;
-      const gather = z === "loop" ? smooth(0.1, 0.86, e) : z === "talk" ? smooth(0.45, 1, (y + vh - at.talk) / vh) : 1;
+      const gather = z === "loop" ? smooth(0.1, 0.86, e) : 1;
 
       const first = z === "loop" ? smooth(0.7, 0.985, e) : 1 - smooth(0.05, 0.23, v);
       if (copy.current) {
@@ -197,7 +182,7 @@ export function Hero() {
         copy.current.style.pointerEvents = first < 0.4 ? "none" : "";
       }
       if (mast.current) mast.current.style.opacity = String(z === "loop" ? first : 1 - smooth(0.72, 0.88, v));
-      if (z === "talk" || z === "loop") {
+      if (z === "loop") {
         if (scene) {
           scene.render({ solid: 0, ignite: 0, portal: 0, light: 0, gather }, now - t0);
           if (!drawn) {
@@ -205,7 +190,7 @@ export function Hero() {
             st.dataset.live = "true";
           }
         }
-        if (z === "loop") turn(e, now);
+        turn(e, now);
         return;
       }
       if (beat.current) {
@@ -395,16 +380,9 @@ export function Hero() {
     card.addEventListener("touchcancel", onTouchEnd);
 
     raf = requestAnimationFrame(loop);
-    const onName = (e: Event) => {
-      word = (e as CustomEvent<string>).detail;
-      if (zone === "talk") spellNow();
-    };
-    const onBurst = () => scene?.burst();
     const onFinger = (e: TouchEvent) => {
       fingers = e.touches.length;
     };
-    addEventListener("dust-name", onName);
-    addEventListener("dust-burst", onBurst);
     for (const t of ["touchstart", "touchend", "touchcancel"] as const) addEventListener(t, onFinger, { passive: true });
     addEventListener("pointermove", onMove, { passive: true });
     addEventListener("pointerdown", onMove, { passive: true });
@@ -470,8 +448,6 @@ export function Hero() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       root.classList.remove("dust");
-      removeEventListener("dust-name", onName);
-      removeEventListener("dust-burst", onBurst);
       for (const t of ["touchstart", "touchend", "touchcancel"] as const) removeEventListener(t, onFinger);
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerdown", onMove);

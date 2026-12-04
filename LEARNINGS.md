@@ -126,6 +126,37 @@ This repository is public: no secrets, no private client detail.
 - A big glossy floor turns into a grey table top at grazing angles. Fade it into the void past the word.
 - The baked web mesh is tessellated for particles. Its bevel highlights wobble at full HD. For renders and models, build the
   word from the SVG in Blender with a real bevel.
+- **The SVG import keeps the logo's own dark fill as a material.** Every new material went into a second, unused slot and the
+  letters rendered black. Clear the material slots after converting the curves.
+- **A Cycles point light with a radius is a visible glowing ball.** A small light inside the "o" blocked the view through it
+  for three renders. Hide lights from the camera (`visible_camera = False`) when they sit in the shot.
+- **The exact Boolean on an open plane leaves the cutter's bottom cap behind** as a hidden disc. A ray cast found it in one
+  try after three blind renders: cast a ray before guessing. Use the `FLOAT` solver for holes in flat floors.
+- Blender 5.3 moved caustics flags to `object.cycles.is_caustics_*`. Ask the live Blender through the connector (dir() on the
+  object) when the docs search finds nothing; Cycles settings are not in the bundled docs.
+- Portrait cameras: set `sensor_fit = "HORIZONTAL"`, or the lens is measured on the tall side and the phone frame crops.
+- Judge kinds at phone size with the words laid on top (`.qc/tools/blender/mock.py`). The first composition of each kind was
+  too small in the frame; a phone shows a 3D scene in its middle third only.
+
+## The new end (v6.1, 2026-12-04)
+- **A hole in a canvas is the cheapest portal.** One disc writing transparent pixels (NoBlending) lets the fixed stage behind
+  show through, so the loop needs no second render of the opening and no cross-fade. Check the hand-over by geometry (do the
+  four screen corners fall inside the hole?), not by a guessed scroll value.
+- **An additive glow over the hole washes the whole screen green** once the camera is close. Fade glows before the camera gets there.
+- **A near plane can paint the screen solid:** if the camera passes the hole's plane, the hole is clipped and the opaque clear
+  colour covers the opening. Hide the canvas once the hole covers the screen, and stop the descent above the plane.
+- **A rectangle is the wrong play area for a tilted camera.** The floor on screen is a trapezoid; the narrow front edge squeezed
+  every object into the middle. Use the screen's side edges as lines on the floor.
+- **A fast mouse jumps 60 px between readings** and skips over small objects. Test the whole segment since the last reading.
+- **Fading words with scroll can create a ghost button for keyboards.** Focusing the button nudged the page into the dive and it
+  sat at 31%. `:focus-within` forces it back. The keyboard row in interactions.mjs caught it.
+- **`min-height` on a sticky screen hides its own bottom** on a sideways phone (512 px pin in a 390 px view): the button could
+  never be reached. widths.mjs caught it; drop the min-height on short screens.
+- **Two WebGL scenes at once are a cost to avoid.** At rest, the hole showed the opening's dust because the loop zone started one
+  pixel past the section. A short pause before the dive keeps the opening asleep while people play.
+- A material number per corner plus one sheet of lit spheres from Blender (matcaps) gave Cycles-like gold, glass and plastic for
+  a 30 KB picture and a 29 KB model file. Clear plastic must show only its highlights, or it hides what is inside.
+- Removing unused code from the opening saved 1 to 2 KB. The budget at load is tight (256 KB here, about 265 live).
 
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.

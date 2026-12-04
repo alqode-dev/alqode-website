@@ -33,6 +33,8 @@ export const MSG = {
   hero: "Hi Hamdaan, I found you on alqode.com. I would like to talk about: ",
   bar: "Hi Hamdaan, I am on alqode.com. I would like to talk about: ",
   footer: "Hi Hamdaan, I have looked at your work on alqode.com. I need help with: ",
+  // answers the last section's line, "Now let's do yours."
+  yours: "Hi Hamdaan, I have seen your work on alqode.com. Let's do mine: ",
 };
 
 // Whole rands with a thin gap, the South African way: R4 000

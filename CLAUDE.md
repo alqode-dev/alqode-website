@@ -8,8 +8,10 @@ Last updated 2026-12-04, close of the v6 session. **This repository is public: n
 ## 1. Where things stand
 
 - **Live: v5.1** on https://www.alqode.com since 2026-12-03, `main` at 3c46bea (share image "through the o", his choice).
-- **Built, tested on this PC, NOT live: v6** on branch `v6-loop`, head 1a972db, 3 commits ahead of `main` (includes the lighter
-  build 2c2434c). He has not seen v6 yet. Publishing needs his named yes, with the exact target.
+- **Built, tested on this PC, NOT live: v6.1** on branch `v6-loop` (pushed; Vercel preview at
+  `alqode-website-git-v6-loop-alqodes-projects.vercel.app`, behind Vercel login: make a 23-hour share link with the Vercel
+  connector, `get_access_to_vercel_url`). v6.1 = v6 with the new end "Yours is next" and the dive through the o.
+  Publishing to alqode.com needs his named yes.
 - **Rollback:** v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or the previous deployment in Vercel. About a minute.
 - Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
 - **Blender 5.3 is installed and connected (2026-12-04, session 7).** Official Blender Lab connector, proven end to end; first
@@ -19,7 +21,9 @@ Last updated 2026-12-04, close of the v6 session. **This repository is public: n
 
 1. ~~Connect Blender~~ (connected and proven 2026-12-04). Claude Code needs one restart (`/exit`, `claude --continue`) for the
    Blender tools to appear natively; until then `.qc/tools/blender/mcp_check.py` drives the connector directly.
-2. **He looks at v6** on his iPhone. Best path: push `v6-loop` as a branch (not `main`) so Vercel builds a private preview
+2. **NOW: he reviews v6.1 on the preview link.** He said "go" to "Yours is next"; it is built and tested on this PC (section 7).
+   Collect all his edits, then ask: alqode.com now, or not yet. The ?fps=1 numbers from his phone are still missing.
+3. (done 2026-12-04) **He looks at v6** on his iPhone. Best path: push `v6-loop` as a branch (not `main`) so Vercel builds a private preview
    address he can open anywhere. Pushing a branch is still a push: ask, naming the branch. Then collect ALL his edits.
 3. **Raise the 3D craft with Blender** where it shows most: share image and case images rendered in Cycles; a modelled chrome
    wordmark, ID card, clip and lanyard exported as GLB for three.js; real materials. Keep three.js for anything that moves
@@ -64,10 +68,9 @@ believes the ceiling is held back by tools (no Blender, little research reach). 
 | 3 | Portal | camera flies through the "o", his face framed in the ring grows to fill the screen | same |
 | 4 | ID card | photo, card and strap pull back as one picture; pull it (elastic strap), tap to flip, swipe up scrolls | `hero/lanyard.ts` |
 | 5 | Spiral | five projects and their screens on a corkscrew; scroll or drag turns it, the room takes the colour, distance is fog | `sections/spiral.tsx` |
-| 6 | Contact | "Now let's do yours." The particles spell the business name as it is typed; WhatsApp gets the message | `sections/talk.tsx` |
-| 7 | Footer | phone: tap, pieces drop, throw them. PC: the mouse knocks them, faster is higher, never off the screen | `site/footer.tsx`, `site/gravity.ts` |
-| 8 | Loop | dust gathers back into {alqode} and the page is quietly at its start again | `turn()` in `hero/hero.tsx` |
-| + | Bar | Work, Contact, Message me. Steps aside at the opening, contact and footer | `site/bar.tsx` |
+| 6 | Yours is next | "Now let's do yours." Five Blender objects, one per project (boba, ring, trophy, bell, stamp), around the empty emerald glass "o". Flick or throw them (phone), knock or throw them (mouse), tap one for its project and case link, tap the floor and they hop. One WhatsApp button, one slim footer line | `sections/yours.tsx`, `yours/scene.ts` |
+| 7 | Loop | scroll on: the camera dives into the o. Its opening is a real hole in the canvas; behind it the opening of the page gathers itself, so the end is the start to the pixel and `turn()` jumps to the top | `yours/scene.ts` `dive()`, `turn()` in `hero/hero.tsx` |
+| + | Bar | Work, Contact, Message me. Steps aside at the opening and the last section | `site/bar.tsx` |
 | + | Cases | `/work/[slug]`, card grows into the page (View Transitions) | `app/work/[slug]`, `site/view-nav.tsx` |
 | ? | Read-out | `/?fps=1`, hidden, separate download | `site/fps.tsx`, `site/fps-panel.tsx` |
 
@@ -78,10 +81,20 @@ copy out .05 to .23, condenses .10 to .54, beat text in .19 to .32 and out .66 t
 face hand-over 1.515 to 1.575, badge pulls back 1.62 to 2.12, words 2.08 to 2.32. `?p=0..1` freezes it (p = v / 2.55).
 
 ### How the hard parts work
-- **One fixed stage:** `.hero-stage` is fixed to the screen and the page slides over it. `data-zone` says who is using it: hero, talk,
-  loop or off. Sections that must hide it need a background and `z-index: 1`.
-- **Spelling a name:** `scene.name()` draws the text to a canvas and gives every particle a place; `moveTo()` rewrites offsets in one
-  pass, so the springs carry each particle from the old word to the new. `gather` 0 to 1 is the swarm becoming the word.
+- **One fixed stage:** `.hero-stage` is fixed to the screen and the page slides over it. `data-zone` says who is using it: hero,
+  loop or off. Sections that must hide it need a background and `z-index: 1`. The last section is transparent on purpose.
+- **The last section (yours/scene.ts):** its own small WebGL canvas, sticky, as tall as the stage (lvh). Objects carry a material
+  number per corner; the shader reads that material's lit sphere from `public/yours/light.webp` (rendered in Blender), so
+  they look like Cycles for almost nothing. Floor reflections are the same meshes mirrored. Own physics, about 120 lines:
+  slide, knock, hop, rock like weighted toys; the play area is the floor that is on screen (a trapezoid). Draws only while
+  something moves. Fingers: decided on the first 5 px, a swipe up scrolls, any other pull on an object takes it.
+- **The hole:** a disc in the o writes transparent pixels (NoBlending), so the hero stage behind shows through. The dive camera
+  rises over the o, then descends in log space; the view offset moves the o onto the opening's word (`.hero-mark`). When the
+  hole covers all four screen corners, the canvas hides itself. A 22svh pause (`.yours-rest`) comes before the dive.
+- **Blender pipeline:** `blender -b --factory-startup --python scripts/blender/yours_export.py -- mesh|light` writes
+  `public/yours/objects.bin.gz` (planar, delta-coded, 29 KB) and the light sheet tiles; `yours_still.py` renders the stills,
+  converted with Pillow to `public/yours/still-*.{avif,webp}`. `props.py` models the five objects in code; `studio.py` is the
+  shared studio. The page and the stills share one camera (`CAM` in yours_export.py; phones zoom 1.14).
 - **Loop:** the end of the page is the opening to the pixel, so `scrollTo(0)` cannot be seen. Phones ignore a jump while gliding, so
   it waits for rest. Lenis answers the `loop-top` event.
 - **Spiral:** 30 places, 8 to a turn, worked out modulo its length. Extra cards are only added when someone comes near.
@@ -124,6 +137,10 @@ captures. Read `.qc/README.md`. Run against localhost, the network address AND t
 ### Numbers (this PC only, never a phone)
 - **v5.1 live:** Lighthouse home 83 to 93 (noisy), accessibility 100, best practices 100, SEO 100, main content 2.2 to 2.3s, case
   pages 99 to 100. JavaScript 270 KB, 297 after the footer tap.
+- **v6.1 localhost (the new end, 2026-12-04):** 30 of 30 size rows; 17 of 17 hands-on rows (`yours-touch.mjs`: throws, swipe-up
+  scrolls, tap label and link, floor hop, WhatsApp text, mouse knock and throw); dive and loop at 390x844, 360x640, 768x1024,
+  844x390, 1440x900 all end at scrollY 0 with no errors; WebKit live; keyboard, reduced motion, no JS, no WebGL pass.
+  JavaScript 256 KB at load, 269 after reaching the last section. 8.1 phone screens (v6 9.2).
 - **v6 localhost:** 30 of 30 size rows clean; footer, mouse, card pull, spiral, contact, loop (wheel and swipes), keyboard,
   reduced motion, no JavaScript, no WebGL, network address and WebKit all pass. Lighthouse 82 to 91 (noisy), accessibility 100,
   SEO 100, best practices 96 (a local-only 404). Main content 2.7 to 2.8s simulated, 0.74 to 1.1s in the throttled test.
