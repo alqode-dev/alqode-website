@@ -36,7 +36,11 @@ export function Spiral() {
     const el = root.current!;
     const rg = ring.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let slots: { e: HTMLElement; i: number }[] = [];
+    // what was last written to each card, so a frame only touches what changed
+    let slots: { e: HTMLElement; fog: HTMLElement | null; i: number; tf: string; z: string; vis: string; dim: string }[] = [];
+    // phones: no idle sway, and no frames at all once the spiral has settled
+    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let ringTf = "";
     const g = geo.current;
     let cw = 200;
     let radius = 260;
@@ -57,7 +61,15 @@ export function Spiral() {
       g.vh = innerHeight;
       g.top = el.getBoundingClientRect().top + window.scrollY;
       g.run = Math.max(1, el.offsetHeight - g.vh);
-      slots = Array.from(rg.querySelectorAll<HTMLElement>(".sp-slot")).map((e) => ({ e, i: Number(e.dataset.i) }));
+      slots = Array.from(rg.querySelectorAll<HTMLElement>(".sp-slot")).map((e) => ({
+        e,
+        fog: e.querySelector<HTMLElement>(".sp-fog"),
+        i: Number(e.dataset.i),
+        tf: "",
+        z: "",
+        vis: "",
+        dim: "",
+      }));
       cw = slots[0].e.offsetWidth;
       radius = cw * (innerWidth < 768 ? 0.92 : 1.12);
       rise = cw * 0.25; // steep enough that the ribbon reads as a spiral, not a wall
@@ -76,15 +88,20 @@ export function Spiral() {
       return (base + t * t * (3 - 2 * t)) * PER;
     };
     const frame = (now: number) => {
-      raf = near ? requestAnimationFrame(frame) : 0;
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
-      f += (aim() - f) * (1 - Math.exp(-dt * 11));
+      const goal = aim();
+      f += (goal - f) * (1 - Math.exp(-dt * 11));
       lx += (mx - lx) * (1 - Math.exp(-dt * 5));
       ly += (my - ly) * (1 - Math.exp(-dt * 5));
-      const sway = Math.sin(now / 2300) * 1.6;
-      rg.style.transform = `rotateX(${(-6 - ly * 5).toFixed(2)}deg) rotateZ(-2deg) rotateY(${(lx * 9 + sway).toFixed(2)}deg)`;
-      for (const { e, i } of slots) {
+      const settled = Math.abs(goal - f) < 0.002 && Math.abs(mx - lx) + Math.abs(my - ly) < 0.002;
+      raf = near && (fine || !settled) ? requestAnimationFrame(frame) : 0;
+      if (!raf) last = 0;
+      const sway = fine ? Math.sin(now / 2300) * 1.6 : 0;
+      const rt = `rotateX(${(-6 - ly * 5).toFixed(2)}deg) rotateZ(-2deg) rotateY(${(lx * 9 + sway).toFixed(2)}deg)`;
+      if (rt !== ringTf) rg.style.transform = ringTf = rt;
+      for (const s of slots) {
+        const { e, i } = s;
         const d = wrap(i - f);
         const a = d * TURN;
         const c = Math.cos(a);
@@ -95,13 +112,20 @@ export function Spiral() {
         const k = SMALL + (1 - SMALL) * o;
         const x = Math.sin(a) * radius;
         const z = (c - 1) * radius - (1 - o) * 30 + o * 50;
-        e.style.transform = `translate3d(${x.toFixed(1)}px,${(d * rise).toFixed(1)}px,${z.toFixed(1)}px) rotateY(${a.toFixed(4)}rad) rotateZ(${(lean * (1 - o)).toFixed(4)}rad) scale(${k.toFixed(3)})`;
+        const far = clamp((Math.abs(d) - 12.5) / 2);
+        const vis = far >= 1 || Math.abs(d * rise) > reach ? "hidden" : "visible";
+        if (vis !== s.vis) e.style.visibility = s.vis = vis;
+        // a card out of sight is not moved until it comes back
+        if (vis === "hidden") continue;
+        const tf = `translate3d(${x.toFixed(1)}px,${(d * rise).toFixed(1)}px,${z.toFixed(1)}px) rotateY(${a.toFixed(4)}rad) rotateZ(${(lean * (1 - o)).toFixed(4)}rad) scale(${k.toFixed(3)})`;
+        if (tf !== s.tf) e.style.transform = s.tf = tf;
         // depth order, for engines that do not sort a 3D scene themselves
         const order = String(50 + Math.round(z / 24));
-        if (e.style.zIndex !== order) e.style.zIndex = order;
-        const far = clamp((Math.abs(d) - 12.5) / 2);
-        e.style.visibility = far >= 1 || Math.abs(d * rise) > reach ? "hidden" : "visible";
-        e.style.setProperty("--dim", (0.8 * Math.pow((1 - c) * 0.5, 0.75) + 0.06 * (1 - o)).toFixed(3));
+        if (order !== s.z) e.style.zIndex = s.z = order;
+        // distance is fog: a plain opacity on its own layer. (A CSS variable here made Chrome
+        // recheck every element inside every card on every frame: the lag on Android.)
+        const dim = (0.8 * Math.pow((1 - c) * 0.5, 0.75) + 0.06 * (1 - o)).toFixed(2);
+        if (dim !== s.dim && s.fog) s.fog.style.opacity = s.dim = dim;
       }
       const on = clamp(Math.round(f / PER), 0, N - 1);
       if (on !== shown) {
@@ -145,7 +169,9 @@ export function Spiral() {
     io.observe(el);
     ahead.observe(el);
     addEventListener("pointermove", onMouse, { passive: true });
+    addEventListener("scroll", wake, { passive: true });
     return () => {
+      removeEventListener("scroll", wake);
       near = false;
       cancelAnimationFrame(raf);
       io.disconnect();
@@ -217,6 +243,7 @@ export function Spiral() {
                         {c.name}
                       </span>
                       <Plate project={c} sizes="(min-width: 768px) 24rem, 60vw" />
+                      <i className="sp-fog" aria-hidden="true" />
                       <ViewLink
                         className="sp-link"
                         href={`/work/${c.slug}`}
@@ -269,6 +296,7 @@ function Extra({ project, at, shot, full, onTap }: { project: Project; at: numbe
             ))}
           </span>
         )}
+        <i className="sp-fog" aria-hidden="true" />
       </div>
     </div>
   );

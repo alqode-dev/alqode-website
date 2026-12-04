@@ -1036,16 +1036,17 @@ html.still .hero-anchor {
 .sp-face {
   box-shadow: 0 1.2rem 3rem rgb(0 0 0 / 0.28);
 }
-.sp-face::after {
-  content: "";
+/* distance is fog: what is far away takes the colour of the room. Its own layer, so the
+   spiral turning only changes an opacity, and nothing inside the card is redrawn */
+.sp-fog {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* distance is fog: what is far away takes the colour of the room */
   background: var(--fog);
-  opacity: var(--dim, 0);
+  opacity: 0;
   transition: background-color 420ms var(--out);
   pointer-events: none;
+  will-change: opacity;
 }
 .sp-title {
   display: block;
