@@ -55,6 +55,9 @@ export type TableScene = {
   /** a finger flicks the ball: screen position and velocity in pixels per second */
   flick: (x: number, y: number, vx: number, vy: number) => boolean;
   nearBall: (x: number, y: number) => boolean;
+  /** filming: time moves only when advance() is called, one video frame at a time */
+  film: (on: boolean) => void;
+  advance: (dt: number) => void;
   dispose: () => void;
   stats: () => unknown;
 };
@@ -147,6 +150,7 @@ uniform vec2 uGrid;
 uniform vec3 uLampCol[${LAMPS}];
 uniform float uLamp[${LAMPS}];
 uniform float uGlass;
+uniform float uGain;
 varying vec3 vN;
 varying vec3 vV;
 varying float vMat;
@@ -172,6 +176,7 @@ void main() {
   float row = floor(m / uGrid.x);
   vec3 c = texture2D(uLight, vec2((col + uv.x) / uGrid.x, 1.0 - (row + 1.0 - uv.y) / uGrid.y)).rgb;
   if (m < 0.5) c *= 0.5;
+  c *= uGain;
   float a = 1.0;
   if (uGlass > 0.5) {
     float l = dot(c, vec3(0.333));
@@ -325,7 +330,7 @@ export async function createTable(opts: {
     new ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
-      uniforms: { ...shared, uGlass: { value: glass ? 1 : 0 } },
+      uniforms: { ...shared, uGlass: { value: glass ? 1 : 0 }, uGain: { value: 1 } },
       transparent: glass,
       depthWrite: !glass,
       side: glass ? DoubleSide : FrontSide,
@@ -385,6 +390,8 @@ export async function createTable(opts: {
 
   // the ball and its soft shadow
   const ballMat = litMat(false);
+  // a chrome ball on black lacquer reflects black: lift it so the eye can follow it
+  ballMat.uniforms.uGain.value = 2.1;
   const chromeId = head.mats.indexOf("chrome");
   const ballGeo = new SphereGeometry(BR, 28, 18);
   ballGeo.setAttribute("aMat", new BufferAttribute(new Float32Array(ballGeo.attributes.position.count).fill(chromeId), 1));
@@ -468,8 +475,13 @@ export async function createTable(opts: {
   type Seg2 = { ax: number; ay: number; bx: number; by: number; r: number; kick: number };
   const segs: Seg2[] = [];
   for (const s of head.col.segs) for (let i = 0; i < s.pts.length - 1; i++) segs.push({ ax: s.pts[i][0], ay: s.pts[i][1], bx: s.pts[i + 1][0], by: s.pts[i + 1][1], r: s.r, kick: s.kick });
-  const circles = head.col.circles;
-  const G = 2.4;
+  // the top of the plunger lane: the upper rail leaves a gap on the right, and the corner bends the shot into play
+  for (let i = segs.length - 1; i >= 0; i--) if (segs[i].r === 0.006 && segs[i].ax > 0.08 && segs[i].ay > 0.82) segs.splice(i, 1);
+  const bend: [number, number][] = [[PW / 2, 0.9], [PW / 2 - 0.012, 0.98], [PW / 2 - 0.045, 1.03], [PW / 2 - 0.1, PL - 0.012], [-PW / 2, PL - 0.012]];
+  for (let i = 0; i < bend.length - 1; i++) segs.push({ ax: bend[i][0], ay: bend[i][1], bx: bend[i + 1][0], by: bend[i + 1][1], r: 0, kick: 0 });
+  // kickbacks at the bottom of both outlanes: the ball comes back up instead of being lost
+  const circles: Circ[] = [...head.col.circles, { x: -0.239, y: 0.13, r: 0.006, kick: 2.6 }, { x: 0.207, y: 0.13, r: 0.006, kick: 2.6 }];
+  const G = 2.0;
   const ballP = { x: PX, y: 0.04, vx: 0, vy: 0, free: false };
   let lit = new Float32Array(6); // which project lamps the run has lit
   let flash = new Float32Array(LAMPS);
@@ -543,19 +555,25 @@ export async function createTable(opts: {
         const sx = -(cy - py0) * w, sy = (cx - px0) * w;
         collidePoint(cx, cy, 0, 0, r, 0, sx, sy);
       }
-      // the plunger lane wall and the top of the lane: keep it in play
+      // the guide rail at the top of the lane carries the shot round to the left, into the bumpers
+      if (ballP.y > 0.975 && ballP.x > 0.1 && ballP.vx > -0.6) {
+        const v = Math.max(1.3, Math.hypot(ballP.vx, ballP.vy));
+        ballP.vx = -v * 0.85;
+        ballP.vy = -0.15;
+      }
       const sp = Math.hypot(ballP.vx, ballP.vy);
       if (sp > 4) { ballP.vx *= 4 / sp; ballP.vy *= 4 / sp; }
     }
-    // drained, or back in the lane: launch again
-    if (ballP.y < -0.03 || (ballP.x > PW / 2 - 0.034 && ballP.y < 0.2)) {
+    // drained, or fallen back down the lane: the plunger fires it again
+    if (ballP.y < -0.03 || (ballP.x > PW / 2 - 0.034 && ballP.y < 0.06 && ballP.vy <= 0)) {
       ballP.free = false;
-      launchAt = now + 700;
+      launchAt = now + 450;
       ballP.x = PX; ballP.y = 0.04; ballP.vx = 0; ballP.vy = 0;
     }
   };
+  // the plunger: a shot up the lane, round the top and back into play
   const launch = () => {
-    ballP.x = -0.12; ballP.y = PL - 0.1; ballP.vx = 0.6; ballP.vy = -0.4;
+    ballP.x = PX; ballP.y = 0.05; ballP.vx = 0; ballP.vy = 3.3 + Math.random() * 0.4;
     ballP.free = true;
   };
 
@@ -569,6 +587,8 @@ export async function createTable(opts: {
   let dirty = true;
   let lastShot = -1;
   let frames = 0;
+  let filming = false;
+  let filmDt = 1 / 30;
 
   const placeCamera = () => {
     const k = keyAt(u);
@@ -635,8 +655,8 @@ export async function createTable(opts: {
   const frame = (t: number) => {
     raf = 0;
     if (dead) return;
-    const dt = Math.min(0.05, Math.max(0.001, (t - now) / 1000));
-    now = t;
+    const dt = filming ? filmDt : Math.min(0.05, Math.max(0.001, (t - now) / 1000));
+    now = filming ? now + filmDt * 1000 : t;
     let moving = updateLamps(dt);
     if (playing) {
       if (!ballP.free && launchAt && t > launchAt) { launchAt = 0; launch(); }
@@ -657,7 +677,7 @@ export async function createTable(opts: {
     if (moving) wake();
   };
   const wake = () => {
-    if (!raf && !dead) raf = requestAnimationFrame(frame);
+    if (!raf && !dead && !filming) raf = requestAnimationFrame(frame);
   };
 
   const resize = (nw: number, nh: number) => {
@@ -709,6 +729,19 @@ export async function createTable(opts: {
       void x; void y;
       wake();
       return true;
+    },
+    film(on) {
+      filming = on;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (!on) wake();
+    },
+    advance(dt) {
+      filmDt = dt;
+      // physics in small steps, so a long video frame behaves like several screen frames
+      const n = Math.max(1, Math.round(dt / (1 / 60)));
+      filmDt = dt / n;
+      for (let i = 0; i < n; i++) frame(now + filmDt * 1000);
     },
     dispose() {
       dead = true;

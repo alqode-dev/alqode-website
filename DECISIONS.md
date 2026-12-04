@@ -26,7 +26,7 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
-## 2026-12-04, session 8: the proposal (waiting for his "go")
+## 2026-12-04, session 8: the pinball table (his "go": "I trust your design skills"; live 33482ff)
 - **One world: the page is one pinball table.** Backglass at the top: {alqode} in chrome on dark glass (opening); it lights up
   with his real portrait behind the glass and the camera flies through the o (me). Playfield: five targets in the clients'
   colours with the five Blender objects as the table's toys; a hit lights the target and the screen under the backglass shows

@@ -7,8 +7,11 @@ Last updated 2026-12-04, close of session 7 (Blender, v6.1 live, back to the dra
 
 ## 1. Where things stand
 
-- **Live: v6.1** on https://www.alqode.com since 2026-12-04 (`main`). Particles, chrome, through the o, ID card, spiral of
-  projects, "Yours is next" (five Blender objects around the empty glass o) and the dive through the o back to the start.
+- **Live: v7, the pinball table** on https://www.alqode.com since 2026-12-04 evening (`main`, 33482ff). The whole home page is
+  one pinball table in one canvas: dark backglass with {alqode} (his face glimpsed in the o), the dive through the o to his
+  face, down to the playfield, the ball runs through five targets in the clients' colours while the backglass shows each site,
+  an unlit YOURS target, flippers with real physics, the plunger back to the start. Files: `components/table/`, Blender
+  `scripts/blender/table.py` and `table_export.py`, assets `public/table/`. v6.1 is 7aa1534 (one push to roll back).
 - **His verdict on v6.1, on his phones (close of session 7):** "We gotta hit the drawing board again. It's not looking right.
   And when I'm scrolling through my phone, it's lagging." He wants a better idea than this one, designed in the next session.
   This is a verdict on the whole page, not one section. v6.1 stays live until something better replaces it; rolling back to
@@ -17,10 +20,11 @@ Last updated 2026-12-04, close of session 7 (Blender, v6.1 live, back to the dra
 - **He pushes live directly now** ("we just push live now", 2026-12-04): finished, tested work goes to `main` without a
   preview. Say what went live. Deleting, spending, accounts and contacting anyone still need his yes.
 - **Blender 5.3 is installed and connected**, with a working pipeline (section 9). The Blender tools load natively in Claude Code.
-- **Session 8 (in progress):** the `/?fps=1` read-out now names today's parts and counts late frames at the phone's own rate (live,
-  d16ed32). Real-phone profiling of the S22 waits for his yes to Android Platform-Tools (free) and the USB steps. Proposal made:
-  the whole page as one pinball table (DECISIONS.md, session 8), waiting for his "go". Tools: `phone-trace.mjs` (whole page,
-  part by part, emulated or the real phone over USB), `research-sotd.mjs`, `spike-cost.mjs`, `blender/world_pinball.py`.
+- **Session 8:** he said go (pinball), it went live the same day. Emulated S22 (4x slower processor): 60 fps in every part,
+  0 late frames, worst 17 ms, no task over 50 ms (v6.1: 41 fps and 233 ms worst). JavaScript live 112 KB at load, 261 total.
+  **Not yet measured on his phones.** The S22 needs Platform-Tools, which this session's safety check refused to install: he runs
+  `! winget install --id Google.PlatformTools --exact` himself. The `/?fps=1` read-out names the new parts (opening, face,
+  down, work, yours, loop). He wants an Instagram video of the site (9:16).
 - Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
 
 ## 2. Open work, in order

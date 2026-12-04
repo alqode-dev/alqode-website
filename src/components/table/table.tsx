@@ -74,8 +74,9 @@ export function Table() {
       const u = (scrollY - top) / unit();
       scene.story(u);
       // one project's words at a time, while the ball is at its target
-      const k = Math.round((u - HIT(0)) / 0.42);
-      const on = u > HIT(0) - 0.25 && u < 4.55 && k >= 0 && k < PROJECTS.length ? String(k) : "";
+      // the same moment the backglass changes to that client's site
+      const k = Math.floor((u - HIT(0) + 0.02) / 0.42);
+      const on = u > HIT(0) - 0.02 && u < 4.55 && k >= 0 && k < PROJECTS.length ? String(k) : "";
       if ((el.dataset.p || "") !== on) on ? (el.dataset.p = on) : delete el.dataset.p;
       // the end is the opening again, to the pixel: once the page rests there, it is quietly put back at its start
       const now = performance.now();
@@ -109,6 +110,11 @@ export function Table() {
         size();
         ro.observe(cv.parentElement!);
         (window as { tableStats?: () => unknown }).tableStats = () => scene?.stats();
+        // a hidden filming mode for the Instagram video (/?film=1): time moves one video frame at a time
+        if (new URLSearchParams(location.search).has("film")) {
+          const s = scene;
+          (window as { tableFilm?: unknown }).tableFilm = { on: () => s.film(true), step: (dt: number) => s.advance(dt), flip: (side: -1 | 1, d: boolean) => s.flip(side, d) };
+        }
         read();
         requestAnimationFrame(() => setLive(true));
       } catch (e) {
@@ -241,13 +247,13 @@ export function Table() {
         <div className="pb-words wrap">
           <h2 id="yours-h">Now let&apos;s do yours.</h2>
           <p>Five targets are lit. The last one is yours.</p>
-          <p className="pb-hint">Tap left or right to flip. Flick the ball.</p>
-        </div>
-        <div className="pb-end wrap">
-          <WaLink className="btn btn-go" text={MSG.yours}>
+          <WaLink className="btn btn-go pb-go" text={MSG.yours}>
             <WaIcon />
             Message me on WhatsApp
           </WaLink>
+          <p className="pb-hint">Or play: tap left or right to flip.</p>
+        </div>
+        <div className="pb-end wrap">
           <p className="pb-foot">
             <span>© 2026 Alqode</span>
             <a href={mailUrl("A project for Alqode")}>Email</a>
