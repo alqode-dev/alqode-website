@@ -7,12 +7,10 @@ Last updated 2026-12-04, close of the v6 session. **This repository is public: n
 
 ## 1. Where things stand
 
-- **Live: v5.1** on https://www.alqode.com since 2026-12-03, `main` at 3c46bea (share image "through the o", his choice).
-- **Built, tested on this PC, NOT live: v6.1** on branch `v6-loop` (pushed; Vercel preview at
-  `alqode-website-git-v6-loop-alqodes-projects.vercel.app`, behind Vercel login: make a 23-hour share link with the Vercel
-  connector, `get_access_to_vercel_url`). v6.1 = v6 with the new end "Yours is next" and the dive through the o.
-  Publishing to alqode.com needs his named yes.
-- **Rollback:** v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or the previous deployment in Vercel. About a minute.
+- **Live: v6.1** on https://www.alqode.com since 2026-12-04 (`main`, pushed straight live at his request: "we just push live
+  now", no more preview links). v6.1 = particles, chrome, through the o, card, spiral, "Yours is next" and the dive through the
+  o. The spiral was made smooth on Android the same day (his S22 Ultra found the lag). Work happens on `main` now.
+- **Rollback:** v6.1 before the spiral fix is 3592593, v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or the previous deployment in Vercel. About a minute.
 - Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
 - **Blender 5.3 is installed and connected (2026-12-04, session 7).** Official Blender Lab connector, proven end to end; first
   Cycles render of the real wordmark is `.qc/raw/blender/proof-wordmark-cycles.png` (28 s on the RTX 3050). Section 9.
@@ -21,8 +19,8 @@ Last updated 2026-12-04, close of the v6 session. **This repository is public: n
 
 1. ~~Connect Blender~~ (connected and proven 2026-12-04). Claude Code needs one restart (`/exit`, `claude --continue`) for the
    Blender tools to appear natively; until then `.qc/tools/blender/mcp_check.py` drives the connector directly.
-2. **NOW: he reviews v6.1 on the preview link.** He said "go" to "Yours is next"; it is built and tested on this PC (section 7).
-   Collect all his edits, then ask: alqode.com now, or not yet. The ?fps=1 numbers from his phone are still missing.
+2. **NOW: his phones on the live site.** He checks the spiral on the S22 Ultra again and pastes `alqode.com/?fps=1` numbers from
+   both phones. Still missing: real-phone frame rates for the opening, the spiral and the dive.
 3. (done 2026-12-04) **He looks at v6** on his iPhone. Best path: push `v6-loop` as a branch (not `main`) so Vercel builds a private preview
    address he can open anywhere. Pushing a branch is still a push: ask, naming the branch. Then collect ALL his edits.
 3. **Raise the 3D craft with Blender** where it shows most: share image and case images rendered in Cycles; a modelled chrome
@@ -45,10 +43,11 @@ believes the ceiling is held back by tools (no Blender, little research reach). 
 
 ## 4. Hard rules
 
-- Ask before: spending money, accounts, contacting anyone, pushing, deploying, deleting anything, upgrading the framework.
+- Ask before: spending money, accounts, contacting anyone, deleting anything, upgrading the framework.
   A yes covers only what it names. Free tools: he said on 2026-12-03 that downloading what is needed is fine; still say
   what was added and why. Read anything outside before installing it, and turn off its telemetry.
-- Pushing to `main` publishes the site. Ask with the exact target every time.
+- Pushing to `main` publishes the site. Since 2026-12-04 he wants finished, tested work pushed straight live (no preview, no
+  question first); say what went live. Deleting, spending, accounts and contacting anyone still need his yes.
 - No claim goes on the page unless Hamdaan confirmed it or a visitor can check it.
 - Voice is "I". Plain South African English. Prices in rands. Brand is {alqode} or Alqode.
 - Never in visible copy: em dashes, the word "studio", the two-letter abbreviation for artificial intelligence,
