@@ -22,15 +22,21 @@ Last updated 2026-12-04, session 8 (v7 pinball table live, Instagram video made)
   **Not yet measured on his phones.** The S22 needs Platform-Tools, which this session's safety check refused to install: he runs
   `! winget install --id Google.PlatformTools --exact` himself. The `/?fps=1` read-out names the new parts (opening, face,
   down, work, yours, loop). He wants an Instagram video of the site (9:16).
+- **Session 9 (2026-12-04 evening):** his taste is written as five lines at the top of DECISIONS.md. Three kinds were made as
+  motion sketches (filmed in the real engine, 1080 x 1920); B was killed privately; C "every o is a door" (recommended) and
+  A "the loose o" wait for him at this PC's network address, port 3300, `/.qc/sketch/watch.html` (address in `.qc/README.md`) (home Wi-Fi, needs `node .qc/tools/serve.mjs`
+  running here). **Nothing is built and nothing changed on the live site.** His go counts only after he has watched them.
 - Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
 
 ## 2. Open work, in order
 
 0. **A new concept, from his taste, shown in motion before any build.** His brief: character, attitude, design, creativeness,
    a memory people keep. Keep the zoom through the o; it never lands on his face. No games, machines or themed worlds.
-   Make two or three 15-second motion sketches at 1080 x 1920, he watches them on his phone, he picks, then build.
-1. **His phones (v6.1 now, then the new build).** iPhone 12: `alqode.com/?fps=1`, scroll round, Copy, paste (parts: opening, face, down, work, yours,
-   loop). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact` (the session's safety check refused it),
+   Sketches made (session 9, DECISIONS): C "every o is a door" recommended, A "the loose o" alternative. Waiting for his pick
+   after he has watched both on his phone. Then build to the budget (one canvas, sharp text at any zoom, every world readable
+   without JavaScript as a plain stacked page).
+1. **His phones (v6.1 now, then the new build).** iPhone 12: `alqode.com/?fps=1`, scroll round, Copy, paste (v6.1 parts: opening, forming, zoom, photo, card, projects, yours, dive;
+   checked live 2026-12-04). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact` (the session's safety check refused it),
    Developer options, USB debugging, plug in, then `adb forward tcp:9222 localabstract:chrome_devtools_remote` and
    `PHONE=1 URL=https://www.alqode.com/ node .qc/tools/phone-trace.mjs s22` (touch swipes on the real phone). Write the
    performance budget (section 4) from those numbers. Nothing is "smooth" until his phones say so.

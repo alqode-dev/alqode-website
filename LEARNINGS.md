@@ -246,6 +246,17 @@ This repository is public: no secrets, no private client detail.
   branded game, not a portfolio). Latest three.js is r187 (30 Oct 2026); the site runs r171. Blender 5.3's glTF exporter has
   gltfpack compression built in.
 
+## Session 9 (2026-12-04), motion sketches
+- **An inward bevel breaks his o.** three.js `ExtrudeGeometry` with a negative `bevelOffset` filled dark triangles across the
+  counter of the o (a wedge at its top left, three wedges after removing duplicate points). With `bevelOffset: 0` and a smaller
+  bevel the o is clean; the letters get about 14 font units bolder per side. For the build, model the o in Blender.
+- **My own studio beats the light map for type.** The Poly Haven studio map made the word dull grey and the big o black rubber.
+  A built studio (a tall card behind the camera, bright at the top, two strip lights, a softbox above) plus front faces bent
+  slightly (top up, bottom down) gives the chrome horizon across every letter. Same lesson as LEARNINGS, WebGL and Blender.
+- **A sketch is a script, not an app.** Each kind is a function of time with a white dot for a finger; the film tool steps it
+  frame by frame. Three kinds were built and filmed in a few hours from one shared file (`.qc/sketch/`).
+- A module that imports the file that is still waiting on it (top-level await) can hang the page. Shared code goes in its own file.
+
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.
 - A PowerShell filter that matches its own command line kills itself. Find the server by port instead.

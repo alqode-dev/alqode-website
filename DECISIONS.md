@@ -28,6 +28,35 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | The whole page as a pinball table (v7, live for a few hours on 2026-12-04) | "We went 10 steps back. Bad concept, not my style." A game or a metaphor world (pinball, ball-run machine) reads as a gimmick, not character. Do not pitch machines, games or themed worlds again |
 | Zooming into his face, in any version (through the o into my face) | "It just kind of looks cringe. Imagine just zooming in someone's face." The zoom through the o stays; it must never land on his face |
 
+## HIS TASTE, the test for every idea (written session 9, 2026-12-04, from every reaction since v2)
+1. **Touch it.** Real-time things with weight that answer a finger and can be thrown. Never video, never a slideshow.
+2. **The brand is the hero.** {alqode} in chrome, born from dust; the o is a door you fly through, never onto his face.
+3. **Colour hits hard on black.** Each client brings its own colour; the page is not colourful for its own sake.
+4. **Few words, cocky.** Short lines with Cape Town confidence ("Give your competitors ten years to catch up").
+5. **One smooth move, short, loops.** No sections with their own looks, no lists, no themed world, no game, nothing templated.
+
+The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
+signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
+
+## 2026-12-04, session 9: three kinds made in motion, one recommended (no build until he has watched and said go)
+- Three 16 to 18 second sketches at 1080 x 1920, made in the real engine (three.js, his SVG wordmark in chrome, my own studio
+  light) and filmed frame by frame: `.qc/raw/film/sketch-*.mp4`. He watches them at this PC's network address, port 3300, `/.qc/sketch/watch.html` (address in `.qc/README.md`)
+  (home Wi-Fi only, while `node .qc/tools/serve.mjs` runs on this PC). Code: `.qc/sketch/` (local, not in git).
+- **C, "every o is a door" (recommended).** Dust forms {alqode}; scroll zooms through its o into Bochi's world (red, the real
+  screen, the name in huge type); the o in "Bochi" is a chrome o that opens onto Trophy SA; "Trophy" onto Masjid Notify;
+  "Notify" onto "Now let's do yours."; the o in "yours" back onto {alqode}. Why: it makes the zoom he loved the whole structure,
+  every client brings its colour, the work is real and readable, the loop is native and endless, and it says his motto without
+  words: each client opens the door to the next, the last door is yours. Touch: the dust at the start, a flick spins any o like a
+  coin, tap a world to open its case. Risks: lighter on physics than he likes; FAIDA and Tiffany's have no o in their names (use
+  an o in their line: "store", "to order"); text must stay sharp at a 16x zoom (the sketch's canvas text is soft mid-zoom).
+- **A, "the loose o" (shown as the alternative).** The o falls out of the logo onto the headline; you throw it with real
+  physics; it grows into a window and a flick spins it like a coin to the next client; the last spin lands empty, you dive
+  through it and it clicks back into the word. Strongest character beat (a logo that misbehaves), but on a phone the o is 36 px,
+  the big spinning o reads like a jewellery advert, and the work shows only as a round crop.
+- **B, "the braces" (killed privately).** The braces grow, grab each client's screen and drop it when pulled; the last grab is
+  `{ }` with a blinking cursor. The best still picture of the three, killed because it drops the zoom through the o he asked to
+  keep, pulling a brace is fiddly with a thumb, and the falling screens look messy.
+
 ## 2026-12-04, session 8: his verdict on v7, and back to v6.1
 - His words: "Okay, we went 10 steps back. Bad concept, not my style. And I like the zoom in with the O, but it mustn't show
   my face. It just kind of looks cringe... We need character, we need attitude, we need design, we need creativeness, we need
