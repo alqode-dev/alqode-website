@@ -158,6 +158,16 @@ This repository is public: no secrets, no private client detail.
   a 30 KB picture and a 29 KB model file. Clear plastic must show only its highlights, or it hides what is inside.
 - Removing unused code from the opening saved 1 to 2 KB. The budget at load is tight (256 KB here, about 265 live).
 
+## Android (Galaxy S22 Ultra, 2026-12-04)
+- **The iPhone said smooth, the Samsung said laggy.** Safari forgave what Chrome on Android did not: a CSS variable (`--dim`)
+  written to 30 spiral cards every frame. CSS variables are inherited, so Chrome rechecked every element inside every card each
+  frame (3.6 s of style work in a 6.5 s scroll). A plain opacity on a small element of its own fixed most of it. Test both
+  engines, and never animate an inherited CSS variable on many elements.
+- `.qc/tools/spiral-perf.mjs` emulates the S22 screen (384x854 at 2.81) with a 4x slower processor and traces style, paint and
+  frame times. It now also checks that the spiral really turned: one "perfect" live run (0 slow frames, 2 paints) was a test in
+  which nothing moved. A perfect number is a reason to check the test.
+- Write to the DOM only what changed, and stop a frame loop when nothing moves on phones. An idle sway kept a phone busy forever.
+
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.
 - A PowerShell filter that matches its own command line kills itself. Find the server by port instead.
