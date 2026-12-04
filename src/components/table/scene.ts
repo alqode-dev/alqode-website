@@ -476,7 +476,7 @@ export async function createTable(opts: {
   const segs: Seg2[] = [];
   for (const s of head.col.segs) for (let i = 0; i < s.pts.length - 1; i++) segs.push({ ax: s.pts[i][0], ay: s.pts[i][1], bx: s.pts[i + 1][0], by: s.pts[i + 1][1], r: s.r, kick: s.kick });
   // the top of the plunger lane: the upper rail leaves a gap on the right, and the corner bends the shot into play
-  for (let i = segs.length - 1; i >= 0; i--) if (segs[i].r === 0.006 && segs[i].ax > 0.08 && segs[i].ay > 0.82) segs.splice(i, 1);
+  for (let i = segs.length - 1; i >= 0; i--) if (segs[i].r === 0.006 && segs[i].ax > -0.02 && segs[i].ay > 0.82) segs.splice(i, 1);
   const bend: [number, number][] = [[PW / 2, 0.9], [PW / 2 - 0.012, 0.98], [PW / 2 - 0.045, 1.03], [PW / 2 - 0.1, PL - 0.012], [-PW / 2, PL - 0.012]];
   for (let i = 0; i < bend.length - 1; i++) segs.push({ ax: bend[i][0], ay: bend[i][1], bx: bend[i + 1][0], by: bend[i + 1][1], r: 0, kick: 0 });
   // kickbacks at the bottom of both outlanes: the ball comes back up instead of being lost
@@ -486,6 +486,7 @@ export async function createTable(opts: {
   let lit = new Float32Array(6); // which project lamps the run has lit
   let flash = new Float32Array(LAMPS);
   let launchAt = 0;
+  let stillFor = 0;
   const hitTarget = (k: number) => {
     flash[k + 1] = 1;
     opts.onTarget?.(k);
@@ -558,10 +559,13 @@ export async function createTable(opts: {
       // the guide rail at the top of the lane carries the shot round to the left, into the bumpers
       if (ballP.y > 0.975 && ballP.x > 0.1 && ballP.vx > -0.6) {
         const v = Math.max(1.3, Math.hypot(ballP.vx, ballP.vy));
-        ballP.vx = -v * 0.85;
-        ballP.vy = -0.15;
+        ballP.vx = -v * 0.72;
+        ballP.vy = -v * 0.32;
       }
       const sp = Math.hypot(ballP.vx, ballP.vy);
+      // a ball that sits still away from the flippers gets a nudge, as on a real machine
+      if (sp < 0.06 && ballP.y > 0.16) stillFor += h; else stillFor = 0;
+      if (stillFor > 0.8) { ballP.vx = (Math.random() - 0.5) * 1.2; ballP.vy = -0.6; stillFor = 0; }
       if (sp > 4) { ballP.vx *= 4 / sp; ballP.vy *= 4 / sp; }
     }
     // drained, or fallen back down the lane: the plunger fires it again
