@@ -38,6 +38,19 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
 signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
 
+## 2026-12-04, session 9: his redirect after watching, and the new sketch D (no go yet)
+- His words: "Loose O is smarter." But not spinning through clients: "make the loose O spin into different things... things
+  that I do" (coding, software, integrations, design and logos, animation). Projects belong in their own view you select
+  ("instead of home... view my projects... a whole different" experience). He liked the filmed sketches for Instagram.
+- My calls on top: (1) each spin SHOWS the craft with the o doing it (a site builds itself, a mark is drawn with its handles,
+  code types, tools wire up, the bouncing ball), never a label, because capabilities as a roster died five times in v4.
+  (2) "Every o is a door" becomes the Work view: tap Work, dive through the o into the clients, door after door. (3) Home is
+  chrome, black and emerald; colour arrives with the clients.
+- New opening line from his own confirmed words: "I design it. I build it." Draft craft lines (his to change): "Websites that do
+  the work." / "Logos with attitude." / "Written from scratch. Never a template." / "Your tools, finally talking." / "Motion
+  that stops the thumb." Ends on the empty o: "Now let's do yours."
+- Sketch: `.qc/raw/film/sketch-d-what-i-do.mp4` (20.6 s), code `.qc/sketch/kind-craft.js`. On his watch page with the Work view.
+
 ## 2026-12-04, session 9: three kinds made in motion, one recommended (no build until he has watched and said go)
 - Three 16 to 18 second sketches at 1080 x 1920, made in the real engine (three.js, his SVG wordmark in chrome, my own studio
   light) and filmed frame by frame: `.qc/raw/film/sketch-*.mp4`. He watches them at this PC's network address, port 3300, `/.qc/sketch/watch.html` (address in `.qc/README.md`)

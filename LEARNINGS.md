@@ -256,6 +256,10 @@ This repository is public: no secrets, no private client detail.
 - **A sketch is a script, not an app.** Each kind is a function of time with a white dot for a finger; the film tool steps it
   frame by frame. Three kinds were built and filmed in a few hours from one shared file (`.qc/sketch/`).
 - A module that imports the file that is still waiting on it (top-level await) can hang the page. Shared code goes in its own file.
+- **The counter of the o is a 190 px window on a phone.** The first crafts drawn in it (code at 31 px on a 720 canvas, small
+  labels) came out 8 px tall. Design for the window: one bold idea, three or four shapes, type at 60 px or more on the canvas.
+- **He picked the option I ranked second, then made it better than both.** My ranking was by concept; his was by what the
+  visitor needs first (what does he do?). Show two kinds, not one: his reaction to the pair taught more than either alone.
 
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.

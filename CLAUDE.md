@@ -32,8 +32,8 @@ Last updated 2026-12-04, session 8 (v7 pinball table live, Instagram video made)
 
 0. **A new concept, from his taste, shown in motion before any build.** His brief: character, attitude, design, creativeness,
    a memory people keep. Keep the zoom through the o; it never lands on his face. No games, machines or themed worlds.
-   Sketches made (session 9, DECISIONS): C "every o is a door" recommended, A "the loose o" alternative. Waiting for his pick
-   after he has watched both on his phone. Then build to the budget (one canvas, sharp text at any zoom, every world readable
+   Session 9: he chose the loose o, redirected: it spins through what he DOES; clients go in a Work view. Sketch D made
+   (home: the o shows each craft; Work: every o is a door). Waiting for his go on D after watching it. Then build to the budget (one canvas, sharp text at any zoom, every world readable
    without JavaScript as a plain stacked page).
 1. **His phones (v6.1 now, then the new build).** iPhone 12: `alqode.com/?fps=1`, scroll round, Copy, paste (v6.1 parts: opening, forming, zoom, photo, card, projects, yours, dive;
    checked live 2026-12-04). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact` (the session's safety check refused it),
