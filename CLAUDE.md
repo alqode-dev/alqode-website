@@ -12,11 +12,13 @@ Last updated 2026-12-04, close of the v6 session. **This repository is public: n
   build 2c2434c). He has not seen v6 yet. Publishing needs his named yes, with the exact target.
 - **Rollback:** v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or the previous deployment in Vercel. About a minute.
 - Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
-- **Blender is not installed and not connected.** He wants it connected at the start of the next session (section 9).
+- **Blender 5.3 is installed and connected (2026-12-04, session 7).** Official Blender Lab connector, proven end to end; first
+  Cycles render of the real wordmark is `.qc/raw/blender/proof-wordmark-cycles.png` (28 s on the RTX 3050). Section 9.
 
 ## 2. Open work, in order
 
-1. **Connect Blender** (section 9), with his yes for each install. Prove it with one test render before any design work.
+1. ~~Connect Blender~~ (connected and proven 2026-12-04). Claude Code needs one restart (`/exit`, `claude --continue`) for the
+   Blender tools to appear natively; until then `.qc/tools/blender/mcp_check.py` drives the connector directly.
 2. **He looks at v6** on his iPhone. Best path: push `v6-loop` as a branch (not `main`) so Vercel builds a private preview
    address he can open anywhere. Pushing a branch is still a push: ask, naming the branch. Then collect ALL his edits.
 3. **Raise the 3D craft with Blender** where it shows most: share image and case images rendered in Cycles; a modelled chrome
@@ -150,13 +152,19 @@ Read the one a step needs, not all. frontend-design (direction), impeccable (cri
 **Installed this session:** Playwright WebKit (`node .qc/tools/webkit.mjs`). It has no toolbar and no real fingers, draws the
 variable font thin, and shows WebGL black in screenshots (the tool reads the canvas instead). It caught two real faults.
 
-**Blender, for the next session (not installed yet):** the connector is `ahujasid/mcp-for-blender` (he starred it; GPL-3.0,
-about 37 000 stars, active). Steps, each with his yes: install Blender from blender.org or
-`winget install BlenderFoundation.Blender`; install uv with `winget install --id=astral-sh.uv -e` (not pip); add the server to
-Claude Code with `claude mcp add blender uvx mcp-for-blender`; install the addon with `uvx mcp-for-blender install-addon`; open
-Blender (N panel, MCP for Blender tab, Start MCP Server); restart Claude Code. Read its README section on telemetry first and
-turn it off. Its optional asset sources (Poly Haven is free) need no account; anything paid needs his yes and a price in rands.
-Never put the server's config or any key into this public repo.
+**Blender (installed 2026-12-04, he left the choice of tools to me):**
+- Blender 5.3.0 portable, checksum checked: `%USERPROFILE%\tools\blender-5.3.0-windows-x64\blender.exe`. No admin install.
+- uv 0.13.12 via winget: `%LOCALAPPDATA%\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\uv.exe`.
+- Connector: the OFFICIAL Blender Lab one, not the community `ahujasid/mcp-for-blender` our old notes named (see LEARNINGS,
+  Blender). Source at `%USERPROFILE%\tools\blender_mcp` (tag v1.0.3), add-on `mcp` 1.0.3 installed and enabled in Blender.
+  Registered in Claude Code as `blender`, local scope (private, in `~/.claude.json`, never in this repo). No telemetry exists.
+- **To use it:** open Blender with online access for that session only:
+  `blender.exe --online-mode <file.blend>`. The add-on listens on 127.0.0.1:9876 one second after start. Tools: run Python,
+  scene and object summaries, window and area screenshots, viewport render, background Blender for a file, docs search.
+- **Background renders (the workhorse, repeatable):** `blender.exe -b --factory-startup --python <script.py> -- <args>`.
+  Scripts live in `.qc/tools/blender/`; `proof.py` reads `public/hero/wordmark.bin.gz` and renders the chrome word.
+  Scripts that make site assets should move to `scripts/blender/` (tracked) when they become real.
+- Cycles uses OptiX on the RTX 3050 (6 GB). The HIP warning in the log is harmless (that is for AMD cards).
 
 **Also available:** Higgsfield (paid credits, his yes first; no generated face), chrome-devtools and Playwright MCPs, context7
 for current docs. The 21st.dev server in `.mcp.json` lost its key (December). `RESOURCES.md` is an old inventory (June 2026).

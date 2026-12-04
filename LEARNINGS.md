@@ -111,6 +111,22 @@ This repository is public: no secrets, no private client detail.
 - `utm_source` on wa.me links records nothing.
 - The canonical host must be the host that answers 200 (www), or the share image is a redirect and no preview shows.
 
+## Blender (2026-12-04, first session with it)
+- **Our own notes named the wrong connector.** CLAUDE.md said the community "MCP for Blender". Blender's own lab released an
+  official one (projects.blender.org/lab/blender_mcp, v1.0.3, GPL). It has no usage tracking, makes no outside calls (read the
+  code), and carries Blender's manual and code reference, which matters because Blender 5.3 is newer than my training. The
+  community one counts usage by default and sells paid 3D generation. Research the tool again even when the notes name one.
+- The official add-on refuses to start unless Blender's "online access" is on, although it only listens on 127.0.0.1. Start
+  Blender with `--online-mode` for the session instead of changing his saved settings.
+- `claude mcp add`: the server name must come before `-e`, or it fails with "Invalid environment variable format".
+- winget's uv is not on PATH until a new shell. Use its full path in the server command.
+- Portable Blender (zip, checksum checked) needs no admin popup, unlike the installer. It lives in `%USERPROFILE%\tools`.
+- Flat chrome facing the camera mirrors whatever is behind the camera. With a dark room the letters render black. A large card
+  behind the camera, bright at the top, gives the faces a real gradient. Same lesson as the WebGL chrome, in a different tool.
+- A big glossy floor turns into a grey table top at grazing angles. Fade it into the void past the word.
+- The baked web mesh is tessellated for particles. Its bevel highlights wobble at full HD. For renders and models, build the
+  word from the SVG in Blender with a real bevel.
+
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.
 - A PowerShell filter that matches its own command line kills itself. Find the server by port instead.

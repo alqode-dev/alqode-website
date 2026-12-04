@@ -25,6 +25,16 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
+## 2026-12-04, session 7: Blender
+- He left the choice of tools to me ("whichever you think is best, take your time and research").
+- Chosen: Blender's own lab connector over the community one. Made by Blender, no tracking, ships Blender's manual and code
+  reference. The community one tracks usage by default and its extras are paid 3D generation we would not use.
+- Blender as a portable folder, not the installer: no admin popup, removed by deleting one folder.
+- Background scripts do the repeatable renders; the connector is for looking at a scene and adjusting it live.
+- His yes (plain chat): push the branch `v6-loop` for a Vercel preview (not `main`), Poly Haven light maps, gltf-transform.
+  Paid phone testing (BrowserStack) left out for now.
+- His direction: Blender is not only for the brand. "We can create a lot of things with 3D." He trusts the design calls.
+
 ## 2026-12-03, v5.1 choices (built after his "go")
 - Opening: smaller headline and wordmark, one button, "See the work" as a link. The zoom keeps its speed in screens.
 - The badge is one object: photo, card and strap shrink together. No fading card.
