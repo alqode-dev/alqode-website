@@ -27,6 +27,24 @@ This repository is public: no secrets, no private client detail.
 - Bash heredocs containing apostrophes fail in this environment. Write files with the Write tool.
 - Editing a file by script makes the Write and Edit tools refuse until it is read again.
 
+## Proven and not proven (as of 2026-12-04)
+- **Proven on his iPhone 12 (Chrome):** v5 particles, zoom through the o ("smooth"), the hand of cards, the budget screen, the footer drop
+  and "Put it back". He could flip the card but not pull it (fixed in v5.1; the cause was found on this PC, not on his phone).
+- **Proven only on this PC:** everything in v5.1 and v6 beyond that: the card pull, the full-screen throw, the loop, the spiral, the
+  contact section that spells a name, the mouse in the footer, the quality rule, the sharper zoom. WebKit on Windows passes them.
+- **Never measured:** frame rate on any real phone (`?fps=1` exists for this), the keyboard and the particles together on iOS, how
+  the loop's jump feels after a real glide, whether WhatsApp shows the new preview on his phone.
+
+## What this session taught about the work itself
+- **His reactions are short; read them as format signals.** "A bit average" (cards) meant change the object, not the paint.
+- **He values attitude over content.** Cut words; let the page show craft. Short, confident lines beat explanations.
+- **He will propose a fake to fill a gap** (client quotes). Decline plainly, offer the true version in his own voice.
+- **A first build of a new kind is rarely the one.** The spiral's first version read as tiles; looking at it at phone size before
+  showing him saved a round.
+- **The best moves made the page one story** (my name, me, my work, your name, play, my name). Look for the loop in any page.
+- **Do research earlier.** This session searched the web for Vercel limits, iOS scrolling and the sales skill, but built the 3D from
+  memory. Next time look at current work at the level before inventing, then invent something else.
+
 ## WebGL and the hero
 - Chrome is black or grey when flat faces reflect one spot. Bend normals slightly (`uDome`) and light with a wall of
   soft-edged bars. Force flat faces exactly flat in the bake, let only the bevel curve.

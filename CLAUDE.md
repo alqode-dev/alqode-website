@@ -3,39 +3,45 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-03, phone session. **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-04, close of the v6 session. **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
-- **Live: v5.1**, on https://www.alqode.com since 2026-12-03, `main` at 3c46bea, share image "through the o". He chose it.
-- **Local, not live: v6** on branch `v6-loop` (the loop, the spiral, the new contact section, the mouse in the footer, the
-  sharper portrait). It contains the lighter build 2c2434c, which he neither approved nor refused. Needs his named yes.
-- **Rollback:** v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or pick the previous deployment in Vercel. About a minute.
-- The old v4 playbook is in git: `git show 4c0ad08:CLAUDE.md`.
+- **Live: v5.1** on https://www.alqode.com since 2026-12-03, `main` at 3c46bea (share image "through the o", his choice).
+- **Built, tested on this PC, NOT live: v6** on branch `v6-loop`, head 1a972db, 3 commits ahead of `main` (includes the lighter
+  build 2c2434c). He has not seen v6 yet. Publishing needs his named yes, with the exact target.
+- **Rollback:** v5.1 is 3c46bea, v5 is 3c062c2, v4 is c7f2e92, or the previous deployment in Vercel. About a minute.
+- Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4), and this file's history.
+- **Blender is not installed and not connected.** He wants it connected at the start of the next session (section 9).
 
 ## 2. Open work, in order
 
-1. **His verdict on v6, then his yes to publish it.** After it: weigh it live (v5.1 live is 270 / 297 KB, the limit is 267 / 294).
-2. **Real-phone numbers.** `alqode.com/?fps=1` on his iPhone 12: scroll once, press Copy, he pastes it. Tune from that. Never
-   call it smooth from this PC.
-3. **Apple's engine:** Playwright's WebKit is installed (he said tools may be downloaded). `node webkit.mjs` runs the page as an iPhone 12.
-   It has no toolbar and no real fingers, draws the variable font thin, and shows WebGL black in screenshots (the tool reads the canvas).
-4. **Content:** client words with permission, any measured result, a true starting price. Asked once, not answered, so off the
-   page. Confirmed: he replies the same day. Never invent.
-5. **Hosting plan:** unchecked which Vercel plan he is on. The repo stays public (his choice, 2026-12-03).
-6. **Posting check** was given to him on 2026-12-03. Waiting for what he sees on his own phone.
+1. **Connect Blender** (section 9), with his yes for each install. Prove it with one test render before any design work.
+2. **He looks at v6** on his iPhone. Best path: push `v6-loop` as a branch (not `main`) so Vercel builds a private preview
+   address he can open anywhere. Pushing a branch is still a push: ask, naming the branch. Then collect ALL his edits.
+3. **Raise the 3D craft with Blender** where it shows most: share image and case images rendered in Cycles; a modelled chrome
+   wordmark, ID card, clip and lanyard exported as GLB for three.js; real materials. Keep three.js for anything that moves
+   with a finger. Every model must stay light on a phone (budget it, measure it).
+4. **Real-phone numbers.** `alqode.com/?fps=1` (or the preview address): scroll once, press Copy, he pastes it. Tune from that.
+5. **Weight.** v5.1 live is 270 KB / 297 after the footer tap; the limit he set is 267 / 294; v6 reads 259 / 289 on localhost,
+   which is about 9 KB less than live (analytics). Weigh v6 live and get under the limit.
+6. **Length.** v6 is 9.2 phone screens (v5.1: 6.6). He hates long scrolls but asked for the loop and the spiral. Watch his reaction.
+7. **Unused files** `sections/hand.tsx` and `sections/configurator.tsx` are no longer imported. Deleting needs his yes.
+8. **Content** he will not supply: no client quotes, no results, no price. He prefers attitude and craft over content (2026-12-03).
 
 ## 3. The goal and the bar
 
-A business owner opens the link from WhatsApp on a mid-range Android phone. Within 5 seconds they know what he does,
-within 30 they believe he is good at it, and messaging him feels like the obvious next step. The site shows his
-character and craft; it is not a catalogue. Short page. Level: Awwwards (Design 40, Usability 30, Creativity 20,
-Content 10; a Site of the Day on 2 Dec 2026 scored 7.61). Own score at close: 8.5, 8, 9, 6.5, so 8.3.
+A business owner opens the link from WhatsApp on a phone. In 5 seconds they know what he does, in 30 they believe he is
+good, and messaging him feels obvious. It shows his character and craft; it is not a catalogue. He wants people to think
+"this person can create". Level: Awwwards Site of the Day (Design 40, Usability 30, Creativity 20, Content 10; a Site of the
+Day on 2 Dec 2026 scored 7.61). My own scores for v6 on this PC: design 9.1, usability 8.6, creativity 9.4, content 7. He
+believes the ceiling is held back by tools (no Blender, little research reach). Raise it with real 3D craft, not decoration.
 
 ## 4. Hard rules
 
-- Ask before: spending money, accounts, contacting anyone, pushing, deploying, deleting anything, installing tools,
-  upgrading the framework. A yes covers only what it names.
+- Ask before: spending money, accounts, contacting anyone, pushing, deploying, deleting anything, upgrading the framework.
+  A yes covers only what it names. Free tools: he said on 2026-12-03 that downloading what is needed is fine; still say
+  what was added and why. Read anything outside before installing it, and turn off its telemetry.
 - Pushing to `main` publishes the site. Ask with the exact target every time.
 - No claim goes on the page unless Hamdaan confirmed it or a visitor can check it.
 - Voice is "I". Plain South African English. Prices in rands. Brand is {alqode} or Alqode.
@@ -113,11 +119,14 @@ domain, or the share image redirects and breaks. Repo owner is a personal GitHub
 captures. Read `.qc/README.md`. Run against localhost, the network address AND the live site
 (`URL=https://www.alqode.com/ node ...`). Look at screenshots with your own eyes before calling anything working.
 
-### Numbers, v5.1 LIVE, measured from this PC (not a phone)
-Lighthouse home 93 (one run 87) / 100 / 100 / 100, main content 2.2s; case pages 99 to 100, 1.7 to 2.1s. Layout jump 0. Throttled
-phone: main content 0.99s, blocking 277 ms, slowest tap 48 ms. **JavaScript 270 KB, 297 after the footer tap: 3 KB over the 267 / 294
-limit.** The lighter local build reads 255 / 285 without the analytics script, which is about 9 KB and 404s on localhost.
-6.6 phone screens (v5: 7.5). Never compare a local weight with a live one.
+### Numbers (this PC only, never a phone)
+- **v5.1 live:** Lighthouse home 83 to 93 (noisy), accessibility 100, best practices 100, SEO 100, main content 2.2 to 2.3s, case
+  pages 99 to 100. JavaScript 270 KB, 297 after the footer tap.
+- **v6 localhost:** 30 of 30 size rows clean; footer, mouse, card pull, spiral, contact, loop (wheel and swipes), keyboard,
+  reduced motion, no JavaScript, no WebGL, network address and WebKit all pass. Lighthouse 82 to 91 (noisy), accessibility 100,
+  SEO 100, best practices 96 (a local-only 404). Main content 2.7 to 2.8s simulated, 0.74 to 1.1s in the throttled test.
+  JavaScript 259 KB, 289 after the footer tap (about 9 KB under what live will read).
+- This PC's Lighthouse varies by 300 ms of blocking time between identical runs. Compare live and local in the same hour.
 
 ## 8. How to work with Hamdaan
 
@@ -132,8 +141,32 @@ plain messages, answer first, what works, how it was proved, what is weak. Never
   his character. What he dislikes: slideshows, rosters, lists, long scrolling, anything that looks templated or like a
   collage.
 
-## 9. Skills
+## 9. Skills and tools
 
 Read the one a step needs, not all. frontend-design (direction), impeccable (critique, adapt, polish), taste-skill
-(pre-flight list at its end), emil-design-eng (timing), humanizer and stop-slop (words). `RESOURCES.md` is an old
-inventory (June 2026); the 21st.dev server in `.mcp.json` was not authenticated in December.
+(pre-flight list at its end), emil-design-eng (timing), humanizer and stop-slop (words). His sales thinking skill is
+`coreyhaines31/marketingskills`, skill `marketing-psychology` (starred; read with `gh api`, not installed).
+
+**Installed this session:** Playwright WebKit (`node .qc/tools/webkit.mjs`). It has no toolbar and no real fingers, draws the
+variable font thin, and shows WebGL black in screenshots (the tool reads the canvas instead). It caught two real faults.
+
+**Blender, for the next session (not installed yet):** the connector is `ahujasid/mcp-for-blender` (he starred it; GPL-3.0,
+about 37 000 stars, active). Steps, each with his yes: install Blender from blender.org or
+`winget install BlenderFoundation.Blender`; install uv with `winget install --id=astral-sh.uv -e` (not pip); add the server to
+Claude Code with `claude mcp add blender uvx mcp-for-blender`; install the addon with `uvx mcp-for-blender install-addon`; open
+Blender (N panel, MCP for Blender tab, Start MCP Server); restart Claude Code. Read its README section on telemetry first and
+turn it off. Its optional asset sources (Poly Haven is free) need no account; anything paid needs his yes and a price in rands.
+Never put the server's config or any key into this public repo.
+
+**Also available:** Higgsfield (paid credits, his yes first; no generated face), chrome-devtools and Playwright MCPs, context7
+for current docs. The 21st.dev server in `.mcp.json` lost its key (December). `RESOURCES.md` is an old inventory (June 2026).
+
+## 10. How to be better every session
+
+1. Wake up properly: memory, these three files, `.qc/README.md`, then look at the live site with the tools before speaking.
+2. Say back what he asked in one line. Show the whole system as a small diagram before building something new.
+3. For taste work make two or three different kinds privately, kill the weak, show the best. Judge where he will see it.
+4. Prove with tools on localhost, the network address, WebKit and live. Count rows, look at the pictures.
+5. Be your own harshest reviewer: name what is weak before he does, and correct yourself the moment a number was wrong.
+6. Write every surprise into LEARNINGS.md the moment it happens, not at the end. Keep this file's section 1 and 2 true.
+7. End with: what works, how it was proved, what is weak, honest scores, one clear question.

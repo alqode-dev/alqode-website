@@ -36,6 +36,11 @@ What was decided, when, and why. Newest first. This repository is public: no sec
   two real screens behind it, in the project's colour.
 - Titles are for search ("Website design in Cape Town"), share titles are for people.
 
+## 2026-12-04, close of session
+- He has not seen v6. Next session starts by connecting Blender, then he reviews v6 on his phone.
+- He believes the ceiling is the tools, not the ideas: give the next session Blender, research reach, and a branch preview.
+- The repo stays public. Slider steps question is moot (the slider is gone in v6).
+
 ## 2026-12-03, v6, built on his second review of the live site
 - He asked for: a cleaner face in the zoom, no words that say the work breaks, a new kind of contact section, a spiral for the
   cards, a loop back to the particles, and a footer the PC mouse plays with. He wants attitude and craft over content.
