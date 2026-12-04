@@ -26,6 +26,12 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 
+## 2026-12-04, session 7: live, and a standing instruction
+- His words: "put it live. We don't need preview links anymore. We just push live now." From now on, push finished and tested
+  work straight to `main` (alqode.com) without a preview; still say what went live. Deleting, spending and accounts still need a yes.
+- His second phone is a Samsung Galaxy S22 Ultra (Android, Chrome). On it the projects section (spiral) is "quite laggy";
+  everything else, including the new 3D end, is fine.
+
 ## 2026-12-04, session 7: the new end, built after his "go"
 - Three kinds made as Blender stills; "Yours is next" won: five objects, one per project, around the empty emerald glass "o".
   Killed: "Make room" (falling chrome letters, empty glass braces: the logo again, and a falling-letters trope) and "The
