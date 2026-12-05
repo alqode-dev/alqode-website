@@ -2,24 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Stats = { dpr: number; particles: number; rung: number; rungs: number; locked: boolean; mean: number; width: number; height: number };
+type Stats = { dpr: number; particles?: number; rung?: number; rungs?: number; locked?: boolean; width: number; height: number };
 type Row = { n: number; sum: number; worst: number; slow: number };
 
-const PARTS = ["opening", "forming", "zoom", "photo", "card", "projects", "yours", "dive"] as const;
+// v8: the home (opening, the o rising, the crafts, yours) and the work page
+const PARTS = ["opening", "rise", "crafts", "yours", "work"] as const;
 
 /** Which part of the page is on screen now. */
 function part(): (typeof PARTS)[number] {
-  const hero = document.getElementById("top");
-  const mid = innerHeight / 2;
-  const box = (id: string) => document.getElementById(id)?.getBoundingClientRect();
-  const d = box("loop");
-  if (d && d.top < innerHeight) return "dive";
-  const y = box("contact");
-  if (y && y.top < mid) return "yours";
-  const w = box("work");
-  if (w && w.top < mid) return "projects";
-  const v = hero ? -hero.getBoundingClientRect().top / innerHeight : 0;
-  return v < 0.1 ? "opening" : v < 0.7 ? "forming" : v < 1.56 ? "zoom" : v < 2.1 ? "photo" : "card";
+  if (location.pathname.startsWith("/work")) return "work";
+  const step = (document.querySelector(".oh-craft") as HTMLElement | null)?.offsetTop || innerHeight;
+  const p = scrollY / step;
+  const y = document.getElementById("contact")?.getBoundingClientRect();
+  if (y && y.top < innerHeight / 2) return "yours";
+  return p < 0.05 ? "opening" : p < 1 ? "rise" : "crafts";
 }
 
 export function FpsPanel() {
@@ -66,7 +62,7 @@ export function FpsPanel() {
           `${Math.round(1000 / avg)} fps now, screen ${Math.round(1000 / tick)} Hz`,
           `slowest frame ${Math.round(worst)} ms`,
           s ? `${s.width} x ${s.height}, sharpness ${s.dpr} of ${devicePixelRatio}` : "3D not started",
-          s ? `${s.particles.toLocaleString("en-ZA")} particles, step ${s.rung + 1} of ${s.rungs}${s.locked ? ", rate capped by the phone" : ""}` : "",
+          s && s.particles != null ? `${s.particles.toLocaleString("en-ZA")} particles, step ${(s.rung ?? 0) + 1} of ${s.rungs}${s.locked ? ", rate capped by the phone" : ""}` : "",
           ...PARTS.filter((k) => rows.current[k]).map((k) => {
             const r = rows.current[k];
             return `${k} ${Math.round((1000 * r.n) / r.sum)} fps, worst ${Math.round(r.worst)} ms, late ${Math.round((100 * r.slow) / r.n)}%`;

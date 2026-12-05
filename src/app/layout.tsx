@@ -69,8 +69,8 @@ const schema = {
   sameAs: [SITE.github, SITE.instagram],
 };
 
-// Without JavaScript the hero must be the still version and the player buttons hide.
-const noJs = `.hero{height:auto}.hero-stage{position:static;height:auto;overflow:visible}.loop{display:none}.yours-canvas{display:none}.hero-canvas,.hero-beat{display:none}.me{position:relative;inset:auto;transform:none;opacity:1;min-height:100svh}.flight{display:none}.spiral{height:auto}.sp-pin{position:static;height:auto}.sp-space{position:static;perspective:none;overflow-x:auto}.sp-ring{position:static;display:flex;gap:1rem;width:max-content;height:auto;padding:1.5rem}.sp-slot{position:relative;left:0;top:0;flex:none}.sp-extra{display:none}.sp-main .sp-pill{opacity:1;transform:translate(-50%,0)}.hero-anchor{top:calc(100% - 100svh)}.yours-pin{position:relative}`;
+// Without JavaScript: no canvas, no snapping; the words, the still wordmark and the rings stand on their own.
+const noJs = `.oh-canvas,.oh-grab,.oh-hint{display:none}.oh-still{opacity:1}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

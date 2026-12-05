@@ -52,9 +52,9 @@ export function Bar() {
         <Link className="bar-home" href="/" aria-label="Alqode, home">
           <Mark />
         </Link>
-        <a href={home ? "#work" : "/#work"} aria-current={here === "work" || undefined}>
+        <Link href="/work" aria-current={path.startsWith("/work") || here === "work" || undefined}>
           Work
-        </a>
+        </Link>
         <a href={home ? "#contact" : "/#contact"}>Contact</a>
         <WaLink className="bar-go" text={MSG.bar}>
           <WaIcon />

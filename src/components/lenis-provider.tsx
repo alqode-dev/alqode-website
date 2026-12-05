@@ -12,6 +12,8 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
   const path = usePathname();
 
   useEffect(() => {
+    // the home snaps one screen at a time; smoothing the wheel would fight the snap
+    if (path === "/") return;
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let lenis: Lenis | null = null;
