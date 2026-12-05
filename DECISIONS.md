@@ -38,6 +38,21 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
 signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
 
+## 2026-12-05, session 9: his go, and v8 live (80d2dff)
+- His words: "using the O... each time they try to scroll or tap, then it spins into the new thing that we do. We can add more
+  things... Cyber also... we'll have another section for the work that I have done... a whole different section that you can
+  come with creativity also. Now delete all the other MP4 videos that you created... let's get started with this one."
+- Deleted at his word: four MP4s (pinball, sketches A, B, C). Kept: sketch D. Frame folders kept (not MP4s; his call).
+- Crafts (8): websites, online stores, design, software, automations, integrations, security (his "cyber"), animation.
+  Stores, automations and security come from his real work (Trophy SA, Tiffany's, FAIDA) and his own word. Games is ready
+  but left out: eight swipes is already long. No invented price: the store drawing shows a bar, not a number.
+- Opening line "I design it. I build it." (his own confirmed words). Lede lists what he does. The bar's Work goes to /work.
+- Work: "every o is a door" (my creativity, as he asked). FAIDA and Tiffany's have no o in their names: their doors are the
+  o of "forms" and "store" in their lines, so the line is true and the idea holds for all five.
+- Each step is one screen and the page snaps to it (a swipe is a spin); the mouse wheel smoothing (Lenis) is off on the home.
+- Build choices: the word baked to one file (no SVG parser on phones), studio light built in code, one canvas per page, real
+  HTML words, flat and still fallbacks. v6.1 code kept, unused.
+
 ## 2026-12-04, session 9: his redirect after watching, and the new sketch D (no go yet)
 - His words: "Loose O is smarter." But not spinning through clients: "make the loose O spin into different things... things
   that I do" (coding, software, integrations, design and logos, animation). Projects belong in their own view you select
