@@ -38,6 +38,19 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
 signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
 
+## 2026-12-05, session 9: his verdict on v8 live, and the path up (no go yet)
+- His words: "I don't like how you did my websites. That looks bad. I was thinking of the O morphing into each... either way,
+  they still look nice... This thing is missing big time... How do we get it to a 10?... simple but yet clean and creative
+  and responsive."
+- My diagnosis, by jury weight: (1) Design: two languages on one screen, a premium chrome o with flat clip-art drawings
+  inside it. (2) Usability: 262 KB of 3D library and a 140 KB word file, one start-up freeze, all to draw one object.
+  (3) Creativity: the spin is a carousel; the signature should be the o itself changing. (4) Polite type. (5) Work is a page
+  load, not a designed move.
+- The path I recommend (his own first instinct): **the o itself becomes each thing, in chrome** (a phone, a bag, braces, a
+  gear, two linked rings, a padlock, a ball, back to the o), drawn by one small shader from distance fields: no 3D library,
+  sharp at any size, morphs for free, no start-up freeze. The craft word huge behind the o; his line small. The o opens into
+  the work (no page load). Motion sketch first, then build.
+
 ## 2026-12-05, session 9: his go, and v8 live (80d2dff)
 - His words: "using the O... each time they try to scroll or tap, then it spins into the new thing that we do. We can add more
   things... Cyber also... we'll have another section for the work that I have done... a whole different section that you can
