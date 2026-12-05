@@ -262,9 +262,9 @@ This repository is public: no secrets, no private client detail.
   visitor needs first (what does he do?). Show two kinds, not one: his reaction to the pair taught more than either alone.
 
 ## Session 9, building v8
-- **Snapping changes what tests can see.** With \`scroll-snap-type: y mandatory\`, an instant scroll to half a step springs back,
+- **Snapping changes what tests can see.** With `scroll-snap-type: y mandatory`, an instant scroll to half a step springs back,
   so "in between" screenshots showed the start. Remove the snap class for in-between shots (wd-views.mjs does). A synthetic
-  mouse swipe jumped over every \`scroll-snap-stop\` to the end: step with the page's own smooth scroll (oh-perf.mjs).
+  mouse swipe jumped over every `scroll-snap-stop` to the end: step with the page's own smooth scroll (oh-perf.mjs).
 - **An orthographic zoom scales depth too.** The worlds' planes sat at z = -500; at 20x the plane fell past the far limit and
   the screen went black mid-zoom. Keep zoomed layers near z = 0 and give the camera a huge range.
 - **A taller first screen breaks step maths.** On a phone on its side the opening grows to fit, and "scroll / first step"
@@ -274,6 +274,8 @@ This repository is public: no secrets, no private client detail.
   with its back, the other letters at 6 without backs (253 KB to 140 KB with the o still smooth).
 - **The start of the 3D is the only freeze left.** Splitting it with pauses and compiling shaders ahead cut the worst task from
   191 to about 150 ms (emulated S22); most of what is left is the 3D library itself being read.
+- **GNU sed reads a backslash before a backtick as "start of the text".** `sed 's/\\`/`/g'` put a backtick at the start of all
+  282 lines of this file, and it was pushed. Do text replacements in a small Node script (split and join), never sed regex.
 - **This PC is short of memory** (0.5 GB free): Claude Code stopped the sketch server twice while idle. Servers for tests run
   inside the command that needs them and stop after; tell him which programs hold the memory.
 
