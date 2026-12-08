@@ -38,6 +38,17 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
 signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
 
+## 2026-12-08, session 9: sketch E, "the o becomes everything" (his "1": make the morph sketch; no build go yet)
+- Filmed: `.qc/raw/film/sketch-e-the-o-becomes.mp4` (17.6 s, 1080 x 1920, 3.7 MB); code `.qc/sketch/morph.js` + `morph.html`.
+  A copy for his phone: OneDrive, folder "alqode sketches".
+- One fragment shader, no 3D library: the chrome o is a distance field; each craft is another (phone, bag with the o as its
+  handle, the braces { }, a gear, two links, a padlock with the o as its shackle, a pen nib, a ball that bounces); the morph
+  is a blend of two fields with a squeeze, a turn and a small overshoot. The craft word huge in emerald behind the object
+  (the object's shadow falls on it), the line small at the bottom. The empty o says "Yours"; a tap on Work grows the o until
+  its counter is the screen, with Bochi's world inside.
+- Risks I see: chrome icons are still icons (the morph is what makes them his); the object hides the middle of the word on
+  purpose; the half-second between shapes looks like liquid metal, close to the rejected "melting chrome opening".
+
 ## 2026-12-05, session 9: his verdict on v8 live, and the path up (no go yet)
 - His words: "I don't like how you did my websites. That looks bad. I was thinking of the O morphing into each... either way,
   they still look nice... This thing is missing big time... How do we get it to a 10?... simple but yet clean and creative

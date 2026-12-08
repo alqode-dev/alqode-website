@@ -3,7 +3,7 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-05, session 9 (v8 "the loose o" live). **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-08, session 9 (v8 live; sketch E "the o becomes everything" waiting for his go). **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
@@ -26,6 +26,10 @@ Last updated 2026-12-05, session 9 (v8 "the loose o" live). **This repository is
 - Blender 5.3 is installed and connected (section 9). Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4).
 
 ## 2. Open work, in order
+
+0. **The o becomes everything (sketch E, 2026-12-08), waiting for his go after watching it on his phone** (OneDrive,
+   "alqode sketches"). If go: rebuild the home on one distance-field shader (`.qc/sketch/morph.js` is the start; no three.js,
+   no word file), big emerald word behind the object, the open into /work as one move. Keep the dust, the fall and the throw.
 
 1. **His phones on v8.** iPhone 12: `alqode.com/?fps=1`, swipe to the end, Copy, paste (parts: opening, rise, crafts, yours,
    work). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact`, Developer options, USB debugging, plug in,

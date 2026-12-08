@@ -276,6 +276,12 @@ This repository is public: no secrets, no private client detail.
   191 to about 150 ms (emulated S22); most of what is left is the 3D library itself being read.
 - **GNU sed reads a backslash before a backtick as "start of the text".** `sed 's/\\`/`/g'` put a backtick at the start of all
   282 lines of this file, and it was pushed. Do text replacements in a small Node script (split and join), never sed regex.
+- **The project moved to `C:\dev\alqode-website`** (2026-12-08, out of OneDrive). Fourteen test tools had the old path written
+  in; a Node script swapped it. OneDrive no longer carries the project to his phone: videos for him go to OneDrive on purpose.
+- **Git Bash rewrites a `/path` in an environment variable** (`PAGE=/.qc/sketch/morph.html` became `C:/Program Files/Git/...`).
+  Put `MSYS_NO_PATHCONV=1` in front of such commands.
+- **A distance-field shader beats a mesh for one hero object.** The chrome o as a formula: sharp at any size, morphs by
+  blending two formulas, one draw, no 3D library, no model file. The sketch film is 3.7 MB against 14 MB for the mesh sketches.
 - **This PC is short of memory** (0.5 GB free): Claude Code stopped the sketch server twice while idle. Servers for tests run
   inside the command that needs them and stop after; tell him which programs hold the memory.
 
