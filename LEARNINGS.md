@@ -285,6 +285,30 @@ This repository is public: no secrets, no private client detail.
 - **This PC is short of memory** (0.5 GB free): Claude Code stopped the sketch server twice while idle. Servers for tests run
   inside the command that needs them and stop after; tell him which programs hold the memory.
 
+## The 3D guide he gave (Parallel Studios, "Build 3D websites that run live", read 2026-12-09)
+Full text, local: `.qc/raw/research/3d-guide-parallel-studios.txt` (the PDF is on his Desktop, "3D Updated Guide.pdf").
+- **One object, one verb.** The object is the star; the verb is what one thumb does to it (hold to power up, twist, open, pull
+  apart, tilt to light), and it is the reel's first shot. Ours is the o. Its verb is not settled (throw in v8, morph in
+  sketch E): settle one.
+- **Five beats, with contrast:** hero, close-up, apart, around, back together. Our eight crafts repeat one move eight times.
+- **Two materials per part:** a satin brushed face (anisotropy, the brush texture made in code at boot) and a polished edge.
+  "That contrast is what reads as expensive." Our chrome is polished everywhere: the cheapest step up in premium feel.
+- **The studio follows the visitor:** `scene.environmentRotation` from the cursor (on phones, tilt). We built the studio and
+  never let it react.
+- **Hold-to, with a progress ring:** that one tap unlocks sound and phone tilt, which browsers only allow after a gesture.
+  Sound is synthesized in Web Audio (filtered noise for clicks and taps): no audio files.
+- **One clock drives every moving part;** slow motion is `timeScale` (1/12 in a close-up). No keyframes that drift.
+- **The exploded view is the money shot:** parts lift in an order, top out first and back last. {alqode} has eight parts.
+- **Finish like film, ship light:** bloom at a high threshold (glints only), ACES, grain; pixel ratio 1.75 on phones; under
+  40 fps step the resolution down, then bloom off; compileAsync behind the loader; whole site about 320 kB. Our "no bloom" rule
+  (2026-12-02) came from a low threshold burning emerald to mint: glints-only bloom is a new test, and it must pass the phones.
+- **Frame by size, not distance** ("fit 52 mm on screen"): one cue works on a phone and a monitor.
+- **Their five bugs:** `overflow-x: clip`, never hidden; lathe profiles counter-clockwise; glass reflects the environment only;
+  drive reveals from scroll position, not observers; headless screenshots lie, judge motion on a real phone. We hit two.
+- **My view:** it is a recipe for a product page (a lens, headphones, a lighter). Followed literally, alqode would look like
+  every follower's site. Take the craft rules (two materials, a studio that reacts, hold-to with sound, one clock, adaptive
+  quality, a film finish) and keep our own idea: the o that becomes everything. Never copy its objects or its layout.
+
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.
 - A PowerShell filter that matches its own command line kills itself. Find the server by port instead.
