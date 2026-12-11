@@ -309,6 +309,34 @@ Full text, local: `.qc/raw/research/3d-guide-parallel-studios.txt` (the PDF is o
   every follower's site. Take the craft rules (two materials, a studio that reacts, hold-to with sound, one clock, adaptive
   quality, a film finish) and keep our own idea: the o that becomes everything. Never copy its objects or its layout.
 
+## Session 10 (2026-12-09), the engine fight (`.qc/sketch/engine/`, `.qc/tools/engine-bench.mjs`, `engine-look.mjs`)
+- **Same o, same studio, same morph, two engines.** Field (one shader marching a ray into the 2D shape pushed out into a
+  slab with a rounded edge) against mesh (the guide's way: traced, extruded, three.js physical materials). Emulated S22, 4x
+  slower processor: field 6 KB, 60 fps, 0 late, morph included; mesh 179 KB, 40 fps and 7% late frames, because a mesh cannot
+  blend two shapes with different holes and must rebuild every frame of the morph (111 ms each slow, 26 ms at full speed).
+  Built once and swapped halfway, the mesh holds 60 fps but has no in-between: no morph, which is the whole idea.
+- **"Flat" was never the shader's limit.** Marching the slab gives true depth: the o turns and shows its edge. The only place
+  the mesh looked better was the brushed face (true anisotropic reflections and mipmapped streaks); that is tuning.
+- **A long task at start can be the shader link, not the code.** Reading LINK_STATUS straight after linking blocked 450 ms on
+  the slow emulated phone. `KHR_parallel_shader_compile` (poll COMPLETION_STATUS_KHR, yield between polls) took it to 0 to 64 ms.
+- **The ellipse distance formula breaks at the exact centre** (it returns 0, "on the edge"). The shader never lands there; a
+  traced mesh does (a grid point sits on 0,0) and grew a dark lump in the o's counter. Guard the centre in every port.
+- Graphics time on this PC (RTX 3050) for the field: 0.2 ms a frame at rest, 0.5 ms with the o filling the screen. A phone
+  chip is perhaps 10 to 20 times slower: 2 to 10 ms, inside a 16.7 ms frame. Not proven until his phones run it.
+- `ExtrudeGeometry` gives flat normals per face: a chrome bevel then shows bands. Normals from the field's gradient fix it.
+
+## Session 10, sketch F (`.qc/sketch/f/`, `.qc/tools/film-f.mjs`)
+- **Brushed metal spread too wide is grey plastic.** Spreading the satin's reflection by ±0.48 in the normal let every point
+  see the whole studio, so the face averaged to one flat grey; darkening the tint did nothing. Narrow it (±0.17): the strip
+  lights then show as radial streaks on a darker face. Same lesson as a real brushed finish: the highlight is narrow.
+- **A sharp chrome ball reflects an abstract studio as a jagged blob.** Blur its reflection (b = 0.11) and it reads as a ball.
+- **A glow on every edge pixel floods a shape that is all edge** (the ball turned green). Put the hold light on the rim only
+  (where the surface turns away from the camera).
+- **Film grain kills video compression.** Grain that changes every frame made a 15 s film 102 MB at crf 18. `-crf 25 -tune
+  grain` gives 29 MB with the grain kept. Check the size before copying to his phone.
+- **The soundtrack can be rendered by the page itself:** the same Web Audio code on an OfflineAudioContext, scheduled from the
+  film's own timeline, returned as a WAV, joined by ffmpeg. Picture and sound cannot drift.
+
 ## Environment
 - OneDrive corrupts `.next` (EINVAL, EBUSY). Stop only this project's server, remove `.next`, rebuild.
 - A PowerShell filter that matches its own command line kills itself. Find the server by port instead.

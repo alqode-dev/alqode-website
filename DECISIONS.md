@@ -38,6 +38,24 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
 signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
 
+## 2026-12-11, session 10: the engine, and sketch F "hold the o" (no go yet)
+- **Engine: the field (a shader), not the mesh (the guide's three.js way).** Same o, same studio code, same morph to a padlock,
+  emulated S22 with a 4x slower processor: field 6 KB, 60 fps, no late frames, no start freeze; mesh 179 KB, 40 fps and 7%
+  late frames in the morph (a mesh cannot blend shapes with different holes, so it rebuilds every frame), 644 ms start
+  freeze. Marching a ray into the shape gives the field true depth, so "flat" is gone. The mesh's brushed face looked a
+  little richer: tuning, not a reason. Not yet proven on a phone's graphics chip.
+- **One verb: hold.** The guide's strongest one-thumb verb, and the gesture browsers require before sound and tilt. The o's
+  own polished edge is the progress ring. The morph is what the hold makes; the throw is no longer the main verb (the dust
+  birth stays). Scrolling still advances, for people who never hold.
+- **Contrast between crafts:** each answers with its own move and sound (bag drops with thuds, braces spring and snap,
+  shackle snaps shut with a clack, ball bounces). Each change plays the next note of a pentatonic scale: the crafts play a tune.
+- **Finishes:** brushed satin face (circular machining) and polished edge on every slab; the ball polished with a soft
+  reflection. The satin is calmer than sketch E's mirror o: the contrast now lives at the edge. My call; his eye decides.
+- **The open:** holding the empty o ("Hold the o to see mine") flies the camera through the o into Bochi's world.
+- Film: `hold-the-o.mp4` in OneDrive "alqode sketches" (15.4 s, 1080 x 1920, sound rendered offline by the same code).
+- Killed privately: the first two finishes (satin too light, then spread too wide: flat grey plastic), the ball's sharp
+  reflection (a jagged white blob), the full-coverage hold light (it turned the ball into a green blob).
+
 ## 2026-12-08, session 9: sketch E, "the o becomes everything" (his "1": make the morph sketch; no build go yet)
 - Filmed: `.qc/raw/film/sketch-e-the-o-becomes.mp4` (17.6 s, 1080 x 1920, 3.7 MB); code `.qc/sketch/morph.js` + `morph.html`.
   A copy for his phone: OneDrive, folder "alqode sketches".

@@ -3,10 +3,18 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-09, end of session 9 (v8 live; sketch E "the o becomes everything" waiting for his go). **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-11, session 10 (v8 live; sketch F "hold the o" filmed, waiting for his go). **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
+- **Session 10: the engine is decided and sketch F is filmed (nothing built, nothing live).** Field engine (one shader that
+  marches a ray into the 2D shape pushed out into a slab with a rounded edge) beat the guide's mesh engine on an emulated S22:
+  6 KB against 179 KB, 60 fps through the morph against 40 (the mesh rebuilds every frame of a morph), no start freeze.
+  Sketch F: one verb, HOLD (the o's own edge is the progress ring; hum, ticks, click, a note per craft), satin brushed face
+  and polished edge, studio that follows the tilt, glints-only glow and grain, five crafts each with its own move (bag drops,
+  braces spring, shackle snaps, ball bounces), holding the empty o flies the camera through it into the work. Film: OneDrive
+  "alqode sketches", `hold-the-o.mp4` (15.4 s, 1080 x 1920, with sound). Code `.qc/sketch/f/`, tools `film-f.mjs`,
+  `engine-bench.mjs`, `engine-look.mjs`. Full story in DECISIONS, session 10.
 - **Live: v8, "the loose o"** (80d2dff, 2026-12-05). Home: dust forms {alqode} in chrome; the o falls out onto "I design it.
   I build it." and can be thrown; every swipe or tap spins the o to the next thing he does (websites, online stores, design,
   software, automations, integrations, security, animation), each shown by the o doing it; the last spin lands empty: "Now
@@ -27,9 +35,11 @@ Last updated 2026-12-09, end of session 9 (v8 live; sketch E "the o becomes ever
 
 ## 2. Open work, in order
 
-0. **The o becomes everything (sketch E, 2026-12-08), waiting for his go after watching it on his phone** (OneDrive,
-   "alqode sketches"). If go: rebuild the home on one distance-field shader (`.qc/sketch/morph.js` is the start; no three.js,
-   no word file), big emerald word behind the object, the open into /work as one move. Keep the dust, the fall and the throw. Apply the craft rules of the 3D guide he gave (LEARNINGS, "The 3D guide he gave").
+0. **Sketch F "hold the o" (2026-12-11), waiting for his go after he watches `hold-the-o.mp4` on his phone.** If go: rebuild
+   the home on the field engine (`.qc/sketch/f/f.js` is the start: one canvas, no three.js, no word file), all eight crafts
+   (gear, links and nib shapes exist), the open into /work as one move, the dust kept. Before building: the hint flicker at
+   the open, a reduced-motion and no-WebGL version, the step-down (glow off, lower pixel ratio) under 40 fps, iOS sound
+   respecting the silent switch, and a mute toggle. Then the phones decide.
 
 1. **His phones on v8.** iPhone 12: `alqode.com/?fps=1`, swipe to the end, Copy, paste (parts: opening, rise, crafts, yours,
    work). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact`, Developer options, USB debugging, plug in,
