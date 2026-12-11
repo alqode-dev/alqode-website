@@ -8,29 +8,29 @@ import { Mark } from "@/components/ui/mark";
 import { WaIcon, WaLink } from "@/components/ui/wa-link";
 
 /**
- * One slim bar: work, contact, message. Bottom on phones (thumb reach), top on
- * larger screens. It steps aside on the first screen and at the end, where
+ * One slim bar: work, budget, message. Bottom on phones (thumb reach), top on
+ * larger screens. It steps aside on the first screen and at the footer, where
  * the same actions are already on the page.
  */
 export function Bar() {
   const path = usePathname();
   const home = path === "/";
   const [show, setShow] = useState(false);
-  const [here, setHere] = useState<"work" | null>(null);
+  const [here, setHere] = useState<"work" | "budget" | null>(null);
 
   useEffect(() => {
     let raf = 0;
     const read = () => {
       raf = 0;
       const past = !home || scrollY > innerHeight * 0.32;
-      // the last section has the same actions, larger, and the loop follows it
-      const end = document.getElementById("contact")?.getBoundingClientRect();
-      const atEnd = end ? end.top < innerHeight * 0.55 : false;
-      setShow(past && !atEnd);
+      const foot = document.getElementById("contact")?.getBoundingClientRect();
+      const atFoot = foot ? foot.top < innerHeight * 0.55 : false;
+      setShow(past && !atFoot);
       if (home) {
         const mid = innerHeight * 0.5;
+        const budget = document.getElementById("budget")?.getBoundingClientRect();
         const work = document.getElementById("work")?.getBoundingClientRect();
-        setHere(work && work.top < mid && work.bottom > mid ? "work" : null);
+        setHere(budget && budget.top < mid && budget.bottom > mid ? "budget" : work && work.top < mid && work.bottom > mid ? "work" : null);
       }
     };
     const on = () => {
@@ -52,10 +52,12 @@ export function Bar() {
         <Link className="bar-home" href="/" aria-label="Alqode, home">
           <Mark />
         </Link>
-        <Link href="/work" aria-current={path.startsWith("/work") || here === "work" || undefined}>
+        <a href={home ? "#work" : "/#work"} aria-current={here === "work" || undefined}>
           Work
-        </Link>
-        <a href={home ? "#contact" : "/#contact"}>Contact</a>
+        </a>
+        <a href={home ? "#budget" : "/#budget"} aria-current={here === "budget" || undefined}>
+          Budget
+        </a>
         <WaLink className="bar-go" text={MSG.bar}>
           <WaIcon />
           Message me

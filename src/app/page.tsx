@@ -1,10 +1,19 @@
-import { OHome } from "@/components/o/home";
+import { Hero } from "@/components/hero/hero";
+import { Configurator } from "@/components/sections/configurator";
+import { Spiral } from "@/components/sections/spiral";
+import { Footer } from "@/components/site/footer";
 
-// v8: one world. The loose o spins through what I do; the work has its own page (/work).
 export default function Home() {
   return (
-    <main id="main">
-      <OHome />
-    </main>
+    <>
+      <main id="main">
+        <Hero />
+        <Spiral />
+        <Configurator />
+      </main>
+      <Footer />
+      {/* where the end turns back into the beginning: see turn() in hero.tsx */}
+      <div className="loop" id="loop" aria-hidden="true" />
+    </>
   );
 }
