@@ -26,7 +26,8 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Instrument Serif headlines, dot grids, scanlines | generated-page tells |
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 | The whole page as a pinball table (v7, live for a few hours on 2026-12-04) | "We went 10 steps back. Bad concept, not my style." A game or a metaphor world (pinball, ball-run machine) reads as a gimmick, not character. Do not pitch machines, games or themed worlds again |
-| Zooming into his face, in any version (through the o into my face) | "It just kind of looks cringe. Imagine just zooming in someone's face." The zoom through the o stays; it must never land on his face |
+| Zooming into his face, in any version (through the o into my face) | "It just kind of looks cringe. Imagine just zooming in someone's face." The zoom through the o stays; it must never land on his face. **Reversed by him on 2026-12-11:** he asked for the zoom onto his face and the card back (v6). Do not remove it |
+| The o becoming each thing he does (v8 live, sketch E, sketch F "hold the o", 2026-12-05 to 12-11) | "This is not working out... we're just getting worse." Three rounds of one kind (spin, morph, hold) in chrome icons. Do not pitch the o-as-icons kind again |
 
 ## HIS TASTE, the test for every idea (written session 9, 2026-12-04, from every reaction since v2)
 1. **Touch it.** Real-time things with weight that answer a finger and can be thrown. Never video, never a slideshow.
@@ -38,7 +39,20 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
 signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
 
-## 2026-12-11, session 10: the engine, and sketch F "hold the o" (no go yet)
+## 2026-12-11, session 10: his verdict on sketch F, and back to v6 with the rand scale (live, 8e155ac)
+- His words: "Okay, no. Let's get on the whiteboard again. This is not working out... go back to where the particles were...
+  zoom into my face and then the card will come up... a selection of cards... my businesses... a measurement scale... for
+  how much rands... that anti-gravity thing... and then my brand goes back to particles... we're just getting worse."
+  Also: "Delete all the MP4s, we don't really need them."
+- No single push had all of it: v5.1 had the scale, v6 had the loop. Built from v6 (his own later edits: cleaner face, no
+  "breaks" wording, the spiral he asked for, mouse in the footer, the loop) with v5.1's scale in place of v6's contact
+  section (rejected) and v5.1's bar (Work, Budget). The spiral carries its Android fix. /work redirects to /#work.
+- Deleted at his word: six sketch MP4s (sketches D, E, F in `.qc/raw/film/`, two in OneDrive "alqode sketches"). Kept: his
+  own Tiffany's video guide on the Desktop (not a sketch), the frame folders (not MP4s).
+- Note for later, not a reason to argue: he once called the scale "the only thing that breaks this website" (v6 rejection,
+  as a contact section). Today he asked for it back. His page, his call.
+
+## 2026-12-11, session 10: the engine, and sketch F "hold the o" (REJECTED the same day)
 - **Engine: the field (a shader), not the mesh (the guide's three.js way).** Same o, same studio code, same morph to a padlock,
   emulated S22 with a 4x slower processor: field 6 KB, 60 fps, no late frames, no start freeze; mesh 179 KB, 40 fps and 7%
   late frames in the morph (a mesh cannot blend shapes with different holes, so it rebuilds every frame), 644 ms start

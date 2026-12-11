@@ -3,30 +3,25 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-11, session 10 (v8 live; sketch F "hold the o" filmed, waiting for his go). **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-11, session 10 (back to v6 with the rand scale, live at his word). **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
-- **Session 10: the engine is decided and sketch F is filmed (nothing built, nothing live).** Field engine (one shader that
-  marches a ray into the 2D shape pushed out into a slab with a rounded edge) beat the guide's mesh engine on an emulated S22:
-  6 KB against 179 KB, 60 fps through the morph against 40 (the mesh rebuilds every frame of a morph), no start freeze.
-  Sketch F: one verb, HOLD (the o's own edge is the progress ring; hum, ticks, click, a note per craft), satin brushed face
-  and polished edge, studio that follows the tilt, glints-only glow and grain, five crafts each with its own move (bag drops,
-  braces spring, shackle snaps, ball bounces), holding the empty o flies the camera through it into the work. Film: OneDrive
-  "alqode sketches", `hold-the-o.mp4` (15.4 s, 1080 x 1920, with sound). Code `.qc/sketch/f/`, tools `film-f.mjs`,
-  `engine-bench.mjs`, `engine-look.mjs`. Full story in DECISIONS, session 10.
-- **Live: v8, "the loose o"** (80d2dff, 2026-12-05). Home: dust forms {alqode} in chrome; the o falls out onto "I design it.
-  I build it." and can be thrown; every swipe or tap spins the o to the next thing he does (websites, online stores, design,
-  software, automations, integrations, security, animation), each shown by the o doing it; the last spin lands empty: "Now
-  let's do yours." `/work`: every o is a door, one world per client in its colour, zooming through the o in each name.
-- **How it came about:** he watched three filmed sketches, chose the loose o and redirected it ("spin into things that I do",
-  work as its own section). His go: "let's get started with this one". Full story in DECISIONS, session 9.
-- **Proven on this PC, local and live:** emulated S22 (4x slower processor): throw, crafts, yours and the work zooms at 60 fps;
-  the only freeze is the 3D starting (one task of about 150 ms). Live JavaScript: home 114 KB at load, 262 total; work 114
-  and 274 (limits 267 and 294). No sideways overflow at 360x640, 390x844, 844x390, 1440x900; no errors; works without WebGL
-  (crafts drawn flat in rings), without JavaScript (words, still logo, rings) and with reduced motion; the keyboard walks
-  every step. **Not yet on his phones.**
-- **Rollback points:** v6.1 e7727f6 (the commit before v8), v5.1 3c46bea, or a previous Vercel deployment.
+- **Live: v6 with the rand estimate scale** (8e155ac, 2026-12-11, his words: "go back to where the particles were... we are
+  just getting worse"). Home: 90 000 particles form {alqode} in chrome, the zoom through the o onto his face, his key card
+  on a lanyard to pull and flip, the spiral of projects (Android fix f52b645 included), the rand scale ("Not sure yet" to
+  R30 000+, writes the WhatsApp message), the footer where a tap drops everything to throw ("Let go of gravity"), and the
+  loop: past the footer the dust gathers back into the word and the page is at its start. Case pages at /work/<slug>;
+  /work redirects to /#work (v8 links went out). v6.1, v7 and v8 code left the tree (in history: 80d2dff is v8).
+- **Proven, local and live (2026-12-11):** card pulls in four directions, up scrolls the page; footer drop, throw, tap,
+  put back on localhost and the network address; the scale with a real touch drag, keyboard to the end, message text; 30 of
+  30 size rows; WebKit runs it and loops; wheel and swipes go round the loop; the read-out names opening, forming, zoom,
+  photo, card, projects, budget, footer. Emulated S22: spiral p95 16.8 ms, 11 slow frames of 379. Live JavaScript 124 KB at
+  load, 269 total (limits 267 and 294). **Weak:** live worst frame 150 ms at the zoom and photo hand-overs (this PC); two
+  headlines start "Tell me what" one screen apart (as in v5.1). **Not yet on his phones.**
+- **Session 10 before that:** the field engine won the engine fight and sketch F "hold the o" was filmed; he rejected the
+  direction on sight. All sketch MP4s deleted at his word (the frame folders stay). Story in DECISIONS, session 10.
+- **Rollback points:** v8 80d2dff, v6.1 e7727f6, v5.1 3c46bea, or a previous Vercel deployment.
 - **He pushes live directly now** ("we just push live now"): finished, tested work goes to `main` without a preview. Say
   what went live. Deleting, spending, accounts and contacting anyone still need his yes.
 - **This PC runs short of memory** (0.5 to 1 GB free of 16: many Claude windows, Antigravity, about 120 Node processes).
@@ -35,29 +30,17 @@ Last updated 2026-12-11, session 10 (v8 live; sketch F "hold the o" filmed, wait
 
 ## 2. Open work, in order
 
-0. **Sketch F "hold the o" (2026-12-11), waiting for his go after he watches `hold-the-o.mp4` on his phone.** If go: rebuild
-   the home on the field engine (`.qc/sketch/f/f.js` is the start: one canvas, no three.js, no word file), all eight crafts
-   (gear, links and nib shapes exist), the open into /work as one move, the dust kept. Before building: the hint flicker at
-   the open, a reduced-motion and no-WebGL version, the step-down (glow off, lower pixel ratio) under 40 fps, iOS sound
-   respecting the silent switch, and a mute toggle. Then the phones decide.
-
-1. **His phones on v8.** iPhone 12: `alqode.com/?fps=1`, swipe to the end, Copy, paste (parts: opening, rise, crafts, yours,
-   work). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact`, Developer options, USB debugging, plug in,
-   then `adb forward tcp:9222 localabstract:chrome_devtools_remote` and `PHONE=1 SWIPE=0.75 node .qc/tools/phone-trace.mjs s22`.
-   Write the performance budget (section 4) from those numbers. Nothing is "smooth" until his phones say so.
-2. **His words on the crafts.** The lines are my drafts ("Logos with attitude.", "Written from scratch. Never a template.",
-   "Shops that never close.", "Paperwork that does itself.", "Your tools, finally talking.", "Locked down from day one.",
-   "Motion that stops the thumb."). He named coding, software, integrations, design, logos, animation and "cyber"; stores,
-   automations and security come from his real work and his "cyber". Games (Croffle Tower) is ready to add if he wants.
-3. **Weak points to fix:** the 3D start (about 150 ms on an emulated S22), the word file (140 KB), text soft mid-zoom on /work
-   (worlds are canvas pictures), the o is small while thrown (36 px), the craft text passes over the o while swiping.
-4. **Instagram:** a 9:16 film of v8, frame by frame (`.qc/tools/film-sketch.mjs` pattern; each craft can be its own clip).
-5. **Share image and case images** in the v8 style (the preview is still v5's "Through the O").
-6. **Unused files** (deleting needs his yes): v6.1 (`components/hero/`, `sections/spiral.tsx`, `sections/yours.tsx`,
-   `components/yours/`, their CSS), older (`sections/talk.tsx`, `hand.tsx`, `configurator.tsx`, `site/footer.tsx`,
-   `site/gravity.ts`), v7 (`components/table/`, `public/table/` except `faida-screen.webp`, which v8 uses). Frame folders in
-   `.qc/raw/film/` (about 360 MB, local only).
-7. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
+1. **His phones on this version.** iPhone 12: `alqode.com/?fps=1`, swipe to the end, Copy, paste (parts: opening, forming,
+   zoom, photo, card, projects, budget, footer). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact`,
+   Developer options, USB debugging, plug in, then `adb forward tcp:9222 localabstract:chrome_devtools_remote` and
+   `PHONE=1 SWIPE=0.75 node .qc/tools/phone-trace.mjs s22`. Write the performance budget (section 4) from those numbers.
+2. **The hand-over freezes** (zoom and photo, 150 ms worst live on this PC): work started at the moment of use (LEARNINGS,
+   session 8). Fix only what his phones show.
+3. **Whatever he asks for on this base.** Do not pitch a new concept unless he asks; he asked to go back because each new
+   kind was "getting worse".
+4. **Unused files** (deleting needs his yes): `sections/talk.tsx`, `hand.tsx`, older v4 folders in `src/app/`. Frame
+   folders in `.qc/raw/film/` (local only).
+5. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
 
 ## 3. The goal and the bar
 
@@ -98,20 +81,17 @@ Studio), designed page transitions, a designed 404. A lanyard badge is now a see
   private client detail: never use them in new work.
 - `.mcp.json` holds a key. Never print or commit it.
 
-## 5. v8, the live page (src/components/o, src/components/work)
+## 5. The live page: v6 with the rand scale (src/components/hero, sections, site)
 
-- **Home** (`o/home.tsx`, `o/scene.ts`, `o/crafts.ts`): one fixed canvas behind steps of one screen each (html.oh-snap snaps
-  to them). Scroll is counted in steps: 0 opening, 1 to 8 the crafts, 9 yours. The 3D word comes from `public/o/word.bin.gz`
-  (baked by `.qc/tools/bake-o.mjs` from `.qc/sketch/bake.js`: int16 positions, int8 normals, the o at more detail and with its
-  back, the other letters without). Light: my own studio built in code and turned into reflections (no light map file).
-- **The o:** falls after the word forms if nobody has scrolled; 2D physics in document pixels with the text lines as floors
-  (measured from the DOM); a handle (`.oh-grab`) follows it for throwing. Scroll lifts it into the window; each step turns it
-  half a turn; the craft in its counter is a 512 px canvas painted only while it animates. The loop sleeps when nothing moves.
-- **/work** (`work/doors.tsx`, `work/doors-scene.ts`): six worlds drawn once to canvases; each world's o sits where its
-  letter o was (Bochi, Trophy, Notify; Tiffany's "store", FAIDA "forms"); the next world shows through it; one step zooms in.
-- **Modes:** no WebGL: crafts painted flat in rings, /work as plain HTML. No JavaScript: words, the still logo (inline SVG),
-  rings. Reduced motion: no dust, no fall, the o turns in whole steps.
-- v7's description: `git show 7aa1534:CLAUDE.md` section 5 (v6.1) and `git show fddbdf2:CLAUDE.md` (v7).
+- `page.tsx`: Hero, Spiral, Configurator, Footer, then an empty `.loop` block. `hero/hero.tsx` and `hero/scene.ts` own one
+  fixed WebGL stage (particles, chrome word, the portal through the o, his face) and the card on a lanyard (`lanyard.ts`).
+  The hero reads zones from scroll: hero, loop (after #loop the dust gathers back into the word, then `turn()` puts the
+  page at its top once the scroll rests; Lenis answers a `loop-top` event). The "talk" zone code stays but has no section.
+- `sections/spiral.tsx`: projects on a spiral, fog as plain opacity on its own layer (Android fix). `sections/configurator.tsx`:
+  the scale (#budget) and the message bubble; its styles came back from v5.1 into `globals.css` (block "configurator").
+- `site/footer.tsx` + `site/gravity.ts` (matter-js, loaded on the tap): everything falls and can be thrown. `site/bar.tsx`:
+  Work, Budget, Message me (the v5.1 bar). `site/fps-panel.tsx`: the hidden `/?fps=1` read-out.
+- Fuller description of the same hero and spiral: `git show 7aa1534:CLAUDE.md` section 5 (v6.1). v8: `git show f28fcb8:CLAUDE.md`.
 
 ## 6. Stack and commands
 

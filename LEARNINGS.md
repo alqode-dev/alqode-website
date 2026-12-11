@@ -325,6 +325,20 @@ Full text, local: `.qc/raw/research/3d-guide-parallel-studios.txt` (the PDF is o
   chip is perhaps 10 to 20 times slower: 2 to 10 ms, inside a 16.7 ms frame. Not proven until his phones run it.
 - `ExtrudeGeometry` gives flat normals per face: a chrome bevel then shows bands. Normals from the field's gradient fix it.
 
+## Session 10, the verdict (read this first next time)
+- **Five sessions moved away from the version he played with and liked.** v5/v6 (particles, the zoom, his card, cards,
+  the scale, the falling footer, the loop) were the ones he touched on his phone and called smooth and nice. Every new kind
+  after them (pinball, the loose o, the morph, the hold) was judged by me on this PC and by him in a video, and he called
+  the sum "getting worse". A sketch that wins on my criteria (engine numbers, guide's craft rules) can lose on his. Improve
+  what he already loves, on his phone, before inventing a new kind.
+- **His memory of a version can be two pushes at once.** "The particles... the card... the cards... the rand scale... the
+  falling footer... back to particles" was v5.1 plus v6's loop. Check git, say which parts came from where, build the blend.
+- **Restoring an old version cleanly:** `git checkout <old> -- src public`, then remove the files added since
+  (`git diff --name-status <old> HEAD`), then layer the later fixes as their own diffs (`git show <fix> -- file | git apply`).
+  Clear `.next` before type checking, or stale route types from the newer version fail the check.
+- A test written for a section that is gone crashes instead of failing (`states.mjs` looked for `#talk`). Check the tools
+  against the page before reading their results; `budget.mjs` now tests the scale with a real touch.
+
 ## Session 10, sketch F (`.qc/sketch/f/`, `.qc/tools/film-f.mjs`)
 - **Brushed metal spread too wide is grey plastic.** Spreading the satin's reflection by ±0.48 in the normal let every point
   see the whole studio, so the face averaged to one flat grey; darkening the tint did nothing. Narrow it (±0.17): the strip
