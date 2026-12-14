@@ -7,7 +7,7 @@ Last updated 2026-12-14 (v6 with the scale, the stack and "What I do"). **This r
 
 ## 1. Where things stand
 
-- **Live: the page he chose on 11 Dec, with his phone edits of 14 Dec.** Particles form {alqode}, the zoom through the o onto
+- **Live (7f84895, 2026-12-14): the page he chose on 11 Dec, with his phone edits of 14 Dec.** Particles form {alqode}, the zoom through the o onto
   his face, his key card to pull and flip, **"What I do"** (one giant word decodes through nine crafts in nine colours, two
   lines of 29 tool logos), **the work as a stack** (five cards, one per swipe; replaces the spiral he rejected), the rand
   scale, the footer where everything falls, and the loop back to the particles. Case pages at /work/<slug>; /work -> /#work.
@@ -18,7 +18,7 @@ Last updated 2026-12-14 (v6 with the scale, the stack and "What I do"). **This r
   (`stack-test.mjs`); deck positions exact at every stop on phone, tablet and PC (`probe-stack.mjs`); emulated S22:
   "What I do" and the stack 60 fps, 0 slow frames, no long tasks (`stack-perf.mjs`); footer all checks on both addresses;
   card pull; scale; loop by wheel and swipes; 30 size rows (the only "faults" are the moving logo chips at the screen
-  edges). **Not yet on his phones.**
+  edges). Live checks: read-out names every part (what 60 fps, projects 60), live swipes one per swipe, stack-test 16 of 16, JavaScript 125 KB at load and 270 total. The zoom and photo moments swing 29 to 57 fps between runs on this PC (the old hand-over freeze, untouched). **Not yet on his phones.**
 - **Rollback points:** b8f32d6 (v6 with the scale, before the stack), v8 80d2dff, v6.1 e7727f6, v5.1 3c46bea.
 - **He pushes live directly now** ("we just push live now"): finished, tested work goes to `main` without a preview. Say
   what went live. Deleting, spending, accounts and contacting anyone still need his yes.
