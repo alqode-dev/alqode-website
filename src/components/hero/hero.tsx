@@ -115,7 +115,7 @@ export function Hero() {
         const e = document.getElementById(id);
         return e ? e.getBoundingClientRect().top + window.scrollY : 1e9;
       };
-      at.work = top("work");
+      at.work = Math.min(top("what"), top("work")); // the first section after the hero
       at.talk = top("talk");
       at.foot = top("contact");
       at.loop = top("loop");

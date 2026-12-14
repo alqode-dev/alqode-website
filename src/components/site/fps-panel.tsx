@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type Stats = { dpr: number; particles: number; rung: number; rungs: number; locked: boolean; mean: number; width: number; height: number };
 type Row = { n: number; sum: number; worst: number; slow: number };
 
-const PARTS = ["opening", "forming", "zoom", "photo", "card", "projects", "budget", "footer"] as const;
+const PARTS = ["opening", "forming", "zoom", "photo", "card", "what", "projects", "budget", "footer"] as const;
 
 /** Which part of the page is on screen now. */
 function part(): (typeof PARTS)[number] {
@@ -18,6 +18,8 @@ function part(): (typeof PARTS)[number] {
   if (b && b.top < mid) return "budget";
   const w = box("work");
   if (w && w.top < mid) return "projects";
+  const t = box("what");
+  if (t && t.top < mid) return "what";
   const v = hero ? -hero.getBoundingClientRect().top / innerHeight : 0;
   return v < 0.1 ? "opening" : v < 0.7 ? "forming" : v < 1.56 ? "zoom" : v < 2.1 ? "photo" : "card";
 }

@@ -3,44 +3,42 @@
 Rules and current state. Read this first, all of it, then `DECISIONS.md` (what and why, and the REJECTED list) and
 `LEARNINGS.md` (every mistake and its lesson). These three files are the memory of the project.
 
-Last updated 2026-12-11, session 10 (back to v6 with the rand scale, live at his word). **This repository is public: no secrets, no private client detail.**
+Last updated 2026-12-14 (v6 with the scale, the stack and "What I do"). **This repository is public: no secrets, no private client detail.**
 
 ## 1. Where things stand
 
-- **Live: v6 with the rand estimate scale** (8e155ac, 2026-12-11, his words: "go back to where the particles were... we are
-  just getting worse"). Home: 90 000 particles form {alqode} in chrome, the zoom through the o onto his face, his key card
-  on a lanyard to pull and flip, the spiral of projects (Android fix f52b645 included), the rand scale ("Not sure yet" to
-  R30 000+, writes the WhatsApp message), the footer where a tap drops everything to throw ("Let go of gravity"), and the
-  loop: past the footer the dust gathers back into the word and the page is at its start. Case pages at /work/<slug>;
-  /work redirects to /#work (v8 links went out). v6.1, v7 and v8 code left the tree (in history: 80d2dff is v8).
-- **Proven, local and live (2026-12-11):** card pulls in four directions, up scrolls the page; footer drop, throw, tap,
-  put back on localhost and the network address; the scale with a real touch drag, keyboard to the end, message text; 30 of
-  30 size rows; WebKit runs it and loops; wheel and swipes go round the loop; the read-out names opening, forming, zoom,
-  photo, card, projects, budget, footer. Emulated S22: spiral p95 16.8 ms, 11 slow frames of 379. Live JavaScript 124 KB at
-  load, 269 total (limits 267 and 294). **Weak:** live worst frame 150 ms at the zoom and photo hand-overs (this PC); two
-  headlines start "Tell me what" one screen apart (as in v5.1). **Not yet on his phones.**
-- **Session 10 before that:** the field engine won the engine fight and sketch F "hold the o" was filmed; he rejected the
-  direction on sight. All sketch MP4s deleted at his word (the frame folders stay). Story in DECISIONS, session 10.
-- **Rollback points:** v8 80d2dff, v6.1 e7727f6, v5.1 3c46bea, or a previous Vercel deployment.
+- **Live: the page he chose on 11 Dec, with his phone edits of 14 Dec.** Particles form {alqode}, the zoom through the o onto
+  his face, his key card to pull and flip, **"What I do"** (one giant word decodes through nine crafts in nine colours, two
+  lines of 29 tool logos), **the work as a stack** (five cards, one per swipe; replaces the spiral he rejected), the rand
+  scale, the footer where everything falls, and the loop back to the particles. Case pages at /work/<slug>; /work -> /#work.
+- **His verdict that led here (on his phone):** opening nice, anti-gravity nice and responsive, the loop nice, the spiral
+  lagged and "F's it up". Story in DECISIONS, 2026-12-14.
+- **Proven on this PC (2026-12-14, localhost and network address):** real-touch swipes, fast and slow, one project per swipe
+  at 390x664, 390x844, 360x640 (`swipe-stack.mjs`); PC wheel and trackpad one card per flick, free outside
+  (`stack-test.mjs`); deck positions exact at every stop on phone, tablet and PC (`probe-stack.mjs`); emulated S22:
+  "What I do" and the stack 60 fps, 0 slow frames, no long tasks (`stack-perf.mjs`); footer all checks on both addresses;
+  card pull; scale; loop by wheel and swipes; 30 size rows (the only "faults" are the moving logo chips at the screen
+  edges). **Not yet on his phones.**
+- **Rollback points:** b8f32d6 (v6 with the scale, before the stack), v8 80d2dff, v6.1 e7727f6, v5.1 3c46bea.
 - **He pushes live directly now** ("we just push live now"): finished, tested work goes to `main` without a preview. Say
   what went live. Deleting, spending, accounts and contacting anyone still need his yes.
-- **This PC runs short of memory** (0.5 to 1 GB free of 16: many Claude windows, Antigravity, about 120 Node processes).
-  Claude Code stops background servers when memory runs low; run servers inside one command and stop them after.
+- **This PC runs short of memory** (0.5 to 1 GB free of 16). Run servers inside one command and stop them after.
 - Blender 5.3 is installed and connected (section 9). Old playbooks are in git: `git show 4c0ad08:CLAUDE.md` (v4).
 
 ## 2. Open work, in order
 
-1. **His phones on this version.** iPhone 12: `alqode.com/?fps=1`, swipe to the end, Copy, paste (parts: opening, forming,
-   zoom, photo, card, projects, budget, footer). S22 Ultra: he runs `! winget install --id Google.PlatformTools --exact`,
-   Developer options, USB debugging, plug in, then `adb forward tcp:9222 localabstract:chrome_devtools_remote` and
-   `PHONE=1 SWIPE=0.75 node .qc/tools/phone-trace.mjs s22`. Write the performance budget (section 4) from those numbers.
-2. **The hand-over freezes** (zoom and photo, 150 ms worst live on this PC): work started at the moment of use (LEARNINGS,
-   session 8). Fix only what his phones show.
-3. **Whatever he asks for on this base.** Do not pitch a new concept unless he asks; he asked to go back because each new
-   kind was "getting worse".
-4. **Unused files** (deleting needs his yes): `sections/talk.tsx`, `hand.tsx`, older v4 folders in `src/app/`. Frame
-   folders in `.qc/raw/film/` (local only).
-5. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
+1. **His phones.** iPhone 12: `alqode.com/?fps=1`, swipe to the end, Copy, paste (parts: opening, forming, zoom, photo,
+   card, what, projects, budget, footer). S22 Ultra over USB: he runs `! winget install --id Google.PlatformTools --exact`,
+   Developer options, USB debugging, plug in; then `adb forward tcp:9222 localabstract:chrome_devtools_remote` and
+   `PHONE=1 SWIPE=0.75 node .qc/tools/phone-trace.mjs s22`. The stack's feel (snap, slow drags) is proven only in emulation.
+2. **The tool list:** he named After Effects, Photoshop, Blender and "whatever we use for motion, animation, sound effects".
+   Ask which sound and video tools he really uses (Premiere Pro, Illustrator, DaVinci Resolve, CapCut, Audacity) before
+   adding them. Simple Icons (CC0) has DaVinci Resolve and Audacity; Adobe tiles are drawn in Adobe's colours.
+3. **The hand-over freezes** (zoom and photo, 150 ms worst live on this PC). Fix only what his phones show.
+4. **Whatever he asks for on this base.** Do not pitch a new concept unless he asks.
+5. **Unused files** (deleting needs his yes): `sections/spiral.tsx`, `sections/talk.tsx`, `hand.tsx`, older v4 folders in
+   `src/app/`. Frame folders in `.qc/raw/film/` (local only).
+6. **Content** he will not supply: no client quotes, no results, no price. Attitude and craft over content.
 
 ## 3. The goal and the bar
 
@@ -81,17 +79,20 @@ Studio), designed page transitions, a designed 404. A lanyard badge is now a see
   private client detail: never use them in new work.
 - `.mcp.json` holds a key. Never print or commit it.
 
-## 5. The live page: v6 with the rand scale (src/components/hero, sections, site)
+## 5. The live page (src/components/hero, sections, site)
 
-- `page.tsx`: Hero, Spiral, Configurator, Footer, then an empty `.loop` block. `hero/hero.tsx` and `hero/scene.ts` own one
-  fixed WebGL stage (particles, chrome word, the portal through the o, his face) and the card on a lanyard (`lanyard.ts`).
-  The hero reads zones from scroll: hero, loop (after #loop the dust gathers back into the word, then `turn()` puts the
-  page at its top once the scroll rests; Lenis answers a `loop-top` event). The "talk" zone code stays but has no section.
-- `sections/spiral.tsx`: projects on a spiral, fog as plain opacity on its own layer (Android fix). `sections/configurator.tsx`:
-  the scale (#budget) and the message bubble; its styles came back from v5.1 into `globals.css` (block "configurator").
-- `site/footer.tsx` + `site/gravity.ts` (matter-js, loaded on the tap): everything falls and can be thrown. `site/bar.tsx`:
-  Work, Budget, Message me (the v5.1 bar). `site/fps-panel.tsx`: the hidden `/?fps=1` read-out.
-- Fuller description of the same hero and spiral: `git show 7aa1534:CLAUDE.md` section 5 (v6.1). v8: `git show f28fcb8:CLAUDE.md`.
+- `page.tsx`: Hero, What, Stack, Configurator, Footer, then an empty `.loop` block. `hero/hero.tsx` and `hero/scene.ts`
+  own one fixed WebGL stage (particles, chrome word, the portal through the o, his face) and the card on a lanyard. The hero
+  reads zones from scroll: hero (until "What I do"), loop (after #loop the dust gathers back into the word, then `turn()`
+  puts the page at its top once the scroll rests; Lenis answers a `loop-top` event).
+- `sections/what.tsx`: the decoding word (one text node, written only while it changes, only on screen) and two CSS
+  marquees of logos from `public/brand/stack.svg` (one sprite, no JavaScript). Paused off screen; still with reduced motion.
+- `sections/stack.tsx`: CSS sticky cards (`--top`, `--peek`, `--h`, `--gap`); `.stack-mark` elements are the stops (in
+  the flow, so they stay still). Snapping (`html.stack-snap`) only while a finger moves the page inside the stack; the
+  wheel steps through Lenis (`step-to` event in `lenis-provider.tsx`). Every section after the hero has its own
+  background and `z-index: 1` (the hero stage is fixed behind them).
+- `sections/configurator.tsx`: the scale (#budget). `site/footer.tsx` + `site/gravity.ts`: everything falls.
+  `site/bar.tsx`: Work, Budget, Message me. `site/fps-panel.tsx`: the hidden `/?fps=1` read-out.
 
 ## 6. Stack and commands
 

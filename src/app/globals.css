@@ -932,223 +932,285 @@ html.still .hero-anchor {
   }
 }
 
-/* ------------------------------------------------------- projects on a spiral */
-.spiral {
-  --cw: min(57vw, 33svh, 22rem);
+/* --------------------------------------------------------- what I do */
+.what {
   position: relative;
+  z-index: 1; /* above the fixed hero stage */
+  background: var(--ground);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2rem, 6svh, 4rem);
+  padding: 5rem 0 6.5rem;
+  overflow: clip;
+}
+.what-top {
+  position: relative;
+  text-align: center;
+}
+.what-say {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1rem, 3.6vw, 1.25rem);
+  color: var(--ink-2, rgb(236 238 242 / 0.7));
+}
+.what-slot,
+.what-measure {
+  font-size: min(21vw, 10.5rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.what-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 1.15em;
+  white-space: nowrap;
+}
+.what-word {
+  position: relative;
+  display: inline-block;
+  color: var(--tone);
+  transform-origin: 50% 55%;
+  transition: color 0.45s linear, transform 0.5s var(--out);
+}
+.what-glow {
+  position: absolute;
+  inset: -45% -5%;
+  background: var(--tone);
+  opacity: 0.13;
+  -webkit-mask: radial-gradient(closest-side, #000, transparent);
+  mask: radial-gradient(closest-side, #000, transparent);
+  transition: background-color 0.6s linear;
+  pointer-events: none;
+}
+.what-count {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.45s linear;
+}
+.what-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.what-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow: clip;
+}
+.what-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+  color: rgb(236 238 242 / 0.6);
+  text-align: center;
+}
+.mq-line {
+  display: flex;
+  align-self: flex-start;
+  width: max-content;
+  animation: mq 52s linear infinite;
+}
+.mq-line[data-back] {
+  animation-direction: reverse;
+  animation-duration: 58s;
+}
+.what[data-off] .mq-line {
+  animation-play-state: paused;
+}
+@keyframes mq {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.mq-row {
+  display: flex;
+  flex: none;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0 0.625rem 0 0;
+  list-style: none;
+}
+.mq-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 2.75rem;
+  padding: 0 1.05rem 0 0.8rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.045);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.mq-logo {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: currentColor;
+  flex: none;
+}
+.mq-tile {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0.32rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-line {
+    align-self: stretch;
+    width: auto;
+    animation: none;
+    justify-content: center;
+    padding: 0 var(--gutter);
+  }
+  .mq-row {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+  .mq-row[aria-hidden] {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------- the work, as a stack */
+/* each card sticks a little lower than the one before it, so the deck shows */
+.stack {
   z-index: 1;
-  /* a screen, plus a short scroll for each project after the first */
-  height: calc(100vh + (var(--n) - 1) * 32vh);
-  height: calc(100svh + (var(--n) - 1) * 32svh);
-  /* the room is a shade off the card, so the card stands out in it */
-  --fog: color-mix(in srgb, var(--room) 74%, #000);
-  background: var(--fog);
-  color: var(--room-ink);
-  transition: background-color 420ms var(--out), color 300ms linear;
+  background: var(--ground);
+  --top: 6.25rem;
+  --peek: 0.7rem;
+  --h: max(24rem, calc(100svh - var(--top) - var(--n) * var(--peek) - 5.75rem));
+  /* one card of scroll is at least a whole screen, so no single drag can carry the page past two cards */
+  --gap: max(7svh, calc(100vh - var(--h) + 0.5rem));
+  --gap: max(7svh, calc(100lvh - var(--h) + 0.5rem));
+  position: relative;
+  padding-bottom: 10svh;
 }
-.spiral[data-ink="dark"] {
-  --fog: color-mix(in srgb, var(--room) 62%, #fff);
-}
-.sp-pin {
+.stack-head {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100svh;
-  min-height: 30rem;
-  overflow: hidden;
-  overflow: clip;
-  touch-action: pan-y;
-  cursor: grab;
-  -webkit-user-select: none;
-  user-select: none;
+  height: var(--top);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 0.9rem;
 }
-.sp-pin:active {
-  cursor: grabbing;
+.stack-head h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 7vw, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
-.sp-head {
+.stack-head p {
+  margin: 0.4rem 0 0;
+  font-size: 0.9375rem;
+  color: rgb(236 238 242 / 0.65);
+}
+.stack-list {
   position: relative;
-  z-index: 2;
-  padding-top: clamp(1.5rem, 4.5svh, 4rem);
-  pointer-events: none;
+  display: flow-root; /* keeps the last card margin inside the list (see .stack-card) */
+  margin: 0;
+  padding: 0 var(--gutter);
+  list-style: none;
 }
-/* the cards that pass behind the words fade into the room */
-.sp-head::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 -3rem;
-  background: linear-gradient(180deg, var(--fog) 62%, transparent);
-}
-.sp-head h2 {
-  font-size: var(--t-lead);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.sp-now {
-  --name: clamp(2.375rem, 10.4vw, 8rem);
-}
-.sp-name {
-  font-size: var(--name);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
-  margin-top: 0.1em;
-  text-wrap: balance;
-}
-.sp-line {
-  margin-top: var(--s-2);
-  font-size: var(--t-lead);
-  line-height: 1.35;
-  max-width: 30ch;
-}
-.sp-space {
-  position: absolute;
-  inset: 0;
-  perspective: 1100px;
-  perspective-origin: 50% 46%;
-}
-.sp-ring {
-  position: absolute;
-  left: 50%;
-  top: 59%;
-  width: 0;
-  height: 0;
-  transform-style: preserve-3d;
-}
-.sp-slot {
-  position: absolute;
-  left: calc(var(--cw) / -2);
-  top: calc(var(--cw) * -0.73);
-  width: var(--cw);
-  height: calc(var(--cw) * 1.46);
-  transform-style: preserve-3d;
+.stack-card {
+  position: sticky;
+  top: calc(var(--top) + var(--i) * var(--peek));
+  height: var(--h);
+  /* every card keeps its space below, the last one too: a sticky card may not leave its list (margin included),
+     so without that room the deck behind the last card is pushed up when it lands */
+  margin-bottom: var(--gap);
+  transform-origin: 50% 0;
   will-change: transform;
 }
-.sp-face {
-  position: absolute;
-  inset: 0;
-  border-radius: 18px;
-  overflow: hidden;
-}
-.sp-face {
-  box-shadow: 0 1.2rem 3rem rgb(0 0 0 / 0.28);
-}
-/* distance is fog: what is far away takes the colour of the room. Its own layer, so the
-   spiral turning only changes an opacity, and nothing inside the card is redrawn */
-.sp-fog {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--fog);
-  opacity: 0;
-  transition: background-color 420ms var(--out);
-  pointer-events: none;
-  will-change: opacity;
-}
-.sp-title {
-  display: block;
-  padding: 0.75rem 1rem 0.6rem;
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sp-face picture {
-  display: block;
+.stack-face {
+  position: relative;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 -12px 28px rgb(0 0 0 / 0.38);
 }
-.sp-face picture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  -webkit-user-drag: none;
+.stack-title {
+  padding: 1.15rem 1.25rem 0.85rem;
 }
-.sp-main .plate {
-  position: absolute;
-  inset: 2.6rem 0 0;
+.stack-n {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.stack-title h3 {
+  margin: 0.15rem 0 0;
+  font-size: clamp(1.9rem, 8.6vw, 3.4rem);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.stack-title p {
+  margin: 0.45rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  opacity: 0.82;
+  max-width: 30em;
+}
+.stack-plate {
+  flex: 1;
   border-radius: 0;
 }
-.sp-main .plate .shot {
-  border-radius: 10px;
+.stack-plate .shot {
+  border-radius: 12px;
 }
-.sp-main .plate .s-phone {
-  width: 66%;
-  left: 17%;
-  top: 4%;
+.stack-plate .s-phone {
+  width: 60%;
+  left: 20%;
+  top: 2%;
 }
-.sp-main .plate .s-second,
-.sp-main .plate .s-desk {
+.stack-plate .s-second,
+.stack-plate .s-desk,
+.stack-plate .flow-d {
   display: none;
 }
-.sp-main .flow-d {
-  display: none;
-}
-.sp-main .plate-faida {
+.stack-plate.plate-faida {
   align-items: start;
-  padding: 2% 8% 4rem;
-  font-size: clamp(0.8125rem, calc(var(--cw) / 17), 1.0625rem);
+  padding: 1% 8% 4.5rem;
+  font-size: clamp(0.8125rem, 3.5vw, 1.0625rem);
 }
-.sp-main .plate-faida .flow li {
-  padding: 0.5em 0.9em;
-}
-.sp-main .plate-faida .flow li + li {
-  margin-top: 0.6em;
-}
-.sp-main .plate-faida .flow li + li::before {
-  top: -0.6em;
-  height: 0.6em;
-}
-/* a bank form, drawn: empty, then filled in */
-.sp-form {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: start;
-  gap: 8%;
-  padding: 14% 12%;
-  background: #fbf8ff;
-}
-.sp-form i {
-  height: 0.9em;
-  border: 1.5px solid #b7a6d0;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #6a3fc0 var(--in, 0%), transparent 0);
-}
-.sp-form[data-full] i:nth-child(odd) {
-  --in: 64%;
-}
-.sp-form[data-full] i:nth-child(even) {
-  --in: 41%;
-}
-.sp-form i:first-child {
-  --in: 0%;
-  width: 52%;
-  background: #150c22;
-  border-color: #150c22;
-}
-.sp-link {
+.stack-link {
   position: absolute;
   inset: 0;
   z-index: 2;
-  border-radius: 18px;
-  -webkit-user-drag: none;
-  -webkit-touch-callout: none;
+  border-radius: inherit;
 }
-.sp-link:focus-visible {
+.stack-link:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: -6px;
-  outline-color: #fff;
 }
-.sp-pill {
+.stack-pill {
   position: absolute;
   left: 50%;
   bottom: 1rem;
-  transform: translate(-50%, 0.5rem);
+  transform: translateX(-50%);
   display: grid;
   place-items: center;
   min-height: 2.75rem;
@@ -1158,118 +1220,130 @@ html.still .hero-anchor {
   color: #fff;
   font-weight: 700;
   white-space: nowrap;
+}
+.stack-card:active .stack-face {
+  filter: brightness(0.95);
+}
+.stack-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #050607;
   opacity: 0;
-  transition: opacity 180ms linear, transform 240ms var(--out);
+  pointer-events: none;
+  will-change: opacity;
 }
-.sp-main[data-on] .sp-pill {
-  opacity: 1;
-  transform: translate(-50%, 0);
+/* where the page rests, one per card (in the flow, not sticky, so the place stays still) */
+.stack-mark {
+  position: absolute;
+  left: 0;
+  top: calc(var(--i) * (var(--h) + var(--gap)));
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-margin-top: calc(var(--top) + var(--i) * var(--peek));
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
-.sp-main:active .sp-face {
-  filter: brightness(0.94);
+html.stack-snap {
+  scroll-snap-type: y mandatory;
 }
-@media (min-width: 768px) {
-  .spiral {
-    --cw: min(36vw, 36svh, 24rem);
-  }
-  .sp-head {
-    padding-top: calc(var(--bar-h) + clamp(1.5rem, 4svh, 4rem));
+#what,
+#budget {
+  scroll-snap-align: start;
+}
+/* where the bar sits on top (tablets, PCs, phones on their side) the deck starts below it */
+@media (min-width: 768px), (max-height: 480px) and (orientation: landscape) {
+  .stack {
+    --top: calc(var(--bar-h) + 6.25rem);
   }
 }
 @media (min-width: 1024px) {
-  .spiral {
-    --cw: min(23vw, 41svh, 27rem);
+  .stack {
+    --top: calc(var(--bar-h) + 6.75rem);
+    --h: min(40rem, calc(100vh - var(--top) - var(--n) * var(--peek) - 2.5rem));
   }
-  .sp-head {
-    padding-top: calc(var(--bar-h) + 12svh);
-    max-width: 52%;
+  .stack-head,
+  .stack-list {
+    max-width: 76rem;
+    margin-inline: auto;
   }
-  .sp-head::before {
+  .stack-face {
+    display: grid;
+    grid-template-columns: minmax(18rem, 0.8fr) 1.2fr;
+    border-radius: 32px;
+  }
+  .stack-title {
+    padding: 2.5rem;
+    align-self: start;
+  }
+  .stack-title h3 {
+    font-size: clamp(2.75rem, 4.4vw, 4.25rem);
+  }
+  .stack-plate.plate-trophy .s-desk,
+  .stack-plate.plate-tiffany .s-desk,
+  .stack-plate.plate-masjid .s-desk {
+    display: block;
+    width: 78%;
+    left: 4%;
+    top: 12%;
+  }
+  .stack-plate.plate-trophy .s-phone,
+  .stack-plate.plate-tiffany .s-phone,
+  .stack-plate.plate-masjid .s-phone {
+    width: 27%;
+    left: auto;
+    right: 6%;
+    top: 26%;
+  }
+  .stack-plate.plate-bochi .s-phone {
+    width: 34%;
+    left: auto;
+    right: 10%;
+    top: 8%;
+  }
+  .stack-plate.plate-bochi .s-second {
+    display: block;
+    width: 30%;
+    right: 48%;
+    top: 20%;
+  }
+  .stack-plate.plate-faida {
+    padding: 2.5rem 3rem 5rem;
+    font-size: 1.0625rem;
+  }
+  .stack-pill {
+    left: 2.5rem;
+    bottom: 2.5rem;
+    transform: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .stack-head p {
     display: none;
   }
-  .sp-now {
-    --name: clamp(3.75rem, 6.2vw, 9rem);
+  .stack-head h2 {
+    font-size: 1.5rem;
   }
-  .sp-ring {
-    left: 66%;
-    top: 54%;
+  .stack-pill {
+    left: 1.25rem;
+    transform: none;
   }
-  .sp-space {
-    perspective: 1500px;
-    perspective-origin: 62% 46%;
+  .stack {
+    --top: calc(var(--bar-h) + 3rem);
+    --h: calc(100svh - var(--top) - 1.5rem);
+    --peek: 0.35rem;
   }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  .spiral {
-    --cw: 44svh;
+  .stack-face {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
-  .sp-pin {
-    min-height: 0;
-  }
-  .sp-head {
-    padding-top: calc(var(--bar-h) + 1rem);
-    max-width: 46%;
-  }
-  .sp-head::before {
-    display: none;
-  }
-  .sp-now {
-    --name: 2.5rem;
-  }
-  .sp-ring {
-    left: 70%;
-    top: 58%;
+  .stack-plate .s-phone {
+    width: 46%;
+    left: 27%;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .sp-name {
-    animation: name-in 380ms var(--out) both;
-  }
-  @keyframes name-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.16em);
-    }
-  }
-}
-/* without motion or scripts: the five projects in a plain row */
-@media (prefers-reduced-motion: reduce) {
-  .spiral {
-    height: auto;
-  }
-  .sp-pin {
-    position: static;
-    height: auto;
-    padding-bottom: calc(var(--bar-h) + 2rem);
-  }
-  .sp-space {
-    position: static;
-    perspective: none;
-    overflow-x: auto;
-  }
-  .sp-ring {
-    position: static;
-    display: flex;
-    gap: 1rem;
-    width: max-content;
-    height: auto;
-    padding: 1.5rem var(--gutter);
-    transform: none !important;
-  }
-  .sp-slot {
-    position: relative;
-    left: 0;
-    top: 0;
-    flex: none;
-  }
-  .sp-extra {
-    display: none;
-  }
-  .sp-main .sp-pill {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
+
 
 /* a project's picture */
 .plate {
@@ -1974,10 +2048,14 @@ html[data-loose] .bar {
     scroll-padding-top: var(--bar-h);
   }
   .hero-anchor,
-  .spiral,
+  .stack,
   .talk,
   .foot {
     scroll-margin-top: calc(var(--bar-h) * -1);
+  }
+  /* the cards rest where they stick, whatever room the page keeps for the bar */
+  .stack-mark {
+    scroll-margin-top: calc(var(--top) + var(--i) * var(--peek) - var(--bar-h));
   }
 }
 

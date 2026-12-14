@@ -325,6 +325,31 @@ Full text, local: `.qc/raw/research/3d-guide-parallel-studios.txt` (the PDF is o
   chip is perhaps 10 to 20 times slower: 2 to 10 ms, inside a 16.7 ms frame. Not proven until his phones run it.
 - `ExtrudeGeometry` gives flat normals per face: a chrome bevel then shows bands. Normals from the field's gradient fix it.
 
+## 2026-12-14, the stack and "What I do" (read before touching scroll)
+- **My "mobile" check is Chrome on this PC pretending to be a phone** (size, touch, 4x slower processor). It passed the
+  spiral, which lagged in his hand. It cannot feel a phone's graphics chip. Say so when he asks; get the S22 on USB.
+- **A fixed hero shows through any section without a background.** The hero stage is `position: fixed`; the spiral hid it
+  with its own colour. Every section after the hero needs `position: relative; z-index: 1; background`.
+- **A sticky card may not leave its container, margin included.** The deck behind the last card was shoved up 15 to 49 px.
+  Padding on the list does not help (the content box is what counts); the last card's own margin collapses out of the
+  list unless the list is `display: flow-root`. Measure every card at every stop (`probe-stack.mjs`).
+- **Snap positions subtract the root's `scroll-padding-top`.** At 768 px and up the page keeps room for the top bar, so every
+  card stopped 64 px early. Cancel it in the snap area's `scroll-margin-top`; in script, rest = top - margin - padding.
+- **Mandatory snapping must only meet fingers.** On all the time inside the stack, it caught scripted jumps: the loop test
+  stuck at the budget, and four footer checks failed. On only while touching or gliding, every jump lands where it was sent.
+- **A drag can pass a stop by itself.** A fast 440 px flick on a 664 px screen (one card = 451 px) skipped a card: the drag
+  reached the stop and the fling took the next. One card of scroll at least one screen (`--gap`) makes that impossible.
+- **Slow drags spring back** under mandatory snapping unless they pass half a card. A touchend helper sends a deliberate
+  drag (48 px or more) on to the next card; fast flicks get there natively. Test both (`swipe-stack.mjs fast|slow`).
+- **Raw CDP touch swipes do scroll headless Chrome** (`wheel.mjs`, `swipe-stack.mjs`). The older note that they do not was
+  about `Input.synthesizeScrollGesture` with touch.
+- **Files restored from git came back with Windows line endings next to my plain ones.** Exact-text edits then miss
+  silently (the wheel handler never landed; the test passed through a fallback). Match with `\r?\n`, then grep for the edit.
+- **A camelCase-to-kebab regex corrupted logo path data** (`zM4` became `z-m4`). Chrome drew partial logos without a word;
+  WebKit threw parse errors. Convert attribute names only, and run WebKit on anything with SVG.
+- Simple Icons (CC0, 16.41) no longer carries Adobe's logos. After Effects and Photoshop are drawn as app tiles in Adobe's
+  colours. Blender and three.js come from Simple Icons; the other 25 are v4's own drawings from our history.
+
 ## Session 10, the verdict (read this first next time)
 - **Five sessions moved away from the version he played with and liked.** v5/v6 (particles, the zoom, his card, cards,
   the scale, the falling footer, the loop) were the ones he touched on his phone and called smooth and nice. Every new kind

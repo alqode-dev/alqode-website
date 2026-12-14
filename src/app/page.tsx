@@ -1,6 +1,7 @@
 import { Hero } from "@/components/hero/hero";
 import { Configurator } from "@/components/sections/configurator";
-import { Spiral } from "@/components/sections/spiral";
+import { Stack } from "@/components/sections/stack";
+import { What } from "@/components/sections/what";
 import { Footer } from "@/components/site/footer";
 
 export default function Home() {
@@ -8,7 +9,8 @@ export default function Home() {
     <>
       <main id="main">
         <Hero />
-        <Spiral />
+        <What />
+        <Stack />
         <Configurator />
       </main>
       <Footer />

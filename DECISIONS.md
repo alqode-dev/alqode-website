@@ -27,6 +27,7 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 | Pre-rendered video scrubbed by scroll | reads as cheap to him. Real time only |
 | The whole page as a pinball table (v7, live for a few hours on 2026-12-04) | "We went 10 steps back. Bad concept, not my style." A game or a metaphor world (pinball, ball-run machine) reads as a gimmick, not character. Do not pitch machines, games or themed worlds again |
 | Zooming into his face, in any version (through the o into my face) | "It just kind of looks cringe. Imagine just zooming in someone's face." The zoom through the o stays; it must never land on his face. **Reversed by him on 2026-12-11:** he asked for the zoom onto his face and the card back (v6). Do not remove it |
+| The spiral of projects (v6, live again 11 to 14 Dec 2026) | "I don't like the spiral at all... it's lagging when I'm doing the spiral." Replaced by the stack |
 | The o becoming each thing he does (v8 live, sketch E, sketch F "hold the o", 2026-12-05 to 12-11) | "This is not working out... we're just getting worse." Three rounds of one kind (spin, morph, hold) in chrome icons. Do not pitch the o-as-icons kind again |
 
 ## HIS TASTE, the test for every idea (written session 9, 2026-12-04, from every reaction since v2)
@@ -38,6 +39,29 @@ What was decided, when, and why. Newest first. This repository is public: no sec
 
 The portfolios people retell (opened as phones, session 9) share the same shape: one personal mark (Lando Norris's
 signature), one owned colour, one thing to touch (Lusion's box of shapes, Parpeix's bee), a voice, and 1 to 4 screens.
+
+## 2026-12-14: his phone verdict on v6 with the scale, and the stack, "What I do" and the logos
+- His words, on his phone: "The starting of the phone one is nice... The anti-gravity is also nice. Okay, that's responsive...
+  when you just keep scrolling, it goes back to that. That's nice... the spiral just F's it up completely because it's
+  lagging." He asked for: cards that stack, one project per scroll ("it shouldn't go to the next link, rather it should go
+  to the next project"), the decoding word "in nice different colours in the dark" (v4), and the line of tool logos with
+  After Effects, Photoshop, Blender and the motion and sound tools added. "The design on the phone and the design on the PC
+  can be completely different." "I'm starting to apply for different people... please make it 100%."
+- **The spiral is REJECTED** (it lagged in his hand, and he does not like it at all).
+- **The stack:** five cards, plain CSS sticky (works without JavaScript); each lands 0.7 rem below the last so the deck
+  shows; covered cards shrink and dim (one transform and one opacity per frame, only for what changed). Tap a card for
+  its case page. One card of scroll is at least one screen.
+- **The lock:** phones use the browser's own snapping with a stop at every card it may not pass, on only while a finger
+  moves the page inside the stack; a slow deliberate drag is sent on to the next card. PC: one wheel flick or trackpad
+  glide moves one card (Lenis does the move). Outside the stack the page scrolls as before.
+- **"What I do"** sits between his card and the work: "One person. Every layer." (his earlier approved line) over one giant
+  word that decodes through websites, design, ui/ux, motion (pink, as he remembered), animation, stores, software,
+  automations and cybersecurity, each in its own colour; no animation library (v4 used GSAP). Under it "What I build
+  with" and two lines of logos drifting opposite ways.
+- **The logos (29):** v4's 25 (Next.js, React, TypeScript, Tailwind, Node.js, Python, Supabase, Airtable, n8n, Stripe,
+  PayFast, WooCommerce, Shopify, WordPress, Vercel, GitHub, Meta, WhatsApp, Slack, Notion, Google, Figma, Framer, GSAP,
+  JSON) plus Blender, three.js (both used to build this site), After Effects and Photoshop (his words). No sound tool added:
+  none is confirmed. "Logo walls" sat in REJECTED as v4 noise; he asked for the line back, his call.
 
 ## 2026-12-11, session 10: his verdict on sketch F, and back to v6 with the rand scale (live, 8e155ac)
 - His words: "Okay, no. Let's get on the whiteboard again. This is not working out... go back to where the particles were...

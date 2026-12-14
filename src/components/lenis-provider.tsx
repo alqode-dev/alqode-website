@@ -32,10 +32,18 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       e.preventDefault();
       lenis.scrollTo(0, { immediate: true, force: true });
     };
+    // the stack of projects moves one card per flick of the wheel (see stack.tsx)
+    const onStep = (e: Event) => {
+      if (!lenis) return;
+      e.preventDefault();
+      lenis.scrollTo((e as CustomEvent<number>).detail, { duration: 0.7, easing: (t: number) => 1 - Math.pow(1 - t, 4), lock: true });
+    };
     addEventListener("loop-top", onTop);
+    addEventListener("step-to", onStep);
     return () => {
       dead = true;
       removeEventListener("loop-top", onTop);
+      removeEventListener("step-to", onStep);
       cancelAnimationFrame(raf);
       lenis?.destroy();
     };
